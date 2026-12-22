@@ -1,0 +1,75 @@
+# Restores one nightly backup (backup.yml) into a NEW, EMPTY Postgres 17 database. Started by hand only:
+# Actions → «Restore a backup into an empty database» → Run workflow. Steps for the owner: docs/RELEASE-DAY.md.
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   RESTORE_DATABASE_URL = the new, empty database, direct address (no «-pooler»); delete it afterwards
+#   BACKUP_PASSPHRASE    = the passphrase of backup.yml
+#   BACKUP_DATABASE_URL  = the database of the nightly backup, only compared: the target must be another one
+#
+# It refuses a target that has anything in it and never drops or cleans. The logic is in scripts/restore-db.sh
+# (test: scripts/tests/restore-db.test.sh). This log is public: row counts and migration names only.
+# The decrypted backup stays in a temporary folder of this machine and is removed; nothing is uploaded.
+name: Restore a backup into an empty database
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_run_id:
+        description: 'Run id of the backup (the number at the end of the address of its page)'
+        required: true
+        type: string
+      confirm:
+        description: 'Type RESTORE to confirm'
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: database-restore
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    name: Encrypted artifact → empty database
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # the script
+      actions: read # the artifact of the backup run
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install the Postgres 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Check the confirmation, the secrets and the empty target
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
+          RESTORE_DATABASE_URL: ${{ secrets.RESTORE_DATABASE_URL }}
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          PG_BIN: /usr/lib/postgresql/17/bin
+        run: bash scripts/restore-db.sh check
+      - name: Download the encrypted backup
+        env:
+          BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: BACKUP_DIR="$RUNNER_TEMP/backup" bash scripts/restore-db.sh fetch
+      - name: Decrypt, restore in one transaction, count the rows
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
+          RESTORE_DATABASE_URL: ${{ secrets.RESTORE_DATABASE_URL }}
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          PG_BIN: /usr/lib/postgresql/17/bin
+        run: BACKUP_DIR="$RUNNER_TEMP/backup" bash scripts/restore-db.sh restore
+      - name: Remove the backup from this machine
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/backup" "${TMPDIR:-/tmp}"/yoyo-restore.*
