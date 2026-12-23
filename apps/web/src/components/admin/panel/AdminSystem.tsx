@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { ADMIN_EXPORTS } from '@yoyo/shared';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { unwrap } from '@/lib/session/api-error';
 import { useApiClient } from '@/lib/session/SessionProvider';
@@ -59,7 +59,7 @@ export function AdminSystem() {
             <Panel title={ts('mail')}>
               <p className="font-display text-5xl leading-none font-black tabular-nums">
                 {system.data.mail.sent}
-                <span className="text-ink/50"> / {system.data.mail.limit}</span>
+                <span className="text-ink/70"> / {system.data.mail.limit}</span>
               </p>
               <div className="bg-ink/10 h-2 overflow-hidden rounded-full" role="presentation">
                 <div
@@ -151,6 +151,7 @@ function ServerErrors() {
   const ts = useTranslations('admin.system.errors');
   const errors = useServerErrors();
   const format = useFormatter();
+  const now = useNow();
   const items = errors.data?.items ?? [];
   return (
     <Panel title={ts('title')}>
@@ -167,7 +168,7 @@ function ServerErrors() {
                   <span className="font-mono text-sm font-bold break-all">{e.message}</span>
                   <span className="text-ink/60 text-sm">
                     {e.method} {e.path} · {ts('times', { count: e.count })} ·{' '}
-                    {format.relativeTime(new Date(e.lastAt))}
+                    {format.relativeTime(new Date(e.lastAt), now)}
                   </span>
                 </summary>
                 <pre className="bg-mist rounded-media mt-2 overflow-x-auto p-3 text-xs leading-relaxed">

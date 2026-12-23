@@ -23,7 +23,7 @@ const DEPOSIT_FILL: Record<DepositState, string> = {
   pending: 'bg-surface text-ink',
   frozen: 'bg-mist text-ink',
   refunded: 'bg-ink text-canvas',
-  toOwner: 'bg-[var(--danger)] text-black',
+  toOwner: 'bg-[var(--danger)] text-canvas',
   refundedAll: 'bg-mist text-ink',
 };
 
@@ -53,12 +53,14 @@ export function DealSummary({ booking }: { booking: BookingView }) {
           <dd className="font-bold tabular-nums">{money(q.rentCents)}</dd>
         </div>
         <FeeLine quote={q} />
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <dt className="flex flex-wrap items-center gap-2">
+        {/* The amount keeps its place on the right, on the word's line; a long state (LV) wraps under the word,
+            whole: on a phone it may run on under the amount. */}
+        <div className="flex items-baseline justify-between gap-x-3">
+          <dt className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {t('deposit')}
             <span
               data-deposit-state={deposit}
-              className={`rounded-pill border-ink/15 inline-flex min-h-6 items-center border px-2.5 text-xs font-bold ${DEPOSIT_FILL[deposit]}`}
+              className={`rounded-pill border-ink/15 inline-flex min-h-6 items-center border px-2.5 text-xs font-bold max-sm:whitespace-nowrap ${DEPOSIT_FILL[deposit]}`}
             >
               {t(`depositState.${deposit}`)}
             </span>

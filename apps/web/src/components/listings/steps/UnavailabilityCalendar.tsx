@@ -16,6 +16,7 @@ import {
   toggleDay,
   toggleRange,
   utcDate,
+  weekdayName,
   weekStartFor,
   type Month,
 } from '@/lib/listings/calendar';
@@ -64,7 +65,6 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
     timeZone: 'UTC',
   });
   const monthHeading = monthLabel(locale);
-  const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
   const rangeLabel = new Intl.DateTimeFormat(locale, {
     month: 'short',
@@ -135,7 +135,8 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
           <span aria-hidden="true">→</span>
         </IconButton>
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
+      {/* Side by side only where each month has room for its days; in the narrow column at 1024 one under the other. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] items-start gap-6">
         {months.map((month) => {
           const captionId = `${keysId}-${monthKey(month)}`;
           return (
@@ -143,7 +144,7 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
               key={monthKey(month)}
               role="grid"
               aria-labelledby={captionId}
-              className="w-full table-fixed border-separate border-spacing-1"
+              className="w-full table-fixed border-separate border-spacing-1 max-sm:border-spacing-x-0 max-sm:border-spacing-y-1"
             >
               <caption id={captionId} className="pb-2 text-left text-lg font-bold capitalize">
                 {monthHeading.format(utcDate(`${monthKey(month)}-01`))}
@@ -153,7 +154,7 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
                   {header.map(({ date }) => (
                     <th key={date} scope="col" className="pb-1 text-xs font-bold uppercase">
                       <abbr title={weekdayLong.format(utcDate(date))} className="no-underline">
-                        {weekdayShort.format(utcDate(date))}
+                        {weekdayName(locale, date)}
                       </abbr>
                     </th>
                   ))}
@@ -183,11 +184,11 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
                             onClick={(event: MouseEvent<HTMLButtonElement>) => mark(date, event.shiftKey)}
                             onKeyDown={(event) => onKeyDown(event, date)}
                             onFocus={() => setFocused(date)}
-                            className={`ease-yoyo grid aspect-square min-h-10 w-full place-items-center rounded-full border text-sm font-bold tabular-nums transition-[transform,background-color] duration-150 ${
+                            className={`ease-yoyo grid aspect-square min-h-10 w-full place-items-center rounded-full border text-sm font-bold tabular-nums transition-[transform,background-color] duration-150 max-sm:min-h-11 ${
                               past
                                 ? 'text-ink/60 cursor-default border-transparent'
                                 : off
-                                  ? 'bg-mist border-ink line-through decoration-2 hover:-translate-y-0.5 active:scale-[0.96]'
+                                  ? 'bg-ink/10 border-ink line-through decoration-2 hover:-translate-y-0.5 active:scale-[0.96]'
                                   : 'border-ink/30 hover:border-ink hover:-translate-y-0.5 active:scale-[0.96]'
                             } ${date === today ? 'outline-accent outline-2 outline-dashed' : ''}`}
                           >
@@ -222,7 +223,7 @@ export function UnavailabilityCalendar({ periods, today, onChange, readOnly }: P
                     type="button"
                     aria-label={t('remove', { period: describe(period) })}
                     onClick={() => onChange(periods.filter((other) => other !== period))}
-                    className="ease-yoyo hover:bg-surface grid size-8 place-items-center rounded-full transition-transform duration-150 active:scale-[0.96]"
+                    className="ease-yoyo hover:bg-ink/[0.06] grid size-8 place-items-center rounded-full transition-transform duration-150 active:scale-[0.96] max-sm:-my-1 max-sm:size-11"
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5">
                       <path

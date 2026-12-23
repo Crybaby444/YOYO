@@ -141,6 +141,10 @@ export const CatalogItemSchema = z.object({
   reviewCount: z.number().int(),
   /** An example listing (owner, 2026-11-16): shown with a mark, cannot be booked. */
   demo: z.boolean(),
+  /** The owner's ID is checked: the card's "ID checked" tag. */
+  ownerVerified: z.boolean(),
+  /** How many photos the item has: the card's "1/N". */
+  photoCount: z.number().int(),
 });
 
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
@@ -270,7 +274,10 @@ export type CitySuggestResponse = z.infer<typeof CitySuggestResponseSchema>;
 /** Someone as everyone may see them: no email, no phone number. */
 export const OwnerSummarySchema = z.object({
   id: z.string(),
+  /** How they appear in lists: `@username`, or the first name while they have none. */
   name: z.string(),
+  /** The first word of the full name, never the surname: the big name on a profile. Null if there is none. */
+  firstName: z.string().min(1).nullable(),
   username: z.string().min(1).nullable(),
   city: z.string().nullable(),
   /** When the account was made (the site shows the month). */
@@ -424,7 +431,9 @@ export const PeopleSearchQuerySchema = z.object({
     .string()
     .trim()
     .transform((v) => v.replace(/^@/, ''))
-    .pipe(z.string().min(2).max(60)),
+    .pipe(z.string().min(2).max(60))
+    // Postgres text cannot hold a zero byte: the query would fail as a 500.
+    .refine((v) => !v.includes('\0'), 'Must not contain a zero byte'),
 });
 
 /** Ids of the people the signed-in person follows (for the Follow buttons). */
@@ -432,7 +441,12 @@ export const FollowingIdsSchema = z.object({ ids: z.array(z.string()) });
 
 /** New items from the people you follow, newest first. */
 export const FollowFeedSchema = z.object({
-  items: z.array(CatalogItemSchema.extend({ owner: z.object({ id: z.string(), name: z.string() }) })),
+  items: z.array(
+    CatalogItemSchema.extend({
+      /** The owner as the listing page shows them: never the surname. */
+      owner: OwnerSummarySchema.pick({ id: true, name: true, firstName: true, username: true }),
+    }),
+  ),
   total: z.number().int(),
 });
 export type FollowFeed = z.infer<typeof FollowFeedSchema>;

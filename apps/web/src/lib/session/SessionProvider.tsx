@@ -5,7 +5,7 @@ import type { ApiClient } from '@yoyo/api-client';
 import { SESSION_HINT_COOKIE, type PublicUser } from '@yoyo/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
-import { ApiError, unwrap } from './api-error';
+import { ApiError, ranOutOfTime, unwrap } from './api-error';
 import { onSessionLost as appOnSessionLost } from './fetch-with-refresh';
 
 type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
@@ -13,6 +13,8 @@ type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
 type Session = {
   status: SessionStatus;
   user: PublicUser | null;
+  /** Nobody is known because GET /me failed (the API is away), not because nobody is signed in. */
+  unknown: boolean;
   /** Asks GET /me again (after a profile change elsewhere, a confirmed email…). */
   refresh(): Promise<void>;
   /** Ends this browser's session (POST /auth/logout) and forgets the user. */
@@ -62,6 +64,7 @@ export function SessionProvider({
   client = api,
   hasSession = hasSessionHint,
   onSessionLost = appOnSessionLost,
+  hinted,
 }: {
   children: ReactNode;
   client?: ApiClient;
@@ -69,13 +72,21 @@ export function SessionProvider({
   hasSession?: () => boolean;
   /** "The API refused to renew the session" (fetchWithRefresh); tests pass their own. */
   onSessionLost?: (listener: () => void) => () => void;
+  /**
+   * Whether the request that drew the page carried the session hint (the layout reads the cookie). `false`:
+   * a visitor from the first paint, as GET /me would not be asked anyway, so the header paints its final
+   * visitor controls at once and nothing moves when the scripts arrive. Unset: loading until asked.
+   */
+  hinted?: boolean;
 }) {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: SESSION_QUERY_KEY,
     queryFn: () => fetchMe(client, hasSession),
+    ...(hinted === false ? { initialData: null } : {}),
     staleTime: 60_000,
-    retry: (failures, error) => !(error instanceof ApiError && error.code !== 'NETWORK') && failures < 2,
+    retry: (failures, error) =>
+      !(error instanceof ApiError && error.code !== 'NETWORK') && !ranOutOfTime(error) && failures < 2,
   });
 
   const [endedAt, setEndedAt] = useState<number | null>(null);
@@ -125,9 +136,11 @@ export function SessionProvider({
   // A first GET /me that failed (API down) leaves no user: treated as a visitor.
   const status: SessionStatus = query.isPending ? 'loading' : user ? 'authenticated' : 'anonymous';
 
+  const unknown = query.isError && !user;
+
   const value = useMemo(
-    () => ({ status, user, refresh, signOut, setUser, forget, endedAt, client }),
-    [status, user, refresh, signOut, setUser, forget, endedAt, client],
+    () => ({ status, user, unknown, refresh, signOut, setUser, forget, endedAt, client }),
+    [status, user, unknown, refresh, signOut, setUser, forget, endedAt, client],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
@@ -139,8 +152,8 @@ function useSessionContext(): SessionContextValue {
 }
 
 export function useSession(): Session {
-  const { status, user, refresh, signOut, setUser, forget, endedAt } = useSessionContext();
-  return { status, user, refresh, signOut, setUser, forget, endedAt };
+  const { status, user, unknown, refresh, signOut, setUser, forget, endedAt } = useSessionContext();
+  return { status, user, unknown, refresh, signOut, setUser, forget, endedAt };
 }
 
 /** The API client of the session (the app's, or a test's fake). */

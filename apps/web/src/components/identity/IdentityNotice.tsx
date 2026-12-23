@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { completeProfileHref } from '@/components/settings/sections';
 import { Button } from '@/components/ui/Button';
 import { usePathname } from '@/i18n/navigation';
 import { useProviders } from '@/lib/auth/providers';
@@ -9,7 +10,7 @@ import { useSession } from '@/lib/session/SessionProvider';
 
 /**
  * What a signed-in person still needs before they can lend or rent (owner, 2026-11-16), or null when
- * nothing: the two sign-up ticks (Settings → Profile), then an identity confirmed by a moderator.
+ * nothing: a username (Settings → Profile) and the two sign-up ticks (Settings → Account), then an identity confirmed by a moderator.
  */
 export function useDealReadiness(): 'ready' | 'profile' | 'identity' | 'pending' | 'unknown' {
   const { status, user } = useSession();
@@ -26,7 +27,7 @@ export function useDealReadiness(): 'ready' | 'profile' | 'identity' | 'pending'
 }
 
 /**
- * The box shown in place of "Send for review" or "Request to rent" until the person is ready. `expensive`:
+ * The box shown in place of "Publish" or "Request to rent" until the person is ready. `expensive`:
  * a deal of high value asks for a confirmed identity even where ordinary rentals do not (audit D4).
  */
 export function IdentityNotice({
@@ -38,9 +39,12 @@ export function IdentityNotice({
 }) {
   const t = useTranslations('identityCheck.notice');
   const pathname = usePathname();
+  const { user } = useSession();
   if (readiness === 'ready' || readiness === 'unknown') return null;
   const href =
-    readiness === 'profile' ? '/settings' : `/verify-identity?next=${encodeURIComponent(pathname)}`;
+    readiness === 'profile' && user
+      ? completeProfileHref(user)
+      : `/verify-identity?next=${encodeURIComponent(pathname)}`;
   return (
     <div
       role="status"

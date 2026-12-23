@@ -23,7 +23,7 @@ import { ZodResponse } from 'nestjs-zod';
 import { RefreshResponseDto, UserResponseDto } from '../auth/auth.dto';
 import { AuthGuard } from '../auth/auth.guard';
 import { clearAuthCookies, setAuthCookies } from '../auth/cookies';
-import { CurrentUser } from '../auth/current-user.decorator';
+import { CurrentSession, CurrentUser } from '../auth/current-user.decorator';
 import { toPublicUser } from '../auth/public-user';
 import { ApiErrors } from '../common/api-errors';
 import { parseOptionalBody } from '../common/parse-body';
@@ -96,6 +96,7 @@ export class MeController {
   @ApiErrors(400, 401, 403, 429)
   async changePassword(
     @CurrentUser() user: PublicUser,
+    @CurrentSession() sessionId: string,
     @Body() body: ChangePasswordDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -103,6 +104,7 @@ export class MeController {
     this.limiter.hit(RATE_LIMITS.passwordCheck(user.id));
     const changed = await this.me.changePassword(
       user.id,
+      sessionId,
       body.currentPassword,
       body.newPassword,
       sessionMeta(req),
@@ -121,12 +123,13 @@ export class MeController {
   @ApiErrors(400, 401, 403, 409, 429)
   async delete(
     @CurrentUser() user: PublicUser,
+    @CurrentSession() sessionId: string,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
     const body = parseOptionalBody(DeleteAccountRequestSchema, req.body);
     this.limiter.hit(RATE_LIMITS.passwordCheck(user.id));
-    await this.me.deleteAccount(user.id, body.password);
+    await this.me.deleteAccount(user.id, sessionId, body.password);
     clearAuthCookies(res, this.secureCookies);
   }
 
@@ -143,8 +146,12 @@ export class MeController {
   @Post('phone/verify')
   @ZodResponse({ status: 200, type: UserResponseDto, description: 'Phone confirmed' })
   @ApiErrors(400, 401, 403, 404, 410)
-  async verifyPhone(@CurrentUser() user: PublicUser, @Body() body: PhoneVerifyDto): Promise<UserResponse> {
-    return { user: toPublicUser(await this.phone.verify(user.id, body.code)) };
+  async verifyPhone(
+    @CurrentUser() user: PublicUser,
+    @CurrentSession() sessionId: string,
+    @Body() body: PhoneVerifyDto,
+  ): Promise<UserResponse> {
+    return { user: toPublicUser(await this.phone.verify(user.id, sessionId, body.code)) };
   }
 
   private userRow(id: string) {

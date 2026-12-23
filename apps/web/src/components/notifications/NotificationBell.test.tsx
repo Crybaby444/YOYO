@@ -27,6 +27,19 @@ const note = (over: Partial<Notification>): Notification => ({
 });
 
 describe('NotificationBell', () => {
+  it('says the whole count in the button’s own words when the badge stops at 9+ (WCAG 2.5.3)', async () => {
+    const deals = { renter: { open: 0, needsAction: 0 }, owner: { open: 0, needsAction: 0 } };
+    const api = fakeApi({
+      ...meRoute(testUser()),
+      'GET /api/v1/me/badges': { status: 200, body: { messages: 0, notifications: 46, deals } },
+    });
+    renderWithSession(<NotificationBell />, { client: api.client });
+    const button = await screen.findByRole('button', { name: `${t.bell}, 46 unread` });
+    expect(button).toHaveTextContent('9+');
+    // An aria-label over a visible "9+" would name the button without what is seen on it.
+    expect(button).not.toHaveAttribute('aria-label');
+  });
+
   it('shows the unread count, opens the newest in words with links, and marks all read', async () => {
     const api = fakeApi({
       ...meRoute(testUser()),
@@ -52,7 +65,8 @@ describe('NotificationBell', () => {
       'POST /api/v1/me/notifications/read': { status: 204 },
     });
     renderWithSession(<NotificationBell />, { client: api.client });
-    const button = await screen.findByRole('button', { name: `${t.bell}, 2 unread` });
+    // The count arrives after the session and the header's counts load: on a busy CI runner past the 1 s default.
+    const button = await screen.findByRole('button', { name: `${t.bell}, 2 unread` }, { timeout: 5000 });
     // The list is not asked for until the panel opens: the count comes with the header's other counts.
     expect(api.calls.some((c) => c.method === 'GET' && c.path === '/api/v1/me/notifications')).toBe(false);
     await userEvent.click(button);

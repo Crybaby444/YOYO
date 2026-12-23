@@ -42,10 +42,19 @@ function show(
 }
 
 describe('IdentityNotice (owner, 2026-11-16)', () => {
-  it('asks for the two ticks first, in the profile', async () => {
+  it('asks for the two ticks first, in Settings → Account', async () => {
     show(testUser({ adultConfirmed: false, identityVerified: false }));
     expect(await screen.findByText(m.profile.rent)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: m.profile.button })).toHaveAttribute('href', '/settings');
+    expect(screen.getByRole('link', { name: m.profile.button })).toHaveAttribute(
+      'href',
+      '/settings/account#consents',
+    );
+  });
+
+  it('asks for a username in Settings → Profile', async () => {
+    show(testUser({ username: null, identityVerified: false }));
+    expect(await screen.findByText(m.profile.rent)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: m.profile.button })).toHaveAttribute('href', '/settings/profile');
   });
 
   it('then the identity check, coming back to the same page', async () => {

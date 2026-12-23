@@ -37,7 +37,10 @@ export default async function VerifyIdentityPage({ params, searchParams }: Props
           <IdentityCheck />
         </Sheet>
       </RequireSession>
-      <Link href={next} className="self-center text-base font-bold underline underline-offset-4">
+      <Link
+        href={next}
+        className="inline-flex min-h-11 items-center self-start text-base font-bold underline underline-offset-4 sm:min-h-0 sm:self-center"
+      >
         {t('skip')}
       </Link>
     </main>

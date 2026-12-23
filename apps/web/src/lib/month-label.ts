@@ -64,3 +64,11 @@ export function sinceLabel(iso: string, locale: string): string {
   );
   return `${name} ${year}`;
 }
+
+/** A day (`YYYY-MM-DD`) worded to follow "from": «16 ноября 2026 г.», «2026. gada 16. novembra», "16 November 2026". */
+export function sinceDayLabel(day: string, locale: string): string {
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  if (locale === 'ru') return `${date} ${GENITIVE_MONTHS.ru![month - 1]} ${year} г.`;
+  if (locale === 'lv') return `${year}. gada ${date}. ${GENITIVE_MONTHS.lv![month - 1]}`;
+  return `${date} ${sinceLabel(`${day}T12:00:00Z`, locale)}`;
+}

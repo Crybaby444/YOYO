@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ActivityService } from '../activity/activity.service';
-import { publicName } from '../common/public-name';
+import { firstName, publicName } from '../common/public-name';
 import type { FollowFeed, PersonCard } from '@yoyo/shared';
 import { serializeCatalogItem } from '../catalog/catalog.serializer';
 import { escapeLike } from '../catalog/catalog-query';
@@ -24,7 +24,7 @@ const SEARCH_LIMIT = 20;
 
 /**
  * Following people (owner, 2026-11-16): follow and unfollow, who follows whom, the feed of new items
- * from the people you follow, a bell notice when one of them publishes, and finding people by name.
+ * from the people you follow, a bell notice when one of them publishes, and finding people by @username.
  */
 @Injectable()
 export class FollowsService {
@@ -127,7 +127,10 @@ export class FollowsService {
     const [rows, total] = await Promise.all([
       this.prisma.listing.findMany({
         where,
-        include: { photos: true, owner: { select: { id: true, name: true } } },
+        include: {
+          photos: true,
+          owner: { select: { id: true, name: true, username: true, identityVerifiedAt: true } },
+        },
         orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * FEED_PAGE,
         take: FEED_PAGE,
@@ -138,20 +141,24 @@ export class FollowsService {
     return {
       items: rows.map((l) => ({
         ...serializeCatalogItem(l, this.urlFor, ratings.get(l.id)),
-        owner: l.owner,
+        owner: {
+          id: l.owner.id,
+          name: publicName(l.owner),
+          firstName: firstName(l.owner),
+          username: l.owner.username,
+        },
       })),
       total,
     };
   }
 
-  /** People by username (`@olga…`, exact and prefix first) or by name (accents ignored); only public profiles. */
+  /** People by username only (`@olga`, any case, from the start of the handle; exact first). Never by name or email. */
   async search(q: string): Promise<PersonCard[]> {
-    const like = `%${escapeLike(q)}%`;
     const prefix = `${escapeLike(q)}%`;
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT u."id" FROM "User" u
       WHERE u."deletedAt" IS NULL AND u."blockedAt" IS NULL AND u."role" = 'USER'
-        AND (u."username" LIKE lower(${prefix}) ESCAPE '\\' OR yoyo_fold(u."name") LIKE yoyo_fold(${like}) ESCAPE '\\')
+        AND u."username" LIKE lower(${prefix}) ESCAPE '\\'
       ORDER BY (u."username" = lower(${q})) DESC, (u."username" LIKE lower(${prefix}) ESCAPE '\\') DESC,
         (SELECT count(*) FROM "Follow" f WHERE f."followeeId" = u."id") DESC, u."createdAt" ASC
       LIMIT ${SEARCH_LIMIT}`;

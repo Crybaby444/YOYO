@@ -28,8 +28,11 @@ describe('admin: audit log and platform settings', () => {
   });
 
   it('records who did what to which object, newest first, filterable', async () => {
-    const listing = await seedListing(t, owner.user, { status: 'PENDING_REVIEW', title: 'Drill' });
-    await admin.post(`/admin/listings/${listing.id}/approve`).send({ version: listing.version }).expect(200);
+    const listing = await seedListing(t, owner.user, { status: 'PUBLISHED', title: 'Drill' });
+    await admin
+      .post(`/admin/listings/${listing.id}/takedown`)
+      .send({ reason: 'Reported as stolen' })
+      .expect(200);
     await admin.post(`/admin/users/${owner.user.id}/block`).expect(200);
     await owner.get('/admin/audit').expect(403);
     const log = (await admin.get('/admin/audit').expect(200)).body;
@@ -41,13 +44,13 @@ describe('admin: audit log and platform settings', () => {
       admin: { name: 'Ada' },
     });
     expect(log.items[1]).toMatchObject({
-      action: 'LISTING_APPROVED',
+      action: 'LISTING_HIDDEN',
       targetType: 'LISTING',
       targetId: listing.id,
       summary: 'Drill',
     });
-    const only = (await admin.get('/admin/audit?action=LISTING_APPROVED').expect(200)).body;
-    expect(only.items.map((e: { action: string }) => e.action)).toEqual(['LISTING_APPROVED']);
+    const only = (await admin.get('/admin/audit?action=LISTING_HIDDEN').expect(200)).body;
+    expect(only.items.map((e: { action: string }) => e.action)).toEqual(['LISTING_HIDDEN']);
   });
 
   it('shows every setting with its default, changes them within the rules, and logs before and after', async () => {

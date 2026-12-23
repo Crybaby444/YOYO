@@ -1,5 +1,5 @@
 /**
- * Cancellation policies (owner, 2026-11-16, after Hygglo: the owner picks one per item). What a renter
+ * Cancellation policies (owner, 2026-11-16: the owner picks one per item). What a renter
  * gets back of the rent when they cancel a paid deal, by whole days before the first rental day. The
  * deposit and the service fee always come back; an owner who cancels gives everything back.
  *

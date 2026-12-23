@@ -204,7 +204,7 @@ export function PhotosStep() {
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={disabled ? undefined : onDrop}
-        className={`rounded-media ease-yoyo -m-2 p-2 transition-[background-color,box-shadow] duration-250 ${dragOver ? 'bg-mist shadow-[0_0_0_2px_var(--ink)]' : ''}`}
+        className={`rounded-media ease-yoyo -m-2 p-2 transition-[background-color,box-shadow] duration-250 ${dragOver ? 'bg-ink/[0.06] shadow-[0_0_0_2px_var(--ink)]' : ''}`}
       >
         <PhotoGrid
           key={gridKey}
@@ -263,7 +263,7 @@ export function PhotosStep() {
               />
               <label
                 htmlFor={inputId}
-                className="rounded-media border-ink/45 hover:border-ink hover:bg-mist peer-focus-visible:outline-accent ease-yoyo flex aspect-[4/3] size-full cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed p-3 text-center transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-disabled:cursor-default peer-disabled:opacity-55"
+                className={`rounded-media border-ink/45 hover:border-ink hover:bg-ink/[0.06] peer-focus-visible:outline-accent ease-yoyo flex size-full cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed p-3 text-center transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-disabled:cursor-default peer-disabled:opacity-55 ${photos.length + pending.length === 0 ? 'aspect-[4/3] max-sm:aspect-[16/9]' : 'aspect-[4/3]'}`}
               >
                 <svg
                   viewBox="0 0 48 48"
@@ -290,7 +290,7 @@ export function PhotosStep() {
             <li
               key={`free-${i}`}
               aria-hidden="true"
-              className="rounded-media border-ink/15 text-ink/30 font-display grid aspect-[4/3] place-items-center border border-dashed text-2xl font-black max-sm:hidden"
+              className="rounded-media border-ink/15 text-ink/60 font-display grid aspect-[4/3] place-items-center border border-dashed text-2xl font-black max-sm:hidden"
             >
               {photos.length + pending.length + 2 + i}
             </li>

@@ -25,7 +25,7 @@ import {
 import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { AuthGuard } from '../auth/auth.guard';
-import { CurrentUser } from '../auth/current-user.decorator';
+import { CurrentSession, CurrentUser } from '../auth/current-user.decorator';
 import { Roles, RolesGuard, Section } from '../auth/roles.guard';
 import { ApiErrors } from '../common/api-errors';
 import { AppError } from '../common/app-error';
@@ -82,6 +82,7 @@ export class IdentityController {
   @ApiErrors(400, 401, 409, 413, 415, 429)
   async submit(
     @CurrentUser() user: PublicUser,
+    @CurrentSession() sessionId: string,
     @Body() body: Record<string, unknown>,
     @UploadedFiles() files: Uploads,
   ): Promise<IdentityState> {
@@ -96,7 +97,7 @@ export class IdentityController {
       });
     }
     this.limiter.hit(RATE_LIMITS.photoUpload(user.id));
-    return this.identity.submit(user.id, fields.data.documentType, document, selfie);
+    return this.identity.submit(user.id, sessionId, fields.data.documentType, document, selfie);
   }
 }
 

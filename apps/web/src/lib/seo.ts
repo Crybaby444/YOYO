@@ -162,7 +162,7 @@ type PageMetadataInput = {
   title: string;
   description: string;
   siteUrl?: string;
-  /** Adds “ · Yoyo” to the tab title; off for a title that already names the brand. */
+  /** Adds “ · Yoyo” to the tab title; by default only when the title does not name Yoyo already. */
   brand?: boolean;
 };
 
@@ -173,7 +173,7 @@ export function pageMetadata({
   title,
   description,
   siteUrl = SITE_URL,
-  brand = true,
+  brand = !/\bYoyo\b/.test(title),
 }: PageMetadataInput): Metadata {
   const links = alternates(path, locale, siteUrl);
   // The language's preview card (app/[locale]/opengraph-image.tsx): a page's own openGraph replaces the
@@ -200,6 +200,51 @@ export function pageMetadata({
     },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
+}
+
+/**
+ * Link-preview fields for a page whose canonical is set elsewhere (a category: its own slug per language):
+ * the language's preview image, the canonical address as an absolute url, the type and the Twitter card.
+ */
+export function previewMetadata({
+  locale,
+  canonical,
+  title,
+  description,
+  siteUrl = SITE_URL,
+}: {
+  locale: Locale;
+  canonical: string;
+  title: string;
+  description: string;
+  siteUrl?: string;
+}): Pick<Metadata, 'openGraph' | 'twitter'> {
+  const image = localizedUrl('/opengraph-image', locale, siteUrl);
+  return {
+    openGraph: {
+      type: 'website',
+      siteName: 'Yoyo',
+      locale: OG_LOCALE[locale],
+      url: `${siteUrl}${canonical}`,
+      title,
+      description,
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
+}
+
+/**
+ * The catalog (`/c`): an indexed public page with its address in every language (it had no
+ * hreflang, unlike the categories, which carry theirs in the HTTP `Link` header).
+ */
+export function catalogIndexMetadata({
+  locale,
+  title,
+  description,
+  siteUrl = SITE_URL,
+}: Omit<PageMetadataInput, 'path' | 'brand'>): Metadata {
+  return { ...pageMetadata({ locale, path: '/c', title, description, siteUrl }), robots: INDEX };
 }
 
 /**

@@ -58,6 +58,9 @@ export async function overflows(page: Page): Promise<Overflow[]> {
       'h1, .font-display, .type-hero, .type-title, .type-section, .type-block',
     )) {
       if (visuallyHidden(el)) continue;
+      // A running row (What is Yoyo's night: two identical halves sliding sideways, hidden from readers) runs
+      // past both edges by design and is cut by its section; the page check above still catches it leaking.
+      if (el.getAttribute('aria-hidden') === 'true' && el.querySelector(':scope > [data-track]')) continue;
       // Inline display text (the wordmark inside the hero h1) is measured through its block.
       if (getComputedStyle(el).display === 'inline') continue;
       if (el.scrollWidth > el.clientWidth) {
@@ -67,4 +70,23 @@ export async function overflows(page: Page): Promise<Overflow[]> {
     }
     return found;
   });
+}
+
+/**
+ * Waits until nothing with an end is moving: pages fade in and grow a little as they open, so a measurement
+ * taken on the way is not the page's own (axe read text at 2.8:1 to 4.3:1, an edge stood 1 px off, run to run).
+ * Endless animations (a loading pulse) do not count, nor do those tied to the scroll position (`.reveal`): they
+ * stand still, still "running", until the person scrolls.
+ */
+export async function animationsDone(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== 'running' ||
+          a.timeline !== document.timeline ||
+          a.effect?.getComputedTiming().endTime === Infinity,
+      ),
+  );
 }

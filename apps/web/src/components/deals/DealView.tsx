@@ -118,8 +118,8 @@ export function DealView({ id }: { id: string }) {
       <div aria-busy="true" className="flex flex-col gap-6">
         <span className="sr-only">{t('loading')}</span>
         <div aria-hidden="true" className="flex items-center gap-5">
-          <div className="bg-mist rounded-media size-24 animate-pulse sm:size-28" />
-          <div className="bg-mist rounded-pill h-10 w-2/3 animate-pulse" />
+          <div className="bg-ink/10 rounded-media size-24 animate-pulse sm:size-28" />
+          <div className="bg-ink/10 rounded-pill h-10 w-2/3 animate-pulse" />
         </div>
         <div aria-hidden="true" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="rounded-media border-ink/20 bg-surface h-[32rem] animate-pulse border" />
@@ -186,7 +186,7 @@ export function DealView({ id }: { id: string }) {
         crumbs={
           <TransitionLink
             href="/bookings"
-            className="rounded-pill ease-yoyo -ml-2 inline-flex min-h-10 items-center gap-2 self-start px-2 text-sm font-bold transition-transform duration-150 hover:-translate-x-0.5"
+            className="rounded-pill ease-yoyo -ml-2 inline-flex min-h-11 items-center gap-2 self-start px-2 text-sm font-bold transition-transform duration-150 hover:-translate-x-0.5 sm:min-h-10"
           >
             <span aria-hidden="true">←</span> {t('back')}
           </TransitionLink>
@@ -272,7 +272,7 @@ export function DealView({ id }: { id: string }) {
         {/* On a phone the step to take comes first, right under the header (audit 2026-11-14): the aside
             dissolves into the grid and its first panel moves to the top; the rest follows the timeline. */}
         <aside className="stack-sheets max-lg:contents lg:sticky lg:top-24">
-          {/* The page's moment (DESIGN.md "Surfaces"): your turn is drawn in the night; a completed deal gets its
+          {/* The page's moment (DESIGN.md "Surfaces"): your turn is drawn as the moment; a completed deal gets its
               own, the deposit back and the review. */}
           {completed && booking.viewerRole !== 'ADMIN' ? (
             <DealClosing booking={booking} />

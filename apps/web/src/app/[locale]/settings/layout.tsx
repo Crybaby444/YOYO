@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { SettingsTabs } from '@/components/settings/SettingsTabs';
-import { PageHeader } from '@/components/ui/PageHeader';
-import { RequireSession } from '@/lib/session/RequireSession';
+import { SettingsNav } from '@/components/settings/SettingsNav';
 
 type Props = { params: Promise<{ locale: string }>; children: ReactNode };
 
@@ -14,27 +12,22 @@ export async function generateMetadata({ params }: Omit<Props, 'children'>): Pro
 }
 
 /**
- * The settings screens: signed-in only (checked in the browser, see RequireSession). The page's grid is the
- * rail: Profile / Security / Email on the left from lg up (a segmented row above on smaller screens), the
- * sections of the open one as a column of sheets beside it.
+ * The settings: four sections, signed-in only (each page checks in the browser, see
+ * RequireSession). From lg up an 18rem rail on the left (the account summary, the sections as a plain list)
+ * and the open section beside it, its name the page's only heading. On a phone /settings is the list of
+ * sections and each section is a page of its own with a way back.
  */
 export default async function SettingsLayout({ params, children }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('settings');
 
   return (
-    <main className="page page-y stack-page">
-      <PageHeader title={t('title')} />
-      {/* The rail and the open section across the page's width (owner, 2026-11-29: "the cards are so small"); the
-          forms lay their fields side by side where there is room. */}
+    <main className="page page-y">
       <div className="layout-rail">
-        <div className="lg:sticky lg:top-24">
-          <SettingsTabs />
-        </div>
-        <div className="min-w-0">
-          <RequireSession>{children}</RequireSession>
-        </div>
+        <aside className="hidden lg:sticky lg:top-24 lg:block">
+          <SettingsNav variant="rail" />
+        </aside>
+        <div className="min-w-0">{children}</div>
       </div>
     </main>
   );

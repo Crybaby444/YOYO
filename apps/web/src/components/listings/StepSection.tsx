@@ -5,7 +5,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 /**
  * One builder step: a heading that takes the focus when the step opens (so keyboard and screen
  * reader users land on it), where it is among the steps as a chip beside it ("4 / 6", read out as
- * "Step 4 of 6"), a short intro and the fields.
+ * "Step 4 of 6"), a short intro and the fields. The section is the container its fields count their columns by: at 1024
+ * it is narrower than a phone between the step list and the card's preview.
  */
 export function StepSection({
   title,
@@ -26,7 +27,7 @@ export function StepSection({
     if (focusOnMount) heading.current?.focus();
   }, [focusOnMount]);
   return (
-    <section aria-labelledby="builder-step-title" className="flex flex-col gap-6">
+    <section aria-labelledby="builder-step-title" className="@container flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
           <h2

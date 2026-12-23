@@ -34,11 +34,12 @@ describe('UserMenu', () => {
     expect(button).toHaveAttribute('aria-expanded', 'true');
     const items = within(menu).getAllByRole('menuitem');
     expect(items.map((i) => i.textContent)).toEqual([
-      // Only what matters (owner, 2026-11-16): items, favourites, following and shops live in My profile,
-      // messages have their own button in the bar.
+      // Only what matters (owner, 2026-11-16): favourites and the people you follow live in
+      // Saved, messages have their own button in the bar.
       en.mySpace.menu,
       deals.dealsMenu.myDeals,
       deals.dealsMenu.wallet,
+      en.saved.title,
       en.header.settings,
       en.header.signOut,
     ]);
@@ -47,7 +48,7 @@ describe('UserMenu', () => {
     await user.keyboard('{ArrowDown}');
     expect(items[1]).toHaveFocus();
     await user.keyboard('{End}');
-    expect(items[4]).toHaveFocus();
+    expect(items[5]).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     expect(items[0]).toHaveFocus(); // wraps around
 
@@ -57,12 +58,28 @@ describe('UserMenu', () => {
     expect(button).toHaveFocus();
   });
 
-  it('shows who is signed in', async () => {
+  it('shows who is signed in by the public name the profile shows, and the email; never the full name', async () => {
     const user = userEvent.setup();
     const { button } = await renderMenu();
     await user.click(button);
-    expect(screen.getByText('Anna Bērziņa')).toBeVisible();
+    expect(screen.getByText('@anna.b')).toBeVisible();
     expect(screen.getByText('anna@mail.lv')).toBeVisible();
+    expect(screen.queryByText('Anna Bērziņa')).toBeNull();
+  });
+
+  it('shows the first name alone before a username is chosen', async () => {
+    const user = userEvent.setup();
+    const { button } = await renderMenu(testUser({ username: null }));
+    await user.click(button);
+    expect(screen.getByText('Anna')).toBeVisible();
+    expect(screen.queryByText('Anna Bērziņa')).toBeNull();
+  });
+
+  it('links to Saved, the private page of favourites and the people you follow', async () => {
+    const user = userEvent.setup();
+    const { button } = await renderMenu();
+    await user.click(button);
+    expect(screen.getByRole('menuitem', { name: en.saved.title })).toHaveAttribute('href', '/saved');
   });
 
   it('links to the settings', async () => {
@@ -85,6 +102,9 @@ describe('UserMenu', () => {
     const { button } = await renderMenu(testUser({ role: 'ADMIN' }));
     await user.click(button);
     expect(screen.getByRole('menuitem', { name: en.header.moderation })).toHaveAttribute('href', '/admin');
+    // An administrator's account is for the admin panel only: no profile, deals or Saved.
+    expect(screen.queryByRole('menuitem', { name: en.saved.title })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: en.mySpace.menu })).toBeNull();
   });
 
   it('signs out', async () => {

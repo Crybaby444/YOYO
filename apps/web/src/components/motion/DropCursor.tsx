@@ -178,7 +178,12 @@ export function DropCursor() {
       const e = node instanceof Element ? node : null;
       typing = stepsAside(e);
       const found = typing ? null : (e?.closest(CLICKABLE) ?? null);
-      const next = found?.matches(CHOICE) ? null : found;
+      const hit = found?.matches(CHOICE) ? null : found;
+      // A map pin's own box sits at its anchor, under the price pill it draws: pour into the pill itself
+      // (owner, 2026-11-16: a dark box showed under the price on the map; the results' map is back).
+      const next = hit?.classList.contains('leaflet-marker-icon')
+        ? (hit.querySelector<HTMLElement>('.yoyo-map-pin') ?? hit)
+        : hit;
       if (next !== el) {
         el = next;
         elRadius = el ? radiusOf(el) : 0;

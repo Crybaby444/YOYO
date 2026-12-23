@@ -2,7 +2,8 @@
 
 import type { BookingHistoryItem, BookingView } from '@yoyo/shared';
 import { useLocale, useNow, useTranslations } from 'next-intl';
-import { dateLocale, formatMoment, plainDates } from '@/lib/deals/dates';
+import { formatMoment, formatShortDay } from '@/lib/deals/dates';
+import { SERVICE_FACTS } from '@/lib/site';
 import { addDays, todayIn } from '@/lib/listings/calendar';
 import { dealTimeline, type StepState } from '@/lib/deals/timeline';
 import { Countdown } from './Countdown';
@@ -10,11 +11,11 @@ import { Sheet } from '@/components/ui/Sheet';
 
 const DOT: Record<StepState, string> = {
   done: 'bg-ink text-canvas border-ink',
-  // Where the deal is now: the blue, with its light around it.
-  current: 'bg-accent text-accent-fg border-accent shadow-[0_0_0_5px_var(--accent-soft)]',
+  // Where the deal is now: the accent (ink), with a soft ring around it.
+  current: 'bg-accent text-accent-fg border-accent shadow-[0_0_0_5px_var(--canvas)]',
   upcoming: 'bg-surface text-ink border-ink/40',
   stopped: 'bg-mist text-ink border-ink',
-  skipped: 'bg-surface text-ink/50 border-ink/20 border-dashed',
+  skipped: 'bg-surface text-ink/60 border-ink/20 border-dashed',
 };
 
 function Mark({ state }: { state: StepState }) {
@@ -72,11 +73,9 @@ export function DealTimeline({
   // the deal waits for the handover day; the step agrees and names it).
   const handoverAhead =
     booking.status === 'PAID' && todayIn(booking.timeZone, now) < addDays(booking.period.start, -1);
-  const firstDay = plainDates(
-    new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-      new Date(`${booking.period.start}T00:00:00Z`),
-    ),
-  );
+  const firstDay = formatShortDay(booking.period.start, locale);
+  // The windows the hints quote come from the booking settings, never typed into the copy.
+  const hours = { paymentHours: SERVICE_FACTS.paymentHours, checkHours: SERVICE_FACTS.checkHours };
   const steps = dealTimeline(booking, history);
 
   return (
@@ -98,7 +97,7 @@ export function DealTimeline({
               aria-current={step.state === 'current' ? 'step' : undefined}
               data-step={step.key}
               data-state={step.state}
-              className="relative flex gap-4 pb-5 last:pb-0"
+              className="relative flex gap-4 pb-4 last:pb-0 sm:pb-5"
             >
               {!last && (
                 <span
@@ -116,7 +115,8 @@ export function DealTimeline({
               >
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                   <span
-                    className={`font-bold [overflow-wrap:anywhere] ${step.state === 'skipped' ? 'line-through' : ''}`}
+                    // On a phone the state and the time stand on their own line under every step alike.
+                    className={`font-bold [overflow-wrap:anywhere] max-sm:w-full ${step.state === 'skipped' ? 'line-through' : ''}`}
                   >
                     {title}
                   </span>
@@ -137,7 +137,7 @@ export function DealTimeline({
                     <p className="text-sm">
                       {step.key === 'handover' && handoverAhead
                         ? t('hint.handoverAhead', { day: firstDay })
-                        : t(`hint.${step.key}`)}
+                        : t(`hint.${step.key}`, hours)}
                     </p>
                     <Countdown booking={booking} onExpire={onDeadline} />
                   </div>

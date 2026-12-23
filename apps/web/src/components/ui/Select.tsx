@@ -209,8 +209,8 @@ export function Select({
                   onPointerDown={(event) => event.preventDefault()}
                   onPointerMove={() => enabled(index) && setActive(index)}
                   onClick={() => pick(index)}
-                  className={`rounded-pill flex min-h-11 items-center ${option.disabled ? 'text-ink/45 cursor-default' : 'cursor-pointer'} justify-between gap-3 px-4 text-base transition-colors duration-150 ${
-                    index === active ? 'bg-mist' : ''
+                  className={`rounded-pill flex min-h-11 items-center ${option.disabled ? 'text-ink/60 cursor-default' : 'cursor-pointer'} justify-between gap-3 px-4 text-base transition-colors duration-150 ${
+                    index === active ? 'bg-ink/10' : ''
                   } ${selected ? 'font-bold' : ''}`}
                 >
                   <span className="min-w-0 truncate">{option.label}</span>

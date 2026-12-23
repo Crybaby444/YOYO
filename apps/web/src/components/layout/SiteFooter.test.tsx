@@ -1,7 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import siteLv from '../../../messages/site/lv.json';
-import lv from '../../../messages/lv.json';
 import { fakeApi, meRoute } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
 import { SiteFooter } from './SiteFooter';
@@ -28,14 +27,14 @@ describe('SiteFooter', () => {
     const nav = screen.getByRole('navigation', { name: siteLv.footer.pagesLabel });
     const links = within(nav).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      [siteLv.footer.links.whatIsYoyo, '/lv/what-is-yoyo'],
+      [siteLv.footer.links.howItWorks, '/lv/how-it-works'],
       [siteLv.footer.links.faq, '/lv/faq'],
       [siteLv.footer.links.terms, '/lv/terms'],
       [siteLv.footer.links.privacy, '/lv/privacy'],
       [siteLv.footer.links.cookies, '/lv/cookies'],
     ]);
-    // A computer has What is Yoyo in the header; a phone has it only here (one place at each width).
-    expect(links[0]!.closest('li')).toHaveClass('lg:hidden');
+    // What is Yoyo is merged into the home: no link to it anywhere.
+    expect(screen.getByRole('contentinfo').querySelector('a[href$="/what-is-yoyo"]')).toBeNull();
     expect(screen.getByRole('contentinfo').querySelector('[data-footer-body]')).toHaveClass('text-center');
   });
 
@@ -47,13 +46,21 @@ describe('SiteFooter', () => {
     );
   });
 
-  it('repeats nothing the header has: no languages; the theme only where the header has none (a phone)', () => {
+  it('has no "Before you write" line and no "Lend your things" link; the address stays (owner, T-113)', () => {
+    renderFooter();
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.querySelector('[data-before-you-write]')).toBeNull();
+    expect(within(footer).queryByText(/Pirms rakstāt/)).toBeNull();
+    expect(within(footer).queryByRole('link', { name: 'Iznomāt savas lietas' })).toBeNull();
+    expect(footer.querySelector('a[href="/lv/listings/new"]')).toBeNull();
+    expect(within(footer).getByRole('link', { name: 'support@yoyo.rent' })).toBeVisible();
+  });
+
+  it('repeats nothing the header has: no languages, and no theme choice (one light theme, owner 2026-12-09)', () => {
     renderFooter();
     expect(screen.queryByRole('navigation', { name: siteLv.footer.languageLabel })).toBeNull();
     expect(screen.queryByRole('link', { name: 'English' })).toBeNull();
-    expect(
-      screen.getByRole('radiogroup', { name: lv.theme.label }).closest('[data-theme-control]'),
-    ).toHaveClass('lg:hidden');
+    expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 
   it('is the page footer landmark', () => {

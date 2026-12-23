@@ -49,7 +49,17 @@ const BUTTON =
  * "Continue with Google" and "Continue with Apple" (owner, 2026-11-16), each only where this deployment
  * offers it (GET /auth/providers); one "or" line under them before the email form.
  */
-export function GoogleButton({ next }: { next: string | null }) {
+export function GoogleButton({
+  next,
+  orFirst = false,
+  orLabel,
+}: {
+  next: string | null;
+  /** The "or" line above the buttons (the email form comes first), not under them. */
+  orFirst?: boolean;
+  /** Words on the "or" line instead of "or". */
+  orLabel?: string;
+}) {
   const t = useTranslations('auth');
   const locale = useLocale();
   const providers = useProviders();
@@ -58,13 +68,24 @@ export function GoogleButton({ next }: { next: string | null }) {
   if (!google && !apple) return null;
 
   const returnTo = encodeURIComponent(googleReturnTo(next, locale));
+  const or = (
+    <p
+      className={`flex items-center gap-3 text-sm font-bold uppercase ${orFirst ? 'mb-1' : 'mt-1'}`}
+      aria-hidden="true"
+    >
+      <span className="bg-ink/25 h-px flex-1" />
+      {orLabel ?? t('or')}
+      <span className="bg-ink/25 h-px flex-1" />
+    </p>
+  );
   return (
     <div className="flex flex-col gap-3">
+      {orFirst && or}
       {/* Plain links: the API answers with a redirect to Google or Apple, not with a page. */}
       {apple && (
         <a
           href={`/api/v1/auth/apple?returnTo=${returnTo}`}
-          className={`${BUTTON} border-black bg-black text-white hover:bg-black/85`}
+          className={`${BUTTON} border-black bg-black text-[#f4f1e6] hover:bg-black/85`}
           data-sign-in="apple"
         >
           <AppleMark />
@@ -74,18 +95,14 @@ export function GoogleButton({ next }: { next: string | null }) {
       {google && (
         <a
           href={`/api/v1/auth/google?returnTo=${returnTo}`}
-          className={`${BUTTON} border-ink bg-surface text-ink hover:bg-mist`}
+          className={`${BUTTON} border-ink bg-surface text-ink hover:bg-ink/[0.06]`}
           data-sign-in="google"
         >
           <GoogleMark />
           {t('google')}
         </a>
       )}
-      <p className="mt-1 flex items-center gap-3 text-sm font-bold uppercase" aria-hidden="true">
-        <span className="bg-ink/25 h-px flex-1" />
-        {t('or')}
-        <span className="bg-ink/25 h-px flex-1" />
-      </p>
+      {!orFirst && or}
     </div>
   );
 }

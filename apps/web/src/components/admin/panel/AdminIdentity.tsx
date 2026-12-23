@@ -1,7 +1,7 @@
 'use client';
 
 import type { AdminIdentityQueue } from '@yoyo/shared';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { TEXTAREA_CLASS } from '@/components/ui/inputs';
@@ -25,6 +25,7 @@ function Check({ item }: { item: Item }) {
   const t = useTranslations('admin.identityCheck');
   const td = useTranslations('identityCheck.documents');
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const decide = useDecideIdentity();
   const toast = useToast();
   const [rejecting, setRejecting] = useState(false);
@@ -46,7 +47,7 @@ function Check({ item }: { item: Item }) {
           {item.user.email}
           {item.user.birthDate &&
             ` · ${t('born', { date: format.dateTime(new Date(item.user.birthDate), { dateStyle: 'medium' }) })}`}
-          {` · ${td(item.documentType)} · ${format.relativeTime(new Date(item.submittedAt))}`}
+          {` · ${td(item.documentType)} · ${format.relativeTime(new Date(item.submittedAt), now)}`}
         </p>
       </header>
       <div className="grid gap-3 sm:grid-cols-2">

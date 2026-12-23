@@ -9,6 +9,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { PHONE_FIT_CAPS, phoneFit } from '@/lib/display-fit';
 import { formatPeriod } from '@/lib/deals/dates';
 import { useDeadline } from '@/lib/deals/deadline';
 import { useMoney } from '@/lib/deals/money';
@@ -40,11 +41,12 @@ function DealCard({ booking, index }: { booking: BookingView; index: number }) {
         // Unread lines open the deal right at its chat.
         href={booking.unreadMessages > 0 ? `/bookings/${booking.id}#deal-chat` : `/bookings/${booking.id}`}
         data-deal-card={booking.id}
-        className="group sheet border-ink/15 rounded-media hover:border-ink focus-visible:border-ink relative flex h-full items-start gap-3 border p-3 transition-[border-color,translate] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 sm:items-center sm:gap-4 sm:p-5"
+        // On a phone the title takes the whole width under the picture and the status, so long words stay whole.
+        className="group sheet border-ink/15 rounded-media hover:border-ink focus-visible:border-ink relative flex h-full items-start gap-3 border p-3 transition-[border-color,translate] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 max-sm:@container max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:content-start sm:items-center sm:gap-4 sm:p-5"
       >
         <DealCover booking={booking} size="card" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2 transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5 max-sm:contents">
+          <div className="flex flex-wrap items-center gap-2 max-sm:self-center max-[359px]:[&_[data-tone]]:py-1 max-[359px]:[&_[data-tone]]:whitespace-normal max-[359px]:[&>span]:px-2 max-[359px]:[&>span]:text-xs">
             <DealStatusBadge status={booking.status} />
             {mine && (
               <span
@@ -56,7 +58,7 @@ function DealCard({ booking, index }: { booking: BookingView; index: number }) {
             )}
             {booking.unreadMessages > 0 && (
               <span
-                className="rounded-pill border-accent bg-accent-soft before:bg-accent inline-flex min-h-7 items-center gap-1.5 border px-3 text-sm font-bold before:size-1.5 before:rounded-full before:content-['']"
+                className="rounded-pill border-accent bg-canvas before:bg-accent inline-flex min-h-7 items-center gap-1.5 border px-3 text-sm font-bold before:size-1.5 before:rounded-full before:content-['']"
                 data-unread-messages={booking.unreadMessages}
               >
                 {t('unreadMessages', { count: booking.unreadMessages })}
@@ -65,11 +67,12 @@ function DealCard({ booking, index }: { booking: BookingView; index: number }) {
           </div>
           <h2
             data-cursor-text
-            className="font-display text-3xl leading-[0.95] font-black [overflow-wrap:anywhere] uppercase"
+            className={`font-display text-3xl leading-[0.95] font-black [overflow-wrap:anywhere] uppercase max-sm:col-span-2 ${PHONE_FIT_CAPS}`}
+            style={phoneFit(booking.listing.title, { min: '1.125rem', max: '1.875rem', locale })}
           >
             {booking.listing.title}
           </h2>
-          <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm">
+          <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm max-sm:col-span-2">
             <span>{t(`with.${booking.viewerRole === 'OWNER' ? 'owner' : 'renter'}`, { name: other })}</span>
             <span className="font-bold">
               {formatPeriod(booking.period.start, booking.period.end, locale)}
@@ -77,7 +80,9 @@ function DealCard({ booking, index }: { booking: BookingView; index: number }) {
             <span className="font-bold tabular-nums">{money(booking.quote.totalCents)}</span>
           </p>
           {deadlineLabel && left && !left.overdue && (
-            <p className="text-sm tabular-nums">{td(deadlineLabel, { time: duration(left) })}</p>
+            <p className="text-sm tabular-nums max-sm:col-span-2">
+              {td(deadlineLabel, { time: duration(left) })}
+            </p>
           )}
         </div>
       </TransitionLink>
@@ -101,7 +106,7 @@ function Page({ role, page, onTotal }: { role: DealRole; page: number; onTotal(t
           <li
             key={key}
             aria-hidden="true"
-            className="border-ink/15 bg-mist/50 rounded-media h-32 animate-pulse border"
+            className="border-ink/15 bg-ink/10 rounded-media h-32 animate-pulse border"
           />
         ))}
       </>
@@ -206,7 +211,7 @@ export function MyDeals({ initialRole }: { initialRole: DealRole }) {
         <div
           role="tablist"
           aria-label={t('roles')}
-          className="border-ink bg-surface rounded-pill flex w-full max-w-md gap-1 self-center border p-1"
+          className="border-ink bg-surface rounded-pill flex w-full max-w-md gap-1 border p-1 sm:self-center"
         >
           {DEAL_ROLES.map((r) => (
             <button
@@ -222,15 +227,15 @@ export function MyDeals({ initialRole }: { initialRole: DealRole }) {
               aria-describedby={waiting(r) > 0 ? `deals-badge-${r}` : undefined}
               onClick={() => remember(r)}
               onKeyDown={onTabKey}
-              className={`rounded-pill ease-yoyo flex min-h-10 flex-1 items-center justify-center gap-2 px-4 text-sm font-bold transition-[background-color,color,transform] duration-250 active:scale-[0.96] ${
-                role === r ? 'bg-accent text-accent-fg' : 'hover:bg-mist'
+              className={`rounded-pill ease-yoyo flex min-h-11 flex-1 items-center justify-center gap-2 px-4 text-sm font-bold transition-[background-color,color,transform] duration-250 active:scale-[0.96] max-[359px]:px-2 max-[359px]:whitespace-nowrap sm:min-h-10 ${
+                role === r ? 'bg-accent text-accent-fg' : 'hover:bg-ink/[0.06]'
               }`}
             >
               {t(r)}
               {waiting(r) > 0 && (
                 <span
                   aria-hidden="true"
-                  className="rounded-pill bg-ink text-canvas animate-pop-in border-canvas/40 inline-flex min-h-5 min-w-5 items-center justify-center border px-1.5 text-xs tabular-nums"
+                  className="rounded-pill bg-ink text-canvas animate-pop-in border-canvas/40 inline-flex h-[18px] min-w-[18px] items-center justify-center border px-1.5 text-xs leading-none tabular-nums"
                   data-badge={r}
                 >
                   {waiting(r)}

@@ -13,8 +13,12 @@ export function recallViewed(): CatalogItem[] {
     if (!Array.isArray(raw)) return [];
     return raw.flatMap((entry) => {
       // Items stored before countries (2026-11-16) have none: read them as unknown, not broken.
-      // Items remembered before a field existed get its default (country 2026-11-16, demo 2026-11-16).
-      const filled = entry && typeof entry === 'object' ? { country: null, demo: false, ...entry } : entry;
+      // Items remembered before a field existed get its default (country 2026-11-16, demo 2026-11-16;
+      // ownerVerified and photoCount 2026-12-18: no tag and no "1/N" until the item is seen again).
+      const filled =
+        entry && typeof entry === 'object'
+          ? { country: null, demo: false, ownerVerified: false, photoCount: 0, ...entry }
+          : entry;
       const parsed = CatalogItemSchema.safeParse(filled);
       return parsed.success ? [parsed.data] : [];
     });

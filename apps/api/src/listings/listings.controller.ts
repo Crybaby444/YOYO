@@ -74,7 +74,7 @@ export class ListingsController {
   @ZodResponse({
     status: 200,
     type: OwnerListingResponseDto,
-    description: 'Saved; content changes of a live listing send it to review',
+    description: 'Saved; a live listing stays live and the change is public at once',
   })
   @ApiErrors(400, 401, 403, 404, 409)
   async update(
@@ -87,7 +87,11 @@ export class ListingsController {
 
   @Post(':id/submit')
   @HttpCode(200)
-  @ZodResponse({ status: 200, type: OwnerListingResponseDto, description: 'Sent to review (PENDING_REVIEW)' })
+  @ZodResponse({
+    status: 200,
+    type: OwnerListingResponseDto,
+    description: 'Published at once (PUBLISHED); no review step',
+  })
   @ApiErrors(400, 401, 403, 404, 409)
   async submit(@CurrentUser() user: PublicUser, @Param('id') id: string): Promise<OwnerListingResponse> {
     return { listing: await this.listings.submit(id, user.id) };

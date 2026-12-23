@@ -1,9 +1,10 @@
 import type { Locale } from '@yoyo/shared';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { TransitionLink } from '@/components/motion/TransitionLink';
 import { describeOperator } from '@/content/legal/operator';
 import type { Block, LegalDoc } from '@/content/legal/types';
+import { sinceDayLabel } from '@/lib/month-label';
 import { PageBanner } from './PageBanner';
 
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
@@ -44,7 +45,16 @@ function Inline({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
-function BlockView({ block, fill }: { block: Block; fill: (text: string) => string }) {
+function BlockView({
+  block,
+  fill,
+  section,
+}: {
+  block: Block;
+  fill: (text: string) => string;
+  /** The heading of the section the block is in: it makes each table's name unique on the page. */
+  section: string;
+}) {
   if ('p' in block) {
     return (
       <p className="leading-relaxed">
@@ -64,29 +74,54 @@ function BlockView({ block, fill }: { block: Block; fill: (text: string) => stri
     );
   }
   return (
-    // Wide tables scroll inside their own box on a phone, never the page; the box takes the keyboard
-    // focus (and has a name), so it can be scrolled without a mouse.
+    // On a phone a row is a stack (the first cell in bold, the others under it), so nothing is read by scrolling
+    // sideways; the roles say it is still a table, which `display: block` hides from a screen reader.
+    // From 640px it is a plain table; one too wide for its box scrolls inside it, never the page, and the box takes
+    // the keyboard focus (and has a name). The name starts with the section's heading: two tables with the same
+    // columns (the cookie list) must not be two landmarks with one name.
     <div
       role="region"
-      aria-label={block.table.head.join(', ')}
+      aria-label={`${section}: ${block.table.head.join(', ')}`}
       tabIndex={0}
       className="border-ink/15 rounded-media overflow-x-auto border"
     >
-      <table className="w-full min-w-[34rem] border-collapse text-left text-base leading-relaxed">
-        <thead className="bg-mist">
-          <tr>
+      <table
+        role="table"
+        className="w-full border-collapse text-left text-base leading-relaxed max-sm:block sm:min-w-[34rem]"
+      >
+        <thead role="rowgroup" className="max-sm:sr-only">
+          <tr role="row">
             {block.table.head.map((cell) => (
-              <th key={cell} scope="col" className="border-ink/15 type-caption border-b px-4 py-3">
+              <th
+                key={cell}
+                role="columnheader"
+                scope="col"
+                className="border-ink type-caption border-b px-4 py-3"
+              >
                 {cell}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup" className="max-sm:block">
           {block.table.rows.map((row) => (
-            <tr key={row.join('|')} className="border-ink/15 border-b last:border-b-0">
+            <tr
+              key={row.join('|')}
+              role="row"
+              className="border-ink/15 border-b last:border-b-0 max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:px-4 max-sm:py-3"
+            >
               {row.map((cell, index) => (
-                <td key={index} className={`px-4 py-3 align-top ${index === 0 ? 'font-bold' : ''}`}>
+                <td
+                  key={index}
+                  role="cell"
+                  className={`align-top max-sm:[overflow-wrap:anywhere] sm:px-4 sm:py-3 ${index === 0 ? 'font-bold' : ''}`}
+                >
+                  {/* With three columns the stack needs their names; with two the pair speaks for itself. */}
+                  {index > 0 && row.length > 2 && (
+                    <span aria-hidden="true" className="type-caption mr-2 sm:hidden">
+                      {block.table.head[index]}
+                    </span>
+                  )}
                   <Inline text={fill(cell)} />
                 </td>
               ))}
@@ -101,18 +136,15 @@ function BlockView({ block, fill }: { block: Block; fill: (text: string) => stri
 /** A legal document: calm banner, the date it takes effect, a short summary, contents and sections. */
 export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: string }) {
   const t = useTranslations('legal');
-  const format = useFormatter();
   const locale = useLocale() as Locale;
   const operator = describeOperator(locale);
   const fill = (text: string) => text.replaceAll('{operator}', operator);
-  // A calendar date: formatted in UTC, so the server's or the browser's zone never moves the day.
-  const date = format.dateTime(new Date(`${effective}T12:00:00Z`), { dateStyle: 'long', timeZone: 'UTC' });
 
   return (
     <main className="flex flex-1 flex-col">
       <PageBanner title={doc.title}>
         <p className="border-ink bg-surface rounded-pill type-caption self-center border px-3 py-1.5">
-          {t('effective', { date })}
+          {t('effective', { date: sinceDayLabel(effective, locale) })}
         </p>
       </PageBanner>
 
@@ -127,7 +159,7 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="rounded-pill hover:bg-mist ease-yoyo -mx-3 flex min-h-10 items-center px-3 text-base leading-snug transition-colors duration-150"
+                    className="rounded-pill hover:bg-ink/[0.06] ease-yoyo -mx-3 flex min-h-10 items-center px-3 text-base leading-snug transition-colors duration-150"
                   >
                     {section.heading}
                   </a>
@@ -158,7 +190,7 @@ export function LegalDocument({ doc, effective }: { doc: LegalDoc; effective: st
                   {section.heading}
                 </h2>
                 {section.blocks.map((block, index) => (
-                  <BlockView key={index} block={block} fill={fill} />
+                  <BlockView key={index} block={block} fill={fill} section={section.heading} />
                 ))}
               </section>
             ))}

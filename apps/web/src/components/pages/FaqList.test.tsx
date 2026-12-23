@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FaqList, type FaqGroup } from './FaqList';
+import { renderWithIntl } from '@/test/render';
+import { FaqList, FaqTopics, type FaqGroup } from './FaqList';
 
 const GROUPS: FaqGroup[] = [
   {
@@ -48,5 +49,60 @@ describe('FaqList', () => {
     const { container } = render(<FaqList groups={GROUPS} />);
     expect(container.querySelector('#delete')).toHaveAttribute('open');
     expect(container.querySelector('#cost')).not.toHaveAttribute('open');
+  });
+
+  it('gives each group an anchor of its own, apart from the question anchors', () => {
+    const { container } = render(<FaqList groups={GROUPS} />);
+    expect([...container.querySelectorAll('section')].map((section) => section.id)).toEqual([
+      'topic-money',
+      'topic-account',
+    ]);
+  });
+});
+
+describe('FaqTopics', () => {
+  it('links every group by its anchor, in order, as one named navigation', () => {
+    render(<FaqTopics groups={GROUPS} label="Topics" />);
+    const nav = screen.getByRole('navigation', { name: 'Topics' });
+    expect(nav).toHaveAttribute('id', 'topics');
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Money', '#topic-money'],
+      ['Account', '#topic-account'],
+    ]);
+  });
+
+  it('is a sideways-scrolling row of pills on a phone and a sticky column from lg', () => {
+    render(<FaqTopics groups={GROUPS} label="Topics" />);
+    const nav = screen.getByRole('navigation', { name: 'Topics' });
+    expect(nav).toHaveClass('lg:sticky');
+    const list = within(nav).getByRole('list');
+    expect(list).toHaveClass('overflow-x-auto', 'lg:flex-col');
+    expect(within(nav).getAllByRole('link')[0]).toHaveClass('rounded-pill');
+  });
+});
+
+describe('an answer with a way to the full rule', () => {
+  it('ends with a link to it, in the page’s language', () => {
+    const groups: FaqGroup[] = [
+      {
+        id: 'disputes',
+        title: 'Deposit',
+        items: [
+          {
+            id: 'deposit',
+            question: 'What happens to the deposit?',
+            answer: 'Yoyo holds it.',
+            link: { label: 'How the deposit works', href: '/how-it-works#deposit' },
+          },
+        ],
+      },
+    ];
+    renderWithIntl(<FaqList groups={groups} />, 'lv');
+    const details = document.querySelector('details#deposit') as HTMLElement;
+    expect(within(details).getByText('Yoyo holds it.')).toBeInTheDocument();
+    expect(
+      within(details).getByRole('link', { name: 'How the deposit works', hidden: true }),
+    ).toHaveAttribute('href', '/lv/how-it-works#deposit');
   });
 });

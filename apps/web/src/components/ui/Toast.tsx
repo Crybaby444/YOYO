@@ -45,12 +45,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+      {/* On a listing the phone's booking bar holds the bottom edge: the message stands above it. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 max-lg:[body:has([data-book-bar=shown])_&]:bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)]">
         <div role="status" aria-live="polite" aria-atomic="true">
           {toast && (
             <p
               key={toast.id}
-              className="border-cta bg-cta text-cta-fg animate-toast-in rounded-pill pointer-events-auto max-w-[min(32rem,calc(100vw-2rem))] border px-5 py-3 text-center text-sm font-bold"
+              className="border-ink bg-canvas text-ink animate-toast-in rounded-pill pointer-events-auto max-w-[min(32rem,calc(100vw-2rem))] border px-5 py-3 text-center text-sm font-bold"
             >
               {toast.message}
             </p>

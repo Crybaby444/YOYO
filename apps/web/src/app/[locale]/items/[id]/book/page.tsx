@@ -1,22 +1,23 @@
-import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { BookingPage } from '@/components/deals/BookingPage';
+import type { Locale } from '@yoyo/shared';
+import { permanentRedirect } from 'next/navigation';
+import { localizedPath } from '@/lib/seo';
 
-type Props = { params: Promise<{ locale: string; id: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'booking' });
-  return { title: `${t('pageTitle')} · Yoyo`, robots: { index: false } };
-}
+type Props = {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 /**
- * Booking an item. Open to everyone (the terms are public); sending the request asks to sign in.
- * Until the catalog's item page (plan 7) is in, this is how an item is booked; afterwards it stays as
- * the direct link to booking, and the item page embeds the same BookingPanel.
+ * One item page (owner, 2026-12-10): booking happens in the block on the listing, so the old booking
+ * address moves permanently to /listings/[id], keeping the asked days (`?from=&to=`).
  */
-export default async function BookItemPage({ params }: Props) {
-  const { locale, id } = await params;
-  setRequestLocale(locale);
-  return <BookingPage listingId={id} />;
+export default async function BookItemPage({ params, searchParams }: Props) {
+  const [{ locale, id }, query] = await Promise.all([params, searchParams]);
+  const keep = new URLSearchParams();
+  for (const key of ['from', 'to']) {
+    const value = query[key];
+    if (typeof value === 'string' && value) keep.set(key, value);
+  }
+  const qs = keep.size ? `?${keep.toString()}` : '';
+  permanentRedirect(`${localizedPath(locale as Locale, `/listings/${encodeURIComponent(id)}`)}${qs}`);
 }

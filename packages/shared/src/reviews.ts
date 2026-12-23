@@ -50,6 +50,16 @@ export const DealReviewsSchema = z.object({
 
 export type DealReviews = z.infer<typeof DealReviewsSchema>;
 
+const Count = z.number().int().min(0);
+
+/**
+ * How many of the rated reviews gave each number of stars (keys "1" to "5", every key present, 0 when none).
+ * The same stars as `average`; their sum is the number of reviews that carry those stars.
+ */
+export const StarBreakdownSchema = z.object({ 1: Count, 2: Count, 3: Count, 4: Count, 5: Count });
+
+export type StarBreakdown = z.infer<typeof StarBreakdownSchema>;
+
 export const ReviewPageSchema = z.object({
   items: z.array(PublicReviewSchema),
   total: z.number().int(),
@@ -57,6 +67,8 @@ export const ReviewPageSchema = z.object({
   pageSize: z.number().int(),
   /** The average of the stars on this page's subject (one decimal); 0 with no reviews (total 0). */
   average: z.number(),
+  /** The stars behind `average`, counted per value over all public reviews (not only this page). */
+  breakdown: StarBreakdownSchema,
 });
 
 export type ReviewPage = z.infer<typeof ReviewPageSchema>;

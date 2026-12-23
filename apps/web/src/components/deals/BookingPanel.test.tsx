@@ -6,13 +6,14 @@ import { apiError, fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fa
 import { testBooking } from '@/test/deals';
 import { renderWithSession } from '@/test/render';
 import { priceRange } from '@/lib/deals/price';
+import { SERVICE_FACTS } from '@/lib/site';
 import { BookingPanel } from './BookingPanel';
 import { nextRange } from './DateRangePicker';
 
 const push = vi.fn();
 vi.mock('@/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/i18n/navigation')>()),
-  usePathname: () => '/items/listing-1/book',
+  usePathname: () => '/listings/listing-1',
   useRouter: () => ({ replace: vi.fn(), push, refresh: vi.fn() }),
 }));
 
@@ -129,6 +130,9 @@ describe('BookingPanel', () => {
     const send = screen.getByRole('button', { name: 'Send request' });
     await user.dblClick(send);
     await waitFor(() => expect(push).toHaveBeenCalledWith('/bookings/booking-9'));
+    expect(
+      screen.getByText(`Request sent. The owner answers within ${SERVICE_FACTS.requestHours} hours.`),
+    ).toBeInTheDocument();
     const posts = calls.filter((c) => c.method === 'POST');
     expect(posts).toHaveLength(1);
     expect(posts[0]!.headers.get('Idempotency-Key')).toMatch(/^yoyo-/);
@@ -232,7 +236,7 @@ describe('BookingPanel', () => {
     await user.click(day(8));
     await user.click(day(9));
     await user.click(screen.getByRole('button', { name: 'Send request' }));
-    expect(await screen.findByText(/For a deal of this value, confirm who you are first/)).toBeVisible();
+    expect(await screen.findByText(/For a deal of this value, check your ID first/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Confirm who you are' })).toHaveAttribute(
       'href',
       expect.stringContaining('/verify-identity?next='),

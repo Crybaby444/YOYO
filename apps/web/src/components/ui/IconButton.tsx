@@ -13,8 +13,8 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label
 };
 
 const TONE = {
-  ink: 'size-10 border-ink bg-surface',
-  quiet: 'size-10 border-ink/15 hover:border-ink/50 bg-surface',
+  ink: 'size-11 sm:size-10 border-ink bg-surface',
+  quiet: 'size-11 sm:size-10 border-ink/15 hover:border-ink/50 bg-surface',
   bare: 'size-9 border-transparent bg-transparent hover:bg-ink/[0.06]',
 } as const;
 

@@ -27,16 +27,21 @@ describe('submitting, hiding and unavailable dates', () => {
   });
 
   describe('POST /listings/:id/submit', () => {
-    it('sends a complete draft to review', async () => {
+    it('publishes a complete draft at once: no review step, it is in the catalog right away', async () => {
       const listing = await seedListing(t, anna.user);
 
       const res = await anna.post(`/listings/${listing.id}/submit`).expect(200);
 
       expect(res.body.listing).toMatchObject({
-        status: 'PENDING_REVIEW',
+        status: 'PUBLISHED',
         submittedAt: t.clock.now().toISOString(),
+        publishedAt: t.clock.now().toISOString(),
+        reviewedAt: null,
+        reviewedById: null,
         version: listing.version + 1,
       });
+      const item = (await boris.get(`/catalog/listings/${listing.id}`).expect(200)).body.item;
+      expect(item).toMatchObject({ available: true, listing: { id: listing.id } });
     });
 
     it('a draft from before countries is sent as Latvian, with Riga time; one in Germany keeps Berlin time', async () => {
@@ -110,16 +115,22 @@ describe('submitting, hiding and unavailable dates', () => {
       });
     });
 
-    it('sends a rejected listing to review again and clears the old reason', async () => {
+    it('publishes a fixed rejected listing again, clears the old reason and keeps its first publication date', async () => {
+      const first = new Date('2026-01-01T10:00:00Z');
       const listing = await seedListing(t, anna.user, {
         status: 'REJECTED',
         rejectionReason: 'Photos are blurry.',
+        publishedAt: first,
       });
       const res = await anna.post(`/listings/${listing.id}/submit`).expect(200);
-      expect(res.body.listing).toMatchObject({ status: 'PENDING_REVIEW', rejectionReason: null });
+      expect(res.body.listing).toMatchObject({
+        status: 'PUBLISHED',
+        rejectionReason: null,
+        publishedAt: first.toISOString(),
+      });
     });
 
-    it('refuses listings already in review or live with 409 INVALID_STATUS', async () => {
+    it('refuses listings already live (or left in the old review queue) with 409 INVALID_STATUS', async () => {
       for (const status of ['PENDING_REVIEW', 'PUBLISHED', 'HIDDEN', 'ARCHIVED'] as const) {
         const listing = await seedListing(t, anna.user, { status });
         expect((await anna.post(`/listings/${listing.id}/submit`).expect(409)).body.error.code, status).toBe(

@@ -1,6 +1,6 @@
 import type { QuoteView } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatDay } from '@/lib/deals/dates';
+import { formatDay, oneStop } from '@/lib/deals/dates';
 import { useMoney } from '@/lib/deals/money';
 
 /**
@@ -9,26 +9,31 @@ import { useMoney } from '@/lib/deals/money';
  */
 export function FeeLine({
   quote,
+  className = '',
 }: {
   quote: Pick<QuoteView, 'servicePercent' | 'serviceFeeCents' | 'servicePromoUntil'>;
+  /** Extra classes for the row (its padding in a hairline list). */
+  className?: string;
 }) {
   const t = useTranslations('booking.summary');
   const locale = useLocale();
   const money = useMoney();
   const promo = quote.servicePromoUntil;
   const date = promo ? formatDay(promo, locale) : '';
+  const label = oneStop(t('feePromoLabel', { percent: quote.servicePercent, date }));
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
-      <dt className="flex flex-col items-start gap-1">
+    <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 ${className}`}>
+      {/* On a phone the tag may run on under the amount: its date stays whole on one line. */}
+      <dt className={`flex flex-col items-start gap-1 ${promo ? 'max-sm:col-[1/3] max-sm:row-start-1' : ''}`}>
         {promo ? t('feeName') : t('fee', { percent: quote.servicePercent })}
         {promo && (
           <span
             data-fee-promo=""
-            title={t('feePromoLabel', { percent: quote.servicePercent, date })}
-            className="rounded-pill bg-ink text-canvas border-ink/15 inline-flex min-h-6 items-center border px-2.5 text-xs font-bold"
+            title={label}
+            className="rounded-pill bg-ink text-canvas border-ink/15 inline-flex min-h-6 items-center border px-2.5 py-[3px] text-xs font-bold"
           >
             <span aria-hidden="true">{t('feePromo', { percent: quote.servicePercent, date })}</span>
-            <span className="sr-only">{t('feePromoLabel', { percent: quote.servicePercent, date })}</span>
+            <span className="sr-only">{label}</span>
           </span>
         )}
       </dt>

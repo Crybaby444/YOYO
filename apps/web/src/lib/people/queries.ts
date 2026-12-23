@@ -1,6 +1,13 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useState } from 'react';
 import { unwrap } from '@/lib/session/api-error';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 
@@ -27,6 +34,7 @@ export function useToggleFollow(userId: string) {
   const client = useApiClient();
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: ['follow', userId],
     scope: { id: `follow-${userId}` },
     mutationFn: async (follow: boolean) => {
       const path = { params: { path: { id: userId } } };
@@ -38,6 +46,7 @@ export function useToggleFollow(userId: string) {
     },
     onMutate: async (follow) => {
       await queryClient.cancelQueries({ queryKey: followKeys.ids });
+      await queryClient.cancelQueries({ queryKey: ['people-of', userId] });
       const before = queryClient.getQueryData<Set<string>>(followKeys.ids);
       const next = new Set(before ?? []);
       if (follow) next.add(userId);
@@ -46,7 +55,11 @@ export function useToggleFollow(userId: string) {
       return { before };
     },
     onError: (_e, _v, ctx) => queryClient.setQueryData(followKeys.ids, ctx?.before),
-    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['following'] }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['following'] });
+      // Their followers, the list and the number: the API has just counted you in (or out).
+      void queryClient.invalidateQueries({ queryKey: ['people-of', userId] });
+    },
   });
 }
 
@@ -72,17 +85,46 @@ export function useFollowFeed(page: number) {
   });
 }
 
-/** Who follows a person, or whom they follow (public lists, asked for only when opened). */
-export function usePeopleOf(userId: string, list: 'followers' | 'following' | null) {
+/** Who follows a person (a public list, asked for only when opened). Whom they follow is never shown. */
+export function useFollowersOf(userId: string, enabled: boolean) {
   const client = useApiClient();
   return useQuery({
-    queryKey: ['people-of', userId, list],
-    enabled: list !== null,
+    queryKey: ['people-of', userId, 'followers'],
+    enabled,
     queryFn: async () =>
-      list === 'followers'
-        ? (await unwrap(client.GET('/api/v1/users/{id}/followers', { params: { path: { id: userId } } })))
-            .items
-        : (await unwrap(client.GET('/api/v1/users/{id}/following', { params: { path: { id: userId } } })))
-            .items,
+      (await unwrap(client.GET('/api/v1/users/{id}/followers', { params: { path: { id: userId } } }))).items,
   });
+}
+
+/**
+ * How many follow a person, with your own follow counted at once. `onPage` is the number the page came with:
+ * the site and the browser (Back) keep pages for a while, so it can be older than your follow. For someone you
+ * follow, or have just unfollowed, the API's own number is asked for and kept for the visit. Each number is
+ * kept with whether it counts you, so a press shows at once and a refused follow goes back by itself.
+ */
+export function useFollowerCount(userId: string, onPage: number): number {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const ids = useFollowingIds();
+  const now = ids.data?.has(userId);
+  const [atFirst, setAtFirst] = useState<boolean | null>(null);
+  if (now !== undefined && atFirst === null) setAtFirst(now);
+
+  const key = ['people-of', userId, 'count'];
+  const known = queryClient.getQueryData(key) !== undefined;
+  const pressing = useIsMutating({ mutationKey: ['follow', userId] }) > 0;
+  const live = useQuery({
+    queryKey: key,
+    enabled: !pressing && (now === true || (known && now !== undefined)),
+    gcTime: Infinity,
+    queryFn: async () => {
+      const { user } = await unwrap(client.GET('/api/v1/users/{id}', { params: { path: { id: userId } } }));
+      const withYou = queryClient.getQueryData<Set<string>>(followKeys.ids)?.has(userId) ?? false;
+      return { followers: user.followers, withYou };
+    },
+  });
+
+  if (now === undefined) return onPage;
+  if (live.data) return live.data.followers + Number(now) - Number(live.data.withYou);
+  return onPage + Number(now) - Number(atFirst ?? now);
 }

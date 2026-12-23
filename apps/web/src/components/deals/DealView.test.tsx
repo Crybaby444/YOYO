@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { BOOKING_ACTIONS, type BookingView } from '@yoyo/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/test/dialog';
+import en from '../../../messages/deals/en.json';
 import { historyItem, testBooking } from '@/test/deals';
 import { apiError, fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
@@ -205,6 +206,44 @@ describe('DealView', () => {
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
+  it('after the receipt names the last day to return the item by', async () => {
+    const user = userEvent.setup();
+    const paid = { status: 'PAID' as const, paymentMethod: 'CARD' as const, hasContract: true };
+    setup(testBooking({ ...paid, actions: ['CONFIRM_RECEIVED', 'REPORT_NOT_RECEIVED'] }), {
+      [`POST ${path}/events`]: {
+        status: 200,
+        body: { booking: testBooking({ ...paid, status: 'ACTIVE', actions: ['MARK_RETURNED'] }) },
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'I received it' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, confirm' }));
+    expect(await screen.findByText('Received. Return it by 12 Nov.')).toBeVisible();
+  });
+
+  it('after the return gives the owner the check window in hours', async () => {
+    const user = userEvent.setup();
+    const active = { status: 'ACTIVE' as const, paymentMethod: 'CARD' as const, hasContract: true };
+    setup(
+      testBooking({ ...active, viewerRole: 'OWNER', actions: ['CONFIRM_RETURNED', 'REPORT_NOT_RETURNED'] }),
+      {
+        [`POST ${path}/events`]: {
+          status: 200,
+          body: {
+            booking: testBooking({
+              ...active,
+              viewerRole: 'OWNER',
+              status: 'RETURNED',
+              actions: ['ALL_FINE'],
+            }),
+          },
+        },
+      },
+    );
+    await user.click(await screen.findByRole('button', { name: 'I got it back' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, confirm' }));
+    expect(await screen.findByText('It is back. You have 48 hours to check it.')).toBeVisible();
+  });
+
   it('reads the deal again and says so when it moved on meanwhile', async () => {
     const user = userEvent.setup();
     let reads = 0;
@@ -253,6 +292,17 @@ describe('DealView', () => {
     expect(await screen.findByText('Decision: everything goes back to the renter')).toBeVisible();
     expect(screen.getByText('Refunded in full')).toBeVisible();
     expect(screen.getByText('Everything returned')).toBeVisible();
+  });
+
+  it.each([
+    ['RENTER', en.dealActions.lead.CANCEL_RENTER, en.dealActions.lead.CANCEL],
+    ['OWNER', en.dealActions.lead.CANCEL, en.dealActions.lead.CANCEL_RENTER],
+  ] as const)('tells a cancelling %s what is refunded', async (viewerRole, said, notSaid) => {
+    const user = userEvent.setup();
+    setup(testBooking({ status: 'PAID', hasContract: true, viewerRole, actions: ['CANCEL'] }));
+    await user.click(await screen.findByRole('button', { name: en.dealActions.CANCEL }));
+    expect(await screen.findByText(said)).toBeVisible();
+    expect(screen.queryByText(notSaid)).toBeNull();
   });
 });
 

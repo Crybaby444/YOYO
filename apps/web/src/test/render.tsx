@@ -49,6 +49,7 @@ export function renderWithSession(
     hasSession = true,
     onSessionLost,
     theme = 'system',
+    hinted,
   }: {
     client: ApiClient;
     locale?: TestLocale;
@@ -57,6 +58,8 @@ export function renderWithSession(
     onSessionLost?: (listener: () => void) => () => void;
     /** The theme this browser has chosen (the yoyo-theme cookie). */
     theme?: ThemePreference;
+    /** What the server saw of the session hint when it drew the page (SessionProvider `hinted`). */
+    hinted?: boolean;
   },
 ): RenderResult & { queryClient: QueryClient } {
   const queryClient = new QueryClient({
@@ -69,6 +72,7 @@ export function renderWithSession(
           client={client}
           hasSession={() => hasSession}
           {...(onSessionLost && { onSessionLost })}
+          {...(hinted !== undefined && { hinted })}
         >
           <ThemeProvider initialPreference={theme}>
             <ToastProvider>{ui}</ToastProvider>

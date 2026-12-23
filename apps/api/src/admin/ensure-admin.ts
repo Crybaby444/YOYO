@@ -1,6 +1,7 @@
 import type { Env } from '../config/env';
 import type { PrismaClient } from '../generated/prisma/client';
 import { isUniqueViolation } from '../prisma/unique-violation';
+import { UNPROVEN } from '../auth/account-claim';
 import { maskEmail } from '../mail/mail.provider';
 
 export type AdminEnv = Partial<Pick<Env, 'ADMIN_EMAIL' | 'ADMIN_PASSWORD'>>;
@@ -13,7 +14,7 @@ export type AdminEnv = Partial<Pick<Env, 'ADMIN_EMAIL' | 'ADMIN_PASSWORD'>>;
  * - A **confirmed** account keeps its password and sessions; it only becomes ADMIN.
  * - An **unconfirmed** account never proved it owns the mailbox: anyone could have registered the
  *   future admin email first. It is taken over: password ADMIN_PASSWORD, email confirmed, and every
- *   session, Google link, email link and phone code of the squatter is deleted.
+ *   session, Google link, email link, phone and two-step sign-in of the squatter is deleted.
  */
 export async function ensureAdmin(
   prisma: PrismaClient,
@@ -44,7 +45,7 @@ export async function ensureAdmin(
     await prisma.$transaction([
       prisma.user.update({
         where: { id: existing.id },
-        data: { role: 'ADMIN', staffRole: 'OWNER', emailVerifiedAt: now, passwordHash },
+        data: { ...UNPROVEN, role: 'ADMIN', staffRole: 'OWNER', emailVerifiedAt: now, passwordHash },
       }),
       prisma.refreshToken.deleteMany({ where: { userId: existing.id } }),
       prisma.oAuthAccount.deleteMany({ where: { userId: existing.id } }),

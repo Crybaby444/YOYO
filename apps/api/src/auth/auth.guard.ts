@@ -9,7 +9,7 @@ import { toPublicUser } from './public-user';
 import { RefreshTokenService } from './refresh-token.service';
 
 /** A request that passed AuthGuard. */
-type AuthedRequest = Request & { user: PublicUser };
+type AuthedRequest = Request & { user: PublicUser; sessionId: string };
 
 function bearerToken(req: Request): string | undefined {
   const [scheme, token] = (req.get('authorization') ?? '').split(' ');
@@ -47,6 +47,7 @@ export class AuthGuard implements CanActivate {
     if (user.blockedAt !== null) throw new AppError('AUTH_BLOCKED', 403);
     if (!sessionLive) throw new AppError('AUTH_UNAUTHENTICATED', 401);
     req.user = toPublicUser(user);
+    req.sessionId = sid;
     return true;
   }
 }

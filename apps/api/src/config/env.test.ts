@@ -32,6 +32,7 @@ describe('loadEnv', () => {
       PORT: 4000,
       NODE_ENV: 'development',
       DB_CONNECT_TIMEOUT_MS: 5000,
+      DB_QUERY_TIMEOUT_MS: 30_000,
     });
   });
 

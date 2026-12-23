@@ -73,6 +73,7 @@ describe('item page, profiles and the sitemap', () => {
         owner: {
           id: anna.user.id,
           name: `@${anna.user.username}`,
+          firstName: 'Anna',
           city: 'Rīga',
           emailVerified: true,
           phoneVerified: true,
@@ -144,18 +145,20 @@ describe('item page, profiles and the sitemap', () => {
       const other = await seedListing(t, boris.user, { status: 'PUBLISHED' });
       const booking = await requestBooking(t, anna, other.id, 2, 3);
       await t.prisma.booking.update({ where: { id: booking.id }, data: { status: 'COMPLETED' } });
+      await t.prisma.user.update({ where: { id: anna.user.id }, data: { name: 'Anna Bērziņa' } });
 
       const res = await api(`/users/${anna.user.id}`).expect(200);
       expect(res.body.user).toMatchObject({
         id: anna.user.id,
         name: `@${anna.user.username}`,
+        firstName: 'Anna',
         about: 'I lend tools.',
         completedDeals: 1,
         listingCount: 1,
         rating: null,
       });
       expect(res.body.listings.map((l: { id: string }) => l.id)).toEqual([shown.id]);
-      expect(JSON.stringify(res.body)).not.toMatch(/@mail\.lv|\+371|"lat"/);
+      expect(JSON.stringify(res.body)).not.toMatch(/@mail\.lv|\+371|"lat"|Bērziņa/);
     });
 
     it('has no profile for a blocked or deleted account', async () => {

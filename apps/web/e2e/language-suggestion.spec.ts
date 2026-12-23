@@ -90,12 +90,25 @@ test.describe('a Latvian browser on the English site', () => {
   });
 
   test('a choice in the header language switcher counts as an answer', async ({ page, context }) => {
-    await page.goto('/login');
-    await page
-      .locator('[data-site-header]')
-      .getByRole('button', { name: new RegExp(`^${en.language.label}: `) })
-      .click();
-    await page.locator('[data-site-header]').getByRole('menuitemradio', { name: 'Русский' }).click();
+    await page.goto('/forgot-password');
+    if (page.viewportSize()!.width < 1024) {
+      // On a phone (the iPhone project) the languages are links in the phone menu (owner).
+      await page
+        .locator('[data-site-header]')
+        .getByRole('button', { name: en.header.openMenu, exact: true })
+        .click();
+      await page
+        .locator('[data-phone-menu]')
+        .getByRole('navigation', { name: en.language.label })
+        .getByRole('link', { name: 'Русский, ru' })
+        .click();
+    } else {
+      await page
+        .locator('[data-site-header]')
+        .getByRole('button', { name: new RegExp(`^${en.language.label}: `) })
+        .click();
+      await page.locator('[data-site-header]').getByRole('menuitemradio', { name: 'Русский' }).click();
+    }
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     expect(await choice(context)).toBe('ru');
     await expect(page.locator('[data-language-suggestion]')).toHaveCount(0);

@@ -1,7 +1,9 @@
 import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
+import en from '../../../messages/en.json';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, meRoute, testUser } from '@/test/fake-api';
+import { apiError, fakeApi, meRoute, testUser } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
 import { RequireSession } from './RequireSession';
 import { useSession } from './SessionProvider';
@@ -39,6 +41,28 @@ describe('RequireSession', () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?next=%2Fsettings'));
     expect(screen.queryByText('secret')).toBeNull();
+  });
+
+  it('does not ask a signed-in person to sign in when the API is away: says so and lets them try again', async () => {
+    let away = true;
+    const { client } = fakeApi({
+      'GET /api/v1/me': () =>
+        away ? apiError(500, 'INTERNAL') : { status: 200, body: { user: testUser() } },
+    });
+    renderWithSession(
+      <RequireSession>
+        <p>secret</p>
+      </RequireSession>,
+      { client },
+    );
+
+    const again = await screen.findByRole('button', { name: en.error.retry });
+    expect(screen.getByText(en.error.body)).toBeVisible();
+    expect(replace).not.toHaveBeenCalled();
+
+    away = false;
+    await userEvent.click(again);
+    expect(await screen.findByText('secret')).toBeVisible();
   });
 
   it('shows the page to a signed-in user', async () => {

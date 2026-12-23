@@ -7,27 +7,27 @@ const WORDS: Record<
   { name: string; description: string; catalog: string; lend: string; deals: string; messages: string }
 > = {
   en: {
-    name: 'Yoyo — rent from people nearby',
+    name: 'Yoyo — rent by the day',
     description:
-      'Rent what you need from people nearby and lend out what you rarely use, with a contract and a deposit that comes back.',
+      'Rent what you need from people by the day and lend what you rarely use, with a contract and a deposit Yoyo holds.',
     catalog: 'Catalog',
     lend: 'Lend an item',
     deals: 'My deals',
     messages: 'Messages',
   },
   lv: {
-    name: 'Yoyo — noma no cilvēkiem tuvumā',
+    name: 'Yoyo – noma pa dienām',
     description:
-      'Nomājiet vajadzīgo no cilvēkiem tuvumā un iznomājiet to, ko lietojat reti, ar līgumu un drošības naudu, kas atgriežas.',
+      'Nomājiet vajadzīgo no cilvēkiem pa dienām un iznomājiet to, ko lietojat reti, ar līgumu un drošības naudu, ko glabā Yoyo.',
     catalog: 'Katalogs',
-    lend: 'Izīrēt lietu',
+    lend: 'Iznomāt lietu',
     deals: 'Mani darījumi',
     messages: 'Ziņas',
   },
   ru: {
-    name: 'Yoyo — аренда у людей рядом',
+    name: 'Yoyo — аренда по дням',
     description:
-      'Берите в аренду нужное у людей рядом и сдавайте то, чем пользуетесь редко, — с договором и залогом, который возвращается.',
+      'Берите нужное в аренду у людей по дням и сдавайте то, чем пользуетесь редко, — с договором и залогом, который хранит Yoyo.',
     catalog: 'Каталог',
     lend: 'Сдать вещь',
     deals: 'Мои сделки',

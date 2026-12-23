@@ -41,6 +41,7 @@ export function availableItem(overrides: Partial<AvailableItem['listing']> = {})
     owner: {
       id: 'owner-1',
       name: 'Jānis Ozols',
+      firstName: 'Jānis',
       username: 'janis.o',
       city: 'Rīga',
       memberSince: '2026-03-01T10:00:00.000Z',
@@ -79,6 +80,8 @@ export function catalogItem(overrides: Partial<CatalogItem> = {}): CatalogItem {
     publishedAt: '2026-11-01T10:00:00.000Z',
     rating: null,
     reviewCount: 0,
+    ownerVerified: false,
+    photoCount: 1,
     ...overrides,
   };
 }

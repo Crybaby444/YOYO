@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Yoyo — rent anything from people nearby",
-    "description": "Rent what you need from people nearby and lend out what you rarely use. Chat, sign and pay with a protected deposit on Yoyo."
+    "title": "Yoyo — rent things from people by the day",
+    "description": "Rent things from people in Latvia, Lithuania and Estonia by the day, and lend what you rarely use."
   },
   "home": {
-    "tagline": "Rent from the people around you, for as long as you need."
+    "tagline": "Rent things from people by the day."
   },
   "language": {
     "label": "Language",
@@ -14,15 +14,15 @@
     "current": "Language: {name}"
   },
   "theme": {
-    "toggle": "Switch theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System",
-    "label": "Theme"
+    "current": "Theme: {name}",
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
   },
   "notFound": {
     "title": "This page rolled away",
-    "body": "We couldn't find what you were looking for. It may have moved, or the link is broken.",
+    "body": "The link is wrong or the page has moved.",
     "back": "Back to home"
   },
   "apiStatus": {
@@ -34,14 +34,14 @@
   "status": {
     "requested": "Requested",
     "active": "Active",
-    "deposit": "Deposit frozen",
+    "deposit": "Deposit held",
     "dispute": "Dispute",
     "completed": "Completed",
     "cancelled": "Cancelled"
   },
   "styleguide": {
     "title": "Styleguide",
-    "intro": "Every Yoyo token and component in one place. Switch the theme and the language to check both.",
+    "intro": "Every Yoyo token and component in one place. Switch the language to check all three.",
     "colors": "Colours",
     "surfaces": "Surfaces",
     "stickers": "Sticker palette",
@@ -100,15 +100,15 @@
       "statementTitle": "Word by word",
       "statement": "Rent the drill for a weekend, the tent for a trip, the camera for a wedding. Lend what sits on your shelf. Everything comes back, like a yo-yo.",
       "stepsTitle": "How it works",
-      "step1Title": "Find it nearby",
-      "step1Body": "Search for what you need, close to where you are.",
+      "step1Title": "Find it",
+      "step1Body": "Search for what you need and pick the days.",
       "step2Title": "Book and pay safely",
       "step2Body": "The deposit is held until the item is back.",
       "step3Title": "Bring it back",
       "step3Body": "Return it on time and get your deposit back.",
       "stickersTitle": "Stickers that drift",
       "pill1": "Weekend rent",
-      "pill2": "Near you",
+      "pill2": "By the day",
       "pill3": "Comes back",
       "marqueeTitle": "Marquee",
       "word1": "Drill",
@@ -124,10 +124,11 @@
       "bentoTitle": "Bento cards",
       "bentoHint": "Point at a card: it tips toward you and lifts off its shadow.",
       "statItems": "items to rent",
-      "statNeighbours": "neighbours lending",
+      "statNeighbours": "people lending",
       "statDays": "days rented this month",
       "sampleNote": "Sample numbers."
-    }
+    },
+    "trust": "Trust promises"
   },
   "marquee": {
     "pause": "Pause the scrolling text",
@@ -135,7 +136,7 @@
   },
   "error": {
     "title": "Something went sideways",
-    "body": "Something broke on our side. Try again, and if it keeps happening, come back in a minute.",
+    "body": "Something broke on our side. Try again in a minute.",
     "retry": "Try again",
     "back": "Back to home"
   },
@@ -159,11 +160,16 @@
       "more": "{count} more in {name}"
     },
     "messages": "Messages",
-    "messagesUnread": "Messages, {count} unread"
+    "messagesUnread": "Messages, {count} unread",
+    "menu": "Menu",
+    "openMenu": "Open the menu",
+    "openMenuNew": "Open the menu, {count} new",
+    "closeMenu": "Close the menu",
+    "notificationsUnread": "Notifications, {count} unread"
   },
   "banner": {
     "verifyEmail": {
-      "title": "Please confirm your email: we sent you a link.",
+      "title": "Confirm your email: the link is in your inbox.",
       "resend": "Send again",
       "sent": "Email sent. Check your inbox."
     }
@@ -171,7 +177,7 @@
   "errors": {
     "VALIDATION_FAILED": "Some fields need another look.",
     "AUTH_INVALID_CREDENTIALS": "Wrong email or password.",
-    "AUTH_EMAIL_TAKEN": "An account with this email already exists. Sign in instead?",
+    "AUTH_EMAIL_TAKEN": "An account with this email exists. Sign in with it.",
     "AUTH_UNAUTHENTICATED": "Your session has ended. Sign in again.",
     "AUTH_FORBIDDEN": "You do not have access to this.",
     "AUTH_BLOCKED": "This account is blocked.",
@@ -179,13 +185,16 @@
     "TOKEN_EXPIRED": "This link has expired.",
     "TOKEN_USED": "This link has already been used.",
     "RATE_LIMITED": "Too many attempts. Try again a little later.",
+    "MAIL_DAY_LIMIT": "Too many emails were asked for today. Try again tomorrow.",
+    "MAIL_UNAVAILABLE": "We cannot send emails right now. Try again later.",
+    "otherSignIn": "You can still sign in with your password or Google.",
     "OAUTH_CANCELLED": "Google sign-in was cancelled. Try again, or sign in with your email.",
     "OAUTH_STATE_INVALID": "This Google sign-in took too long or was started in another tab. Start it again.",
     "OAUTH_FAILED": "Google sign-in did not work. Try again, or sign in with your email.",
     "ORIGIN_FORBIDDEN": "This request came from an unexpected page. Reload it and try again.",
     "NOT_FOUND": "We could not find that.",
     "INTERNAL": "Something broke on our side. Try again in a minute.",
-    "INVALID_STATUS": "This changed in the meantime or cannot do that right now. Reload the page and try again.",
+    "INVALID_STATUS": "This changed in the meantime. Reload the page and try again.",
     "UNSUPPORTED_MEDIA": "This file is not a photo we can use. Upload a JPEG, PNG or WebP.",
     "PAYLOAD_TOO_LARGE": "This photo is too big. Upload one under 10 MB.",
     "PHOTO_LIMIT": "A listing can have up to 8 photos. Remove one to add another.",
@@ -213,8 +222,8 @@
     "AUTH_CODE_INVALID": "That code is wrong or already used. Enter the newest code from the app.",
     "USERNAME_TAKEN": "This username is taken. Try another one.",
     "UNDERAGE": "Yoyo is for people aged 18 and over.",
-    "PROFILE_INCOMPLETE": "Add your username and confirm you are 18 or over in Settings → Profile first.",
-    "IDENTITY_REQUIRED": "Confirm who you are first: Settings → Profile → Confirm who you are.",
+    "PROFILE_INCOMPLETE": "Add your username in Settings → Profile and confirm you are 18 or over in Settings → Account first.",
+    "IDENTITY_REQUIRED": "Confirm who you are first: Settings → Account → Confirm who you are.",
     "DEMO_LISTING": "This is an example listing: it cannot be rented.",
     "VERIFICATION_REQUIRED": "A deal of this value needs a confirmed phone."
   },
@@ -254,8 +263,7 @@
     "or": "or",
     "google": "Continue with Google",
     "login": {
-      "title": "Sign in",
-      "subtitle": "Welcome back to Yoyo.",
+      "title": "Sign in with a password",
       "submit": "Sign in",
       "forgot": "Forgot your password?",
       "noAccount": "No account yet?",
@@ -265,13 +273,12 @@
       "code": "Code"
     },
     "register": {
-      "title": "Sign up",
-      "subtitle": "Rent what you need from people nearby, and lend what you rarely use.",
+      "title": "Sign up with a password",
       "passwordHint": "At least 8 characters. A few words in a row work well.",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in",
-      "fullNameHint": "As in your documents: it goes on rental contracts.",
+      "fullNameHint": "As in your ID: it goes on rental contracts. Others see your first name.",
       "usernameHint": "People find and follow you by it: @username."
     },
     "verify": {
@@ -283,19 +290,46 @@
       "retry": "Try again",
       "done": {
         "title": "Email confirmed",
-        "body": "Thank you! Your Yoyo account is ready."
+        "body": "Your email is confirmed. Your Yoyo account is ready."
       },
       "used": {
         "title": "This link has already been used",
-        "body": "Each confirmation link works once. If you have already confirmed your email, everything is fine."
+        "body": "Each confirmation link works once. If you opened it before, your email is already confirmed."
       },
       "expired": {
         "title": "This link is too old",
-        "body": "Confirmation links work for 24 hours. Ask for a new one and use it soon."
+        "body": "Confirmation links work for 24 hours. Ask for a new one."
       },
       "invalid": {
         "title": "This link does not work",
-        "body": "It may be cut short. Open it from the email once more, or ask for a new one."
+        "body": "The link is incomplete. Open it from the email again, or ask for a new one."
+      }
+    },
+    "changeEmail": {
+      "title": "Email change",
+      "checking": "Checking your link…",
+      "settings": "Account settings",
+      "signIn": "Sign in",
+      "retry": "Try again",
+      "done": {
+        "title": "Email changed",
+        "body": "From now on you sign in with {email}, and our emails go there."
+      },
+      "used": {
+        "title": "This link no longer works",
+        "body": "It was already opened, or the change was cancelled. Your current email is in your account settings."
+      },
+      "expired": {
+        "title": "This link is too old",
+        "body": "These links work for 24 hours. Ask for the change again in your account settings."
+      },
+      "invalid": {
+        "title": "This link does not work",
+        "body": "The link is incomplete. Open it from the email again."
+      },
+      "taken": {
+        "title": "This address cannot be used",
+        "body": "Your email stays the same. Try another address in your account settings."
       }
     },
     "forgot": {
@@ -305,7 +339,7 @@
       "back": "Back to sign in",
       "sent": {
         "title": "Check your email",
-        "body": "If there is a Yoyo account for {email}, a link to choose a new password is on its way. It works for 1 hour. Not there? Look in the spam folder."
+        "body": "If {email} has a Yoyo account, a link to choose a new password is on its way. It works for 1 hour. If it is not in your inbox, check the spam folder."
       }
     },
     "reset": {
@@ -325,43 +359,172 @@
       },
       "expired": {
         "title": "This link is too old",
-        "body": "Reset links work for 1 hour. Ask for a new one and use it soon."
+        "body": "Reset links work for 1 hour. Ask for a new one."
       },
       "invalid": {
         "title": "This link does not work",
-        "body": "It may be cut short. Open it from the email once more, or ask for a new one."
+        "body": "The link is incomplete. Open it from the email again, or ask for a new one."
       }
     },
-    "apple": "Continue with Apple"
+    "apple": "Continue with Apple",
+    "flow": {
+      "steps": {
+        "label": "Steps",
+        "email": "Email",
+        "code": "Code",
+        "about": "About you",
+        "id": "ID",
+        "hint": {
+          "email": "Signing in and signing up both start here",
+          "code": "Six digits from the email. With an account, you are in",
+          "about": "New accounts only: your name for contracts",
+          "id": "Two photos, now or before your first deal"
+        }
+      },
+      "home": "Yoyo, to the home page",
+      "close": "Close",
+      "email": {
+        "title": "Sign in or create an account",
+        "subtitle": "We email you a 6-digit code. New here? The same code creates your account.",
+        "submit": "Continue",
+        "password": "Use a password instead",
+        "social": "or continue with"
+      },
+      "code": {
+        "title": "Enter the code",
+        "subtitle": "Sent to <b>{email}</b>",
+        "label": "6-digit code",
+        "change": "Change",
+        "resendIn": "New code in {seconds} s",
+        "resend": "Send a new code",
+        "resent": "A new code is on its way. The old one no longer works.",
+        "wrong": "That code is not right. {count, plural, one {# try} other {# tries}} left.",
+        "expired": "This code no longer works. Send yourself a new one.",
+        "spam": "Not there? Check spam",
+        "checking": "Checking the code…"
+      },
+      "totp": {
+        "title": "One more step",
+        "subtitle": "Two-step sign-in is on. Enter the 6-digit code from your authenticator app.",
+        "label": "Authenticator code",
+        "wrong": "That code is not right or was already used. Wait for the next one."
+      },
+      "about": {
+        "title": "Tell us about yourself",
+        "subtitle": "Your name as in your ID: it goes on rental contracts. Others see your first name.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "consent": "I accept the <terms>terms</terms> and agree to the processing of my personal data as described in the <privacy>privacy policy</privacy>.",
+        "submit": "Create account",
+        "expired": "This step timed out. Start again with your email.",
+        "restart": "Start again"
+      },
+      "id": {
+        "done": "Your account is ready",
+        "title": "Check your ID now?",
+        "body": "Before your first request or listing, a moderator checks your ID: a document photo and a selfie.",
+        "now": "Check now",
+        "skip": "Later"
+      },
+      "backToCode": "Sign in with an email code",
+      "codeNote": "Every account can sign in with a code, no password needed"
+    }
   },
   "settings": {
     "title": "Settings",
-    "tabs": {
-      "profile": "Profile",
-      "security": "Security",
-      "notifications": "Email"
+    "nav": {
+      "profile": {
+        "label": "Profile",
+        "description": "Name, username, city and about you"
+      },
+      "account": {
+        "label": "Account",
+        "description": "Email, language, identity check and your data"
+      },
+      "security": {
+        "label": "Security",
+        "description": "Password, two-step sign-in, signed-in devices"
+      },
+      "notifications": {
+        "label": "Notifications",
+        "description": "Which emails we send you"
+      }
+    },
+    "account": {
+      "basics": "Email, language and theme",
+      "email": {
+        "label": "Email",
+        "confirmed": "Confirmed",
+        "notConfirmed": "Not confirmed yet: we sent you a link.",
+        "change": "Change",
+        "changeLabel": "Change email",
+        "waiting": "Waiting for confirmation of <mail>{email}</mail>",
+        "waitingHint": "Open the link we sent there. Until then, this address stays.",
+        "resend": "Send again",
+        "resent": "Sent again. Check that inbox.",
+        "cancel": "Cancel",
+        "cancelLabel": "Cancel the email change",
+        "cancelled": "Change cancelled. Your email stays the same.",
+        "dialog": {
+          "title": "Change email",
+          "body": "We will send a link to the new address. Your email changes only after you open it.",
+          "newEmail": "New email",
+          "submit": "Send the link",
+          "same": "This is already your email.",
+          "unusable": "This address cannot be used. Try another one.",
+          "wrongCode": "This code is wrong or already used. Enter the next one."
+        },
+        "noPassword": {
+          "body": "Your account has no password yet, and changing the email needs one. We can send a link to set it to {email}.",
+          "submit": "Send me the link",
+          "sent": "The link is on its way. Set a password, sign in, then come back here to change your email.",
+          "close": "Close"
+        }
+      },
+      "language": {
+        "label": "Language",
+        "hint": "For the site and for the emails we send you.",
+        "saved": "Saved"
+      },
+      "theme": {
+        "hint": "Light or dark. Saved to your account."
+      },
+      "consents": {
+        "title": "Confirmations",
+        "intro": "Renting and lending need both. You give them once.",
+        "save": "Save",
+        "saved": "Saved."
+      },
+      "data": {
+        "title": "One file with everything",
+        "description": "Your profile, listings, deals, reviews and wallet, to keep or to take elsewhere."
+      },
+      "danger": {
+        "title": "Danger zone",
+        "leave": "Leave Yoyo"
+      }
     },
     "profile": {
       "title": "Profile",
-      "name": "Name",
       "city": "City",
-      "cityHint": "Helps people nearby find your things.",
+      "cityHint": "Shown on your profile.",
       "about": "About you",
       "aboutHint": "A few words about yourself and what you lend.",
       "language": "Language",
       "languageHint": "For the site and for the emails we send you.",
-      "save": "Save changes",
-      "saved": "Saved.",
-      "appearance": "Appearance"
+      "previewTitle": "Preview",
+      "previewIntro": "Your profile as others see it. It changes as you type.",
+      "openProfile": "Open my profile"
     },
     "security": {
       "title": "Security",
       "password": {
         "title": "Password",
+        "intro": "Changing it signs out your other devices.",
         "submit": "Change password",
         "changed": "Password changed. Your other devices are signed out.",
         "wrongCurrent": "This is not your current password.",
-        "google": "You sign in with Google, so your account has no password to change. Your Google account keeps it safe."
+        "google": "You sign in with Google, so there is no password to change."
       },
       "logoutAll": {
         "title": "Sign out everywhere?",
@@ -369,7 +532,11 @@
         "open": "Sign out everywhere",
         "submit": "Sign out everywhere",
         "done": "You are signed out on every device.",
-        "intro": "Lost a phone, or signed in on someone else’s computer? End every session at once."
+        "intro": "Lost a phone or signed in on someone else’s computer: end every session at once."
+      },
+      "devices": {
+        "title": "Signed-in devices",
+        "row": "All your devices"
       },
       "delete": {
         "title": "Delete your account?",
@@ -388,6 +555,16 @@
         "intro": "Download everything Yoyo holds about you — profile, listings, deals, reviews and wallet — as one file you can keep or take elsewhere.",
         "download": "Download my data"
       }
+    },
+    "saveBar": {
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "save": "Save",
+      "saved": "Saved",
+      "keepEditing": "Keep editing",
+      "leaveTitle": "Leave without saving?",
+      "leaveText": "Your changes have not been saved and will be lost.",
+      "leave": "Leave"
     }
   },
   "listingRules": {
@@ -400,7 +577,7 @@
   },
   "listingStatus": {
     "DRAFT": "Draft",
-    "PENDING_REVIEW": "In review",
+    "PENDING_REVIEW": "Not live yet",
     "PUBLISHED": "Published",
     "REJECTED": "Rejected",
     "HIDDEN": "Hidden",
@@ -408,7 +585,7 @@
   },
   "noAccess": {
     "title": "This page is for administrators",
-    "body": "Your account does not have access here. If you think it should, ask the Yoyo team.",
+    "body": "Your account has no access to this page. If it should, write to the Yoyo team.",
     "back": "Back to home"
   },
   "listingCondition": {
@@ -420,7 +597,7 @@
   "builder": {
     "titleNew": "Lend an item",
     "titleEdit": "Edit your listing",
-    "intro": "Go through the steps in any order. Everything saves as you type.",
+    "intro": "Fill the steps in any order.",
     "steps": {
       "label": "Listing steps",
       "photos": "Photos",
@@ -437,8 +614,8 @@
       "basics": "What the item is, its category and its condition.",
       "attributes": "The details renters of this category look for.",
       "price": "What a day costs, a discount for a week or more, and the deposit.",
-      "place": "Where people pick it up, and the days it is not available.",
-      "rules": "Your rules for renters, then send the listing for review."
+      "place": "Where it is picked up, and the days it is not free.",
+      "rules": "Your rules for renters, then publish the listing."
     },
     "back": "Back",
     "next": "Next",
@@ -482,7 +659,11 @@
       "attributesReset": "The details of the previous category were cleared.",
       "loadingCategories": "Loading the categories…",
       "contentLocale": "Language of the listing",
-      "contentLocaleHint": "Write the title and description in this language. Search engines show the listing in it."
+      "contentLocaleHint": "Write the title and description in this language. Search engines show the listing in it.",
+      "selectPlaceholder": "Type or choose",
+      "selectNothing": "Nothing found. Try another word.",
+      "selectClear": "Clear the text",
+      "subcategoryFirst": "Choose a category first."
     },
     "attributes": {
       "needCategory": "Choose a subcategory first: the details depend on it.",
@@ -511,7 +692,7 @@
     },
     "notFound": {
       "title": "Listing not found",
-      "body": "It may have been deleted, or it belongs to another account.",
+      "body": "It was deleted, or it belongs to another account.",
       "toMine": "Go to my items"
     },
     "loadFailed": "We could not load this listing.",
@@ -525,7 +706,7 @@
       "count": "{count} of {max} photos",
       "full": "All {max} photos are added. Remove one to add another.",
       "cover": "Cover",
-      "storageOff": "Photos cannot be uploaded right now: photo storage is not connected yet. Fill in the rest, the draft is saved, and add photos later.",
+      "storageOff": "Photo upload is off for now. Fill in the rest: the draft is saved, and you add photos later.",
       "uploading": "Uploading {name}",
       "waiting": "Waiting: {name}",
       "failed": "{name}: {reason}",
@@ -569,9 +750,9 @@
       "daily": "Price a day",
       "dailyHint": "From €1 to €10,000.",
       "weekly": "Discount for 7 days or more",
-      "weeklyHint": "In percent, 0 for none. Longer rentals with a discount book more often.",
+      "weeklyHint": "In percent, 0 for none. It applies to rentals of 7 days or more.",
       "deposit": "Deposit",
-      "depositHint": "Frozen while the item is away and returned in full when it comes back as agreed. 0 for none.",
+      "depositHint": "What a repair or replacement costs. Yoyo holds it during the rental. 0 for none.",
       "minDays": "Shortest rental",
       "maxDays": "Longest rental",
       "daysHint": "In days, from 1 to 365.",
@@ -579,8 +760,14 @@
       "payout": "You receive",
       "payoutFor": "For {days, plural, one {# day} other {# days}}",
       "payoutDiscount": "with −{percent}%",
-      "payoutNote": "Renters pay Yoyo’s service fee on top; the deposit goes back to them after the return.",
-      "payoutWaiting": "Enter the price a day to see what you receive."
+      "payoutNote": "You receive the whole rent. The renter pays the fee on top.",
+      "payoutWaiting": "Enter the price a day to see what you receive.",
+      "weeklyHintShort": "In percent, 0 for none.",
+      "length": "Rental length",
+      "lengthFrom": "from",
+      "lengthTo": "to",
+      "lengthDays": "days",
+      "lengthHint": "Shortest and longest, 1 to 365 days."
     },
     "rules": {
       "presets": "Ready-made rules",
@@ -589,17 +776,9 @@
       "customLabel": "Rule {number}",
       "add": "Add a rule",
       "remove": "Remove rule {number}",
-      "cancellation": {
-        "title": "Cancellation",
-        "names": {
-          "FLEXIBLE": "Flexible",
-          "MODERATE": "Moderate",
-          "STRICT": "Strict"
-        },
-        "FLEXIBLE": "Renters get everything back if they cancel before the first day.",
-        "MODERATE": "Everything back 5 days or more before the start; half the rent after that. The deposit always comes back.",
-        "STRICT": "Everything back 14 days or more before; half the rent from 7 days; none of the rent in the last 6 days. The deposit always comes back."
-      }
+      "removeNamed": "Remove “{rule}”",
+      "example1": "Show an ID at pickup",
+      "example2": "Return it clean"
     },
     "place": {
       "search": "Find the address",
@@ -617,7 +796,8 @@
       "placeHint": "Shown on your listing. Filled in from the point; you can change it.",
       "pointSet": "Point set: {place}",
       "pointSetNoName": "Point set on the map.",
-      "outside": "This point is outside the Baltic states. For now Yoyo works in Latvia, Lithuania and Estonia; pick a place there."
+      "outside": "This point is outside the Baltic states. For now Yoyo works in Latvia, Lithuania and Estonia; pick a place there.",
+      "missingHint": "The address did not give it. Type it; it shows on your listing."
     },
     "calendar": {
       "title": "Days it is not available",
@@ -634,25 +814,25 @@
     },
     "status": {
       "DRAFT": "A draft: only you can see it.",
-      "PENDING_REVIEW": "We check every listing before it goes live, usually within a day. Changes you make now keep it in the queue.",
-      "REJECTED": "This listing was not published. The reason from our team:",
-      "REJECTED_next": "Fix it, then send it for review again.",
-      "REJECTED_link": "Send it again",
-      "PUBLISHED": "Live in the catalog. Changing the title, description, category, details, condition, photos, your own rules, city or district sends it back to review. Price, deposit, rental days, ready-made rules, the point and the dates do not.",
+      "PENDING_REVIEW": "Waiting to be published. Nothing for you to do.",
+      "REJECTED": "This listing is not in the catalog. The reason from our team:",
+      "REJECTED_next": "Fix it, then publish it again.",
+      "REJECTED_link": "Publish again",
+      "PUBLISHED": "Live in the catalog. Changes show at once.",
       "HIDDEN": "Hidden: renters cannot find it. Show it again whenever you like.",
       "ARCHIVED": "Deleted. It is kept for past deals and cannot be changed."
     },
     "submit": {
-      "title": "Send for review",
-      "intro": "Our team checks the listing, then it appears in the catalog. You get an email either way.",
+      "title": "Publish",
+      "intro": "It goes live as soon as you publish.",
       "left": "Still needed",
       "leftStep": "{step}: {count, plural, one {# field} other {# fields}}",
-      "ready": "Everything review needs is filled in.",
-      "send": "Send for review",
-      "sent": "Sent for review. We will email you."
+      "ready": "Everything is filled in.",
+      "send": "Publish",
+      "sent": "Published. It is live in the catalog."
     },
     "saveDraft": "Save draft and exit",
-    "restored": "We found changes from your last visit that had not been saved yet, and saved them now."
+    "restored": "Unsaved changes from your last visit are saved now."
   },
   "listingActions": {
     "hide": "Hide",
@@ -672,12 +852,10 @@
     "more": "More for “{title}”"
   },
   "myListings": {
-    "title": "My items",
     "lend": "Lend an item",
     "filter": {
       "ALL": "All",
       "DRAFT": "Drafts",
-      "PENDING_REVIEW": "In review",
       "PUBLISHED": "Published",
       "REJECTED": "Rejected",
       "HIDDEN": "Hidden",
@@ -689,11 +867,9 @@
     "noPhoto": "No photo yet",
     "perDay": "{price} a day",
     "noPrice": "No price yet",
-    "changed": "Changed {date}",
     "reason": "Why it was not published",
     "fix": "Fix it",
     "edit": "Edit",
-    "view": "View",
     "loadFailed": "We could not load your items.",
     "retry": "Try again",
     "count": "{count, plural, one {# item} other {# items}}",
@@ -706,24 +882,22 @@
     "more": "More actions for {title}",
     "deleted": {
       "show": "Show deleted items",
-      "hide": "Hide deleted items",
       "loading": "Loading…",
       "none": "No deleted items."
-    }
+    },
+    "filterLabel": "Show my items",
+    "copyLink": "Copy link"
   },
   "moderation": {
     "title": "Moderation",
-    "intro": "Listings waiting for review, oldest first. Each decision applies to the version you see here.",
     "showing": "Showing {from}–{to} of {total}",
     "previous": "Previous page",
     "next": "Next page",
     "pages": "Pages",
-    "emptyTitle": "The queue is empty",
-    "emptyBody": "Nothing is waiting for review. New listings appear here as owners send them.",
     "loadFailed": "We could not load the queue.",
     "retry": "Try again",
     "owner": "Owner",
-    "waiting": "In review since {date}",
+    "waiting": "Published {date}",
     "category": "Category",
     "condition": "Condition",
     "description": "Description",
@@ -743,26 +917,8 @@
     "photo": "Photo {number} of {total}",
     "openPhoto": "Open photo {number} of {total}",
     "close": "Close",
-    "approve": "Approve",
-    "reject": "Reject",
-    "approved": "Published. The owner gets an email.",
-    "rejected": "Rejected. The owner gets the reason by email.",
     "changed": "The owner changed this listing while you were looking at it. The queue now shows the latest version.",
-    "rejectTitle": "Why is it not published?",
-    "reason": "Reason for the owner",
-    "reasonHint": "The owner sees it and gets it by email. 10–500 characters.",
-    "suggestions": "Common reasons",
-    "suggestion": {
-      "photos": "The photos do not show the item.",
-      "category": "The description does not match the category.",
-      "forbidden": "This item cannot be rented on Yoyo.",
-      "contact": "Please remove contact details from the text."
-    },
-    "send": "Reject listing",
     "cancel": "Cancel",
-    "queues": "Queues",
-    "queueReview": "To review",
-    "queueOther": "Other",
     "otherIntro": "Listings filed under «Other», oldest first. Move each to the category it belongs to; the owner gets an email.",
     "otherEmptyTitle": "Nothing in «Other»",
     "otherEmptyBody": "Every listing has a category of its own. Ones filed under «Other» appear here.",
@@ -794,25 +950,28 @@
       "titleLength": "The title needs 5–80 characters.",
       "descriptionLength": "The description needs at least 30 characters.",
       "price": "Prices are amounts in euros."
-    },
-    "bulk": {
-      "select": "Pick",
-      "all": "Pick all {count}",
-      "clear": "Clear the picks",
-      "bar": "Picked listings",
-      "picked": "{count, plural, one {# listing picked} other {# listings picked}}",
-      "approve": "Approve {count}",
-      "reject": "Reject with one reason",
-      "approved": "{count, plural, one {# listing approved} other {# listings approved}}",
-      "rejected": "{count, plural, one {# listing rejected} other {# listings rejected}}",
-      "partly": "{done} done; {failed} changed meanwhile or failed and stay in the queue."
     }
   },
   "catalog": {
+    "facts": {
+      "label": "Facts about {category} in {place}",
+      "heading": "{category} in {place}",
+      "sentence": "{category} in {place}: {count, plural, one {# item} other {# items}} to rent from {price} a day.",
+      "sentenceNoDeposit": "{count, plural, one {# item needs} other {# items need}} no deposit.",
+      "table": "In numbers",
+      "items": "Items",
+      "itemsValue": "{count, plural, one {# item} other {# items}}",
+      "lowest": "Lowest price a day",
+      "noDeposit": "Without a deposit",
+      "districts": "Districts with items",
+      "districtsValue": "{count, plural, one {# district} other {# districts}}",
+      "byDistrict": "By district",
+      "districtLink": "{district}, {count, plural, one {# item} other {# items}}",
+      "other": "Other categories in {place}"
+    },
     "allTitle": "Catalog",
-    "allDescription": "Rent tools, electronics, sports and camping gear and more from people near you.",
-    "categoryTitle": "{name} for rent near you",
-    "categoryDescription": "Rent {name} from people near you: daily prices, deposits and free dates.",
+    "allDescription": "Tools, cameras, camping, sports, kids' and party gear: rent things from people in Latvia, Lithuania and Estonia by the day.",
+    "categoryDescription": "{count, plural, one {# item} other {# items}} to rent from {price} a day, from people in {country, select, LV {Latvia} LT {Lithuania} EE {Estonia} other {the Baltics}}.",
     "searchTitle": "Search",
     "searchTitleFor": "“{q}”",
     "found": "{count, plural, =0 {Nothing found} one {# item} other {# items}}",
@@ -831,11 +990,14 @@
       "noDeposit": "No deposit",
       "unavailable": "Not for rent right now",
       "forDays": "{amount} for {days, plural, one {# day} other {# days}}",
-      "demo": "Example"
+      "demo": "Example",
+      "idChecked": "ID checked",
+      "photos": "{count, plural, one {# photo} other {# photos}}"
     },
     "search": {
       "label": "Search the catalog",
       "placeholder": "What are you looking for?",
+      "placeholderShort": "Find a thing",
       "clear": "Clear the search",
       "submit": "Search",
       "count": "{count, plural, =0 {No suggestions} one {# suggestion} other {# suggestions}}",
@@ -854,14 +1016,15 @@
       "priceWhole": "Use whole euros, like 15.",
       "priceOrder": "“To” should not be below “From”.",
       "dates": "Free on these days",
-      "datesHint": "Pick the first and the last day.",
       "clearDates": "Clear the dates",
       "district": "District",
       "city": "City",
       "short": {
         "price": "Price",
         "dates": "Dates"
-      }
+      },
+      "category": "Category",
+      "allCategories": "All categories"
     },
     "active": {
       "label": "Active filters",
@@ -880,18 +1043,18 @@
       "price_desc": "Most expensive first"
     },
     "empty": {
-      "title": "Nothing here yet",
-      "body": "Try loosening the search:",
+      "title": "Nothing matches",
+      "body": "Try:",
       "tipDates": "pick other dates or clear them",
       "tipPrice": "widen the price range",
       "tipText": "use a shorter or more general word",
       "reset": "Reset the filters",
       "allCategories": "All categories",
-      "tipCity": "try another city or any city"
+      "tipCity": "pick another city or any city"
     },
     "error": {
       "title": "The catalog did not load",
-      "body": "Our server did not answer in time. It may be waking up; try again in a moment.",
+      "body": "The server did not answer. Try again in a moment.",
       "retry": "Try again"
     },
     "pagination": {
@@ -913,7 +1076,26 @@
       "saved": "Saved: we will tell you about new items",
       "saveShort": "Notify me",
       "savedShort": "We will tell you"
-    }
+    },
+    "map": {
+      "label": "Map of the items",
+      "open": "Map",
+      "close": "List",
+      "skip": "Skip the map",
+      "things": "{count, plural, one {# thing} other {# things}}",
+      "pinName": "{count, plural, one {# item here, {price} a day} other {# items here, from {price} a day}}",
+      "picked": "{count, plural, one {# item in this spot} other {# items in this spot}}",
+      "pickedSome": "The {shown} cheapest of {count} in this spot",
+      "showAll": "Show all",
+      "truncated": "The map shows the first 500 items. Narrow the search to see the rest.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "groupName": "{count, plural, one {# item in this area, {price} a day; closer look} other {# items in this area, from {price} a day; closer look}}"
+    },
+    "allMetaTitle": "Rent things in the Baltics: every category",
+    "categoryDescriptionCity": "{count, plural, one {# item} other {# items}} to rent from {price} a day, from people in {city}.",
+    "categorySubDescription": "{name} from people, by the day: every item shows the price, the deposit and the free days.",
+    "searchDescription": "Search things for rent from people in the Baltics on Yoyo."
   },
   "rangeCalendar": {
     "keys": "Arrow keys move by a day or a week, Page Up and Page Down by a month. Enter picks a day.",
@@ -938,9 +1120,9 @@
   },
   "item": {
     "untitled": "Untitled item",
-    "metaDescription": "Rent “{title}” on Yoyo: daily price, deposit and free dates.",
+    "metaDescription": "{title}: {price} a day, {deposit}, in {place}.",
     "inCategory": "In <b>{name}</b>",
-    "about": "About the item",
+    "about": "In the owner's words",
     "similar": "Similar items",
     "gallery": {
       "noPhotos": "No photos yet",
@@ -953,6 +1135,11 @@
       "next": "Next photo",
       "close": "Close"
     },
+    "top": {
+      "photos": "Photos",
+      "map": "Map",
+      "condition": "{condition} condition"
+    },
     "booking": {
       "title": "Book this item",
       "perDay": "{price} / day",
@@ -963,7 +1150,8 @@
       "days": "{min}–{max} days",
       "exactDays": "{days, plural, one {# day} other {# days}}",
       "offers": "Offers welcome",
-      "choose": "Choose dates"
+      "choose": "Choose dates",
+      "request": "Request"
     },
     "facts": {
       "details": "Details",
@@ -972,7 +1160,9 @@
       "no": "No",
       "rules": "Rules",
       "place": "Where",
-      "placeNote": "The owner sends the exact address after the booking."
+      "placeNote": "Only the district is public. You agree the exact place with the owner in the chat.",
+      "pickup": "Pick-up",
+      "ownRules": "The owner's rules"
     },
     "owner": {
       "label": "Lends it",
@@ -993,13 +1183,13 @@
     },
     "away": {
       "badge": "Away for now",
-      "body": "The owner has taken this item out of the catalog for a while. Have a look at similar ones.",
+      "body": "The owner took this item out of the catalog for now. Similar ones are in the catalog.",
       "category": "More in {name}",
       "catalog": "Open the catalog"
     },
     "gone": {
       "title": "This item is gone",
-      "body": "Its owner removed it, so it is no longer for rent. Plenty of other things are.",
+      "body": "The owner removed it, so it is no longer for rent.",
       "catalog": "Open the catalog",
       "search": "Search"
     },
@@ -1012,25 +1202,64 @@
     "metaTitleNoPlace": "{title} for rent",
     "demo": {
       "title": "An example listing",
-      "body": "This is how a listing on Yoyo looks. It is not for rent: real items are in the catalog, and yours can be there in a few minutes.",
+      "body": "An example of a listing. It is not for rent.",
       "browse": "See real items",
       "lend": "Lend your item"
     },
-    "cancellation": {
-      "title": "Cancellation",
-      "FLEXIBLE": "Renters get everything back if they cancel before the first day.",
-      "MODERATE": "Everything back 5 days or more before the start; half the rent after that. The deposit always comes back.",
-      "STRICT": "Everything back 14 days or more before; half the rent from 7 days; none of the rent in the last 6 days. The deposit always comes back.",
-      "names": {
-        "FLEXIBLE": "Flexible",
-        "MODERATE": "Moderate",
-        "STRICT": "Strict"
+    "sections": {
+      "label": "Sections of the listing",
+      "about": "About",
+      "details": "Details",
+      "rules": "Rules",
+      "price": "Price",
+      "cancellation": "Cancellation",
+      "owner": "Owner",
+      "how": "How to rent",
+      "availability": "Availability",
+      "reviews": "Reviews"
+    },
+    "price": {
+      "example": "For example, {days, plural, one {# day} other {# days}}"
+    },
+    "availability": {
+      "lead": "Struck-through days are taken.",
+      "free": "free"
+    },
+    "how": {
+      "more": "More about how it works"
+    },
+    "metaDescriptionNoPlace": "{title}: {price} a day, {deposit}.",
+    "metaDeposit": "deposit {amount}",
+    "metaNoDeposit": "no deposit"
+  },
+  "cancellation": {
+    "title": "Cancellation",
+    "FLEXIBLE": "Renters get everything back if they cancel before the first day.",
+    "MODERATE": "Everything back 5 days or more before the start; half the rent after that. The deposit always comes back.",
+    "STRICT": "Everything back 14 days or more before; half the rent from 7 days; none of the rent in the last 6 days. The deposit always comes back.",
+    "names": {
+      "FLEXIBLE": "Flexible",
+      "MODERATE": "Moderate",
+      "STRICT": "Strict"
+    },
+    "segments": {
+      "untilStart": "Until the first day",
+      "orMore": "{days, plural, one {# day} other {# days}} or more before the start",
+      "range": "{from}–{to} days before the start",
+      "last": "{days, plural, one {The last day before the start} other {The last # days before the start}}",
+      "started": "From the first day",
+      "startedText": "The rental has started and can no longer be cancelled",
+      "refund": {
+        "100": "All the rent back",
+        "50": "Half the rent back",
+        "0": "None of the rent back"
       }
-    }
+    },
+    "note": "Counted in whole days before the first rental day. The deposit and the service fee always come back; if the owner cancels, everything comes back."
   },
   "profile": {
     "title": "{name}",
-    "description": "{name} on Yoyo: {count, plural, =0 {no items for rent yet} one {# item for rent} other {# items for rent}}.",
+    "description": "{name} lends {count, plural, =0 {nothing yet} one {# thing} other {# things}} on Yoyo.",
     "about": "About",
     "tabs": "{name}: items, shops and reviews",
     "items": "{count, plural, one {# item} other {# items}}",
@@ -1039,23 +1268,22 @@
     "noReviewsTitle": "No reviews yet",
     "noReviewsBody": "Reviews appear here after finished deals.",
     "shops": "Shops",
-    "noShops": "{name} has no shops yet",
+    "showMore": "Show more",
+    "shownOf": "{shown} of {count}",
+    "newestOf": "The newest {shown} of {count} items are shown here.",
     "edit": "Edit profile",
     "manage": "Manage my items",
     "followersOf": "Who follows {name}",
-    "followingOf": "Whom {name} follows",
     "loading": "Loading…",
     "noFollowers": "Nobody follows {name} yet.",
-    "noFollowing": "{name} follows nobody yet.",
-    "favorites": "Favourites",
     "deals": "{count, plural, one {deal} other {deals}}",
     "hero": {
       "cover": "Profile of {name}",
       "rating": "Rating",
-      "memberSince": "On Yoyo since {since}"
+      "memberSince": "On Yoyo since {since}",
+      "verified": "Identity confirmed"
     },
     "myItems": "My items",
-    "following": "Following",
     "shortcuts": {
       "label": "My account",
       "deals": "My deals",
@@ -1063,15 +1291,26 @@
       "messages": "Messages",
       "notifications": "Notifications"
     },
-    "addAbout": "Add a few words about yourself",
     "itemsTab": "Items",
-    "noFavoritesTitle": "Nothing saved yet",
-    "noFavoritesBody": "Press the heart on an item to keep it here.",
-    "browse": "Open the catalog"
+    "browse": "Open the catalog",
+    "stats": {
+      "items": "{count, plural, one {item} other {items}}"
+    },
+    "share": "Share",
+    "message": "Message",
+    "more": "More actions",
+    "aboutMore": "More",
+    "aboutLess": "Less",
+    "followersFailed": "The list did not load.",
+    "retry": "Try again",
+    "metaTitle": "{name} (@{username}): things for rent on Yoyo",
+    "metaTitleNoHandle": "{name}: things for rent on Yoyo",
+    "descriptionCity": "{name} lends {count, plural, =0 {nothing yet} one {# thing} other {# things}} in {city} on Yoyo.",
+    "descriptionItems": "{count, plural, =1 {{lead}: {items}.} other {{lead}: {items}.}}"
   },
   "consent": {
     "label": "Cookie choice",
-    "text": "May we count visits to improve Yoyo? Google Analytics, only with your consent.",
+    "text": "Yoyo counts visits with Google Analytics, only if you allow it.",
     "accept": "Accept",
     "decline": "Decline",
     "policy": "Cookie policy",
@@ -1080,8 +1319,11 @@
   "twoFactor": {
     "title": "Two-step sign-in",
     "intro": "After the password, a 6-digit code from an app on your phone. Someone who learns your password still can’t get in.",
-    "offIntro": "Off. You need an authenticator app: Google Authenticator, Microsoft Authenticator, 1Password or any other.",
+    "appTitle": "Authenticator app",
+    "offTitle": "Off",
+    "offHint": "You need an authenticator app: Google Authenticator, Microsoft Authenticator, 1Password or any other.",
     "turnOn": "Turn on",
+    "setupHint": "Three steps and it is on.",
     "step1": "Open the authenticator app and add an account.",
     "step2": "Scan this QR code, or type the key by hand.",
     "step3": "Enter the 6-digit code the app shows.",
@@ -1090,26 +1332,28 @@
     "codeToTurnOn": "Code from the app",
     "confirm": "Turn on",
     "cancel": "Cancel",
-    "on": "On: signing in asks for the code from the app.",
+    "onTitle": "On",
+    "onHint": "Signing in asks for the code from the app.",
     "codeToTurnOff": "Code from the app, to turn it off",
     "turnOff": "Turn off",
     "turnedOn": "Two-step sign-in is on",
     "turnedOff": "Two-step sign-in is off",
-    "needPassword": "Your account signs in with Google. Set a password first (Forgot password on the sign-in page), then turn this on."
+    "needEmail": "Confirm your email first: open the link we sent you, then turn this on.",
+    "needPassword": "Your account signs in with Google. Set a password first (Forgot password on the sign-in page), then turn this on.",
+    "retry": "Try again"
   },
   "people": {
     "follow": "Follow",
     "following": "Following",
     "followName": "Follow {name}",
-    "unfollowName": "Unfollow {name}",
+    "followingName": "Following {name}",
     "followers": "{count, plural, one {follower} other {followers}}",
-    "followingCount": "{count, plural, one {following} other {following}}",
     "reviews": "{count, plural, one {review} other {reviews}}",
     "itemsCount": "{count, plural, one {# item} other {# items}}",
     "searchTitle": "People",
     "feedTitle": "Following",
     "nobody": "You don’t follow anyone yet",
-    "nobodyHint": "Open someone’s profile from an item, or find them by name in the search at the top, and press Follow.",
+    "nobodyHint": "Open someone’s profile from an item, or find them by @username in the search at the top, and press Follow.",
     "browse": "Browse the catalog",
     "newItems": "New from them",
     "noNewItems": "Nothing new yet.",
@@ -1160,7 +1404,6 @@
     "save": "Save"
   },
   "nav": {
-    "whatIsYoyo": "What is Yoyo",
     "catalog": "Catalog",
     "home": "Home",
     "homeLabel": "Yoyo, the home page",
@@ -1173,61 +1416,96 @@
   },
   "market": {
     "hero": {
-      "title": "Rent it nearby. It comes back.",
-      "browse": "Browse the catalog",
-      "lend": "Lend one of yours",
-      "line1": "Rent it nearby.",
-      "line2": "It comes back."
+      "title": "Rent things from people by the day",
+      "find": "Find a thing"
     },
     "search": {
       "where": "Where",
       "anywhere": "Any city",
       "cityCount": "{count, plural, one {# item} other {# items}}"
     },
-    "fresh": {
-      "title": "Just added",
+    "near": {
+      "title": "Just listed",
+      "where": "{price} a day in {place}",
+      "price": "{price} a day",
       "all": "See everything new"
     },
     "lend": {
-      "title": "Your things can earn",
-      "price": "Price per day",
-      "days": "Days rented a month",
-      "daysValue": "{count, plural, one {# day} other {# days}}",
-      "month": "A month could bring",
-      "note": "You keep the whole rent; the service fee is paid by the renter.",
-      "year": "A year"
+      "title": "Count what your things earn",
+      "price": "Price a day",
+      "priceRange": "From {min} to {max}, in whole euros",
+      "less": "One euro less",
+      "more": "One euro more",
+      "days": "Days it is out",
+      "daysCount": "{count, plural, =0 {No days chosen} one {# day a month} other {# days a month}}",
+      "clear": "Clear the days",
+      "weekday": "{weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} 6 {Sunday} other {}}",
+      "weekdayShort": "{weekday, select, 0 {Mo} 1 {Tu} 2 {We} 3 {Th} 4 {Fr} 5 {Sa} 6 {Su} other {}}",
+      "day": "{weekday} {day}",
+      "dayChosen": "{weekday} {day}, chosen",
+      "month": "In a month",
+      "year": "{amount} in a year at this pace",
+      "status": "{month} in a month, {year} in a year at this pace.",
+      "cta": "Lend an item",
+      "lead": "Free to list.",
+      "how": "Lending in detail"
     },
-    "trust": {
-      "label": "Why it is safe",
-      "contract": {
-        "title": "Contract before you pay",
-        "body": "Both sides sign online."
-      },
-      "deposit": {
-        "title": "Deposit comes back",
-        "body": "Once the return is checked."
-      },
-      "checked": {
-        "title": "Checked by a person",
-        "body": "Every listing, before it goes live."
-      },
-      "reviews": {
-        "title": "Real reviews",
-        "body": "Only from finished deals."
-      }
+    "categories": {
+      "title": "What people rent",
+      "noPhoto": "No photo yet"
     },
-    "start": {
-      "label": "Get started",
+    "questions": {
+      "title": "Before your first deal",
+      "all": "All questions"
+    },
+    "steps": {
+      "title": "How a deal goes",
+      "rentLink": "Renting in detail",
       "rent": {
-        "title": "Rent",
-        "body": "The thing you need, nearby, for a day or a week",
-        "cta": "Open the catalog"
+        "request": {
+          "title": "Send a request",
+          "body": "Choose the days. Nothing is charged until the owner says yes, within {requestHours} hours."
+        },
+        "pay": {
+          "title": "Sign and pay",
+          "body": "You sign the contract, then the owner. You pay the rent, the fee and the deposit within {paymentHours} hours."
+        },
+        "handover": {
+          "title": "Take it",
+          "body": "Meet at a time and place you agree in the chat. You both confirm the handover in Yoyo."
+        },
+        "return": {
+          "title": "Bring it back",
+          "body": "Return it by the last day. After the owner’s check, the deposit goes back the way you paid."
+        }
       },
       "lend": {
-        "title": "Lend",
-        "body": "Your price, your free days",
-        "cta": "Lend an item"
+        "list": {
+          "title": "List it",
+          "body": "Photos, a price a day and a deposit. It is live as soon as you publish."
+        },
+        "answer": {
+          "title": "Answer requests",
+          "body": "Accept or decline within {requestHours} hours. You sign after the renter."
+        },
+        "handover": {
+          "title": "Hand it over",
+          "body": "The renter has paid before you meet. The rent reaches your Yoyo wallet when the handover is confirmed."
+        },
+        "return": {
+          "title": "Check it",
+          "body": "After the return you have {checkHours} hours to press “All good” or report damage with photos."
+        }
       }
+    },
+    "reviews": {
+      "title": "What people say after a deal"
+    },
+    "fee": {
+      "title": "What the fee pays for",
+      "titleFree": "Every deal has this",
+      "who": "Renters pay {percent}% on top of the rent.",
+      "link": "How it works"
     }
   },
   "mySpace": {
@@ -1243,10 +1521,10 @@
   },
   "identityCheck": {
     "title": "Confirm who you are",
-    "intro": "Lending and renting on Yoyo start once a moderator has confirmed who you are. You can do it now or later, in Settings → Profile.",
+    "intro": "Two photos: your document and a selfie. A moderator checks them once.",
     "skip": "Skip for now",
     "facts": {
-      "why": "It is needed to lend, to rent and to sign a deal’s contract with your real name.",
+      "why": "Needed to send a request, publish a listing and sign a contract in your name.",
       "who": "Only a Yoyo moderator sees the photos, and every look is recorded.",
       "erase": "The photos are erased as soon as the moderator decides; only the result is kept."
     },
@@ -1258,7 +1536,7 @@
     },
     "document": {
       "label": "Photo of the document",
-      "hint": "The page with your photo and name, sharp and whole. You may cover the personal code."
+      "hint": "The page with your photo and name, sharp and whole. You can cover the personal code."
     },
     "selfie": {
       "label": "Your selfie",
@@ -1266,9 +1544,9 @@
     },
     "consent": "I agree that Yoyo processes these photos to confirm my identity, as described above and in the privacy policy.",
     "submit": "Send for a check",
-    "pending": "Sent on {date}. A moderator will look at it; the result appears here.",
+    "pending": "Sent on {date}. A moderator checks it, and the result shows here.",
     "verified": "Your identity is confirmed ({date}). You can lend, rent and sign contracts.",
-    "rejected": "The last check was not accepted: {reason}. Please send new photos.",
+    "rejected": "The last check was not accepted: {reason}. Send new photos.",
     "loadFailed": "We could not load your check. Try again",
     "errors": {
       "documentType": "Choose the document.",
@@ -1282,16 +1560,16 @@
       "profile": {
         "lend": "Before you lend: confirm you are 18 or older and agree to the processing of your data.",
         "rent": "Before you rent: confirm you are 18 or older and agree to the processing of your data.",
-        "button": "Open the profile"
+        "button": "Open settings"
       },
       "identity": {
-        "lend": "To send items for review, confirm who you are first. A moderator checks a document photo and a selfie.",
-        "rent": "To rent, confirm who you are first. A moderator checks a document photo and a selfie.",
+        "lend": "Check your ID to publish.",
+        "rent": "Check your ID to send requests.",
         "button": "Confirm who you are",
-        "expensive": "For a deal of this value, confirm who you are first. A moderator checks a document photo and a selfie; then you can send the request."
+        "expensive": "For a deal of this value, check your ID first."
       },
       "pending": {
-        "lend": "Your identity check is with a moderator. You can send items for review once it is confirmed.",
+        "lend": "Your identity check is with a moderator. You can lend items once it is confirmed.",
         "rent": "Your identity check is with a moderator. You can rent once it is confirmed.",
         "expensive": "Your identity check is with a moderator. You can send the request for this item once it is confirmed."
       }
@@ -1301,7 +1579,7 @@
     "title": "First steps",
     "progress": "{done} of {total} done",
     "done": "Done",
-    "welcome": "Your first month on Yoyo is without the service fee.",
+    "welcome": "No service fee in your first {days} days.",
     "steps": {
       "account": {
         "title": "Account created",
@@ -1323,6 +1601,55 @@
         "title": "Your first thing",
         "hint": "Find something to rent, or lend one of yours."
       }
+    },
+    "next": "Next: {step}"
+  },
+  "saved": {
+    "title": "Saved",
+    "tabs": "Saved items and people",
+    "items": "Items",
+    "people": "People",
+    "noItemsTitle": "Nothing saved yet",
+    "noItemsBody": "Press the heart on an item to keep it here.",
+    "browse": "Open the catalog",
+    "loadFailed": "We could not load your saved items.",
+    "retry": "Try again"
+  },
+  "trust": {
+    "label": "What Yoyo promises",
+    "promises": {
+      "deposit": {
+        "title": "Yoyo holds the deposit",
+        "body": "Not the owner. It comes back after the return unless you accept damage or an admin decides otherwise."
+      },
+      "payAfterAccept": {
+        "title": "Nothing is charged before a yes",
+        "body": "You pay only after the owner accepts and you have both signed."
+      },
+      "contract": {
+        "title": "A contract for every deal",
+        "body": "You both sign it in Yoyo before any money moves. The PDF stays with the deal."
+      },
+      "idChecked": {
+        "title": "Real people, ID checked",
+        "body": "Nobody can send a request or publish a listing before a moderator has seen their ID."
+      },
+      "reports": {
+        "title": "Report anything off",
+        "body": "A moderator reviews every report and can take a listing down."
+      },
+      "disputes": {
+        "title": "An admin settles disputes",
+        "body": "If you disagree about a handover, a return or damage, an admin hears both sides and decides."
+      }
+    },
+    "owner": {
+      "title": "Owner's ID checked",
+      "body": "{name} has shown an ID to a Yoyo moderator."
+    },
+    "line": {
+      "text": "Yoyo holds every deposit until the item is back.",
+      "link": "How it works"
     }
   }
 }

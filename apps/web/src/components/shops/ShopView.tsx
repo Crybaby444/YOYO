@@ -5,16 +5,20 @@ import { ListingCard } from '@/components/catalog/ListingCard';
 import { MessageOwnerButton } from '@/components/chat/MessageOwnerButton';
 import { FollowButton } from '@/components/people/FollowButton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Unavailable } from '@/components/ui/Unavailable';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Link } from '@/i18n/navigation';
+import { ApiError } from '@/lib/session/api-error';
 import { useShop } from '@/lib/shops/queries';
 
 /** A shop's page: its name and words, whose it is (follow, write), and its items. */
 export function ShopView({ id }: { id: string }) {
   const t = useTranslations('shops');
   const shop = useShop(id);
-  if (shop.isPending) return <div aria-busy="true" className="bg-mist rounded-media h-96" />;
-  if (shop.isError || !shop.data) return <EmptyState title={t('notFound')} />;
+  if (shop.isPending) return <div aria-busy="true" className="bg-ink/10 rounded-media h-96" />;
+  if (shop.isError && !(shop.error instanceof ApiError && shop.error.status === 404))
+    return <Unavailable onRetry={() => void shop.refetch()} />;
+  if (!shop.data) return <EmptyState title={t('notFound')} />;
   const { shop: s, owner, items } = shop.data;
   return (
     <div className="stack-page">
@@ -46,7 +50,7 @@ export function ShopView({ id }: { id: string }) {
         <ul className="grid-cards">
           {items.map((item, i) => (
             <li key={item.id}>
-              <ListingCard item={item} eager={i < 4} />
+              <ListingCard item={item} eager={i < 4} headingLevel={2} />
             </li>
           ))}
         </ul>

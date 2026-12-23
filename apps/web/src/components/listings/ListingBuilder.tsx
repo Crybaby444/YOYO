@@ -223,7 +223,7 @@ function BuilderLayout({
             ) : (
               <span />
             )}
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 max-[359px]:gap-2">
               <Button variant="ghost" className="lg:hidden" onClick={() => setPreviewOpen(true)}>
                 {t('preview.open')}
               </Button>

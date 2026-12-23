@@ -23,6 +23,8 @@ describe('ERROR_CODES', () => {
         'TOKEN_EXPIRED',
         'TOKEN_USED',
         'RATE_LIMITED',
+        'MAIL_DAY_LIMIT',
+        'MAIL_UNAVAILABLE',
         'OAUTH_CANCELLED',
         'OAUTH_STATE_INVALID',
         'OAUTH_FAILED',

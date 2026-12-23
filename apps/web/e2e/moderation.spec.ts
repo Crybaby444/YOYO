@@ -1,37 +1,36 @@
 import { expect, test, type Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
+import admin from '../messages/admin/en.json' with { type: 'json' };
+import deals from '../messages/deals/en.json' with { type: 'json' };
 import { asOwnVisitor, registerByApi } from './support/accounts';
 import { readyListingByApi, serveBlankMapTiles, signInAsAdmin, submitByApi } from './support/listings';
 
-const m = en.moderation;
+const r = admin.admin.reports;
+const report = deals.report;
 
 test.beforeEach(async ({ context }) => {
   await asOwnVisitor(context);
 });
 
-/** The queue is shared by every test; walk its pages to the card of `title`. */
-async function openCard(page: Page, title: string) {
+/** The open reports are shared by every test; walk their pages to the card about `title`. */
+async function openReport(page: Page, title: string) {
   for (let number = 1; number <= 50; number++) {
-    await page.goto(`/admin/listings?page=${number}`);
-    await expect(page.getByRole('heading', { level: 1, name: m.title })).toBeVisible();
-    await expect(
-      page
-        .getByRole('status')
-        .filter({ hasText: /Showing|of/ })
-        .or(page.getByRole('heading', { name: m.emptyTitle })),
-    ).toBeVisible();
-    const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: title }) });
+    await page.goto(number === 1 ? '/admin/reports' : `/admin/reports?page=${number}`);
+    await expect(page.getByRole('heading', { level: 1, name: new RegExp(r.title) })).toBeVisible();
+    await expect(page.getByRole('article').first().or(page.getByText(r.empty))).toBeVisible();
+    const card = page.getByRole('article').filter({ has: page.getByRole('link', { name: title }) });
     if (await card.count()) return card;
-    if (!(await page.getByRole('link', { name: m.next }).count())) break;
+    const next = page.getByRole('button', { name: new RegExp(admin.admin.common.next) });
+    if (!(await next.count()) || (await next.isDisabled())) break;
   }
-  throw new Error(`"${title}" is not in the queue`);
+  throw new Error(`no open report about "${title}"`);
 }
 
-test('an ordinary user sees no access, and the queue is never asked for', async ({ page }) => {
+test('an ordinary user sees no access, and the admin API is never asked', async ({ page }) => {
   await registerByApi(page.request);
   const asked: string[] = [];
   page.on('request', (request) => request.url().includes('/api/v1/admin/') && asked.push(request.url()));
-  await page.goto('/admin/listings');
+  await page.goto('/admin/reports');
   await expect(page.getByRole('heading', { level: 1, name: en.noAccess.title })).toBeVisible();
   // The admin has no site header (owner, 2026-11-16): the way out is the page's own button.
   await page.getByRole('link', { name: en.noAccess.back }).click();
@@ -41,31 +40,74 @@ test('an ordinary user sees no access, and the queue is never asked for', async 
   expect(asked).toEqual([]);
 });
 
-test('rejected with a reason, fixed by the owner, then approved', async ({ page, browser, baseURL }) => {
+test('published with no review, reported, taken down by a moderator, fixed and live again', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  // Three people in three browsers (owner, reporter, moderator): longer than one default timeout.
+  test.slow();
   const title = `Electric scooter ${Date.now()}`;
   await registerByApi(page.request);
   await serveBlankMapTiles(page);
   const listing = await readyListingByApi(page.request, title);
   await submitByApi(page.request, listing.id);
 
-  const admin = await browser.newContext({ baseURL });
-  await asOwnVisitor(admin);
-  const adminPage = await admin.newPage();
+  // Live at once: anyone sees it, nobody approved it.
+  const live = await page.request.get(`/api/v1/catalog/listings/${listing.id}`);
+  expect(((await live.json()) as { item: { available: boolean } }).item.available).toBe(true);
+
+  // Someone else reports it from its page.
+  const reporter = await browser.newContext({ baseURL });
+  await asOwnVisitor(reporter);
+  const reporterPage = await reporter.newPage();
+  await registerByApi(reporterPage.request);
+  await reporterPage.goto(`/listings/${listing.id}`);
+  const dialog = reporterPage.getByRole('dialog', { name: report.title });
+  // The button acts once the page knows who is signed in: click until the dialog opens.
+  await expect(async () => {
+    await reporterPage.getByRole('button', { name: report.listing }).click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await dialog.getByRole('radio', { name: report.reason.MISLEADING }).check({ force: true });
+  await dialog.getByLabel(report.note).fill('The photo shows a bicycle, not a scooter.');
+  await dialog.getByRole('button', { name: report.send }).click();
+  await expect(dialog.getByRole('status')).toHaveText(report.sent);
+  await reporter.close();
+
+  // The moderator finds it in the reports queue and takes the listing down with a reason.
+  const moderator = await browser.newContext({ baseURL });
+  await asOwnVisitor(moderator);
+  const adminPage = await moderator.newPage();
   await signInAsAdmin(adminPage);
+  const card = await openReport(adminPage, title);
+  await expect(card.getByText('The photo shows a bicycle, not a scooter.')).toBeVisible();
+  await card.getByLabel(r.resolution).fill('The photo shows a bicycle, not a scooter.');
+  await card.getByRole('button', { name: r.takeDown }).click();
+  await expect(adminPage.getByRole('status').filter({ hasText: r.takenDown })).toBeVisible();
+  await moderator.close();
 
-  // The administrator rejects it with a reason.
-  let card = await openCard(adminPage, title);
-  await expect(card.getByText('Rīga, Centrs')).toBeVisible();
-  await card.getByRole('button', { name: m.reject }).click();
-  const dialog = adminPage.getByRole('dialog', { name: m.rejectTitle });
-  await dialog.getByLabel(m.reason).fill('The photo shows a bicycle, not a scooter.');
-  await dialog.getByRole('button', { name: m.send }).click();
-  await expect(adminPage.getByRole('status').filter({ hasText: m.rejected })).toBeVisible();
-
-  // The owner sees the reason, fixes the title and sends it again.
+  // The owner sees the reason, fixes the title and publishes again: live at once.
   await page.goto('/dashboard/lending');
   const mine = page.getByRole('article').filter({ hasText: title });
   await expect(mine.getByText('The photo shows a bicycle, not a scooter.')).toBeVisible();
+  // The "…" menu opens over the reason, not under its words.
+  await mine.locator('button[aria-haspopup="menu"]').click();
+  const menu = mine.getByRole('menu');
+  await expect(menu).toBeVisible();
+  const covered = await menu.evaluate((el) => {
+    el.scrollIntoView({ block: 'center' });
+    const box = el.getBoundingClientRect();
+    const words: string[] = [];
+    for (let x = box.left + 4; x < box.right - 4; x += 8)
+      for (let y = box.top + 4; y < box.bottom - 4; y += 8) {
+        const top = document.elementFromPoint(x, y);
+        if (!el.contains(top)) words.push(top?.textContent?.slice(0, 40) ?? 'nothing');
+      }
+    return [...new Set(words)];
+  });
+  expect(covered).toEqual([]);
+  await page.keyboard.press('Escape');
   await mine.getByRole('link', { name: en.myListings.fix }).click();
   await expect(page.getByRole('region', { name: en.listingStatus.REJECTED })).toContainText(
     'The photo shows a bicycle',
@@ -78,24 +120,8 @@ test('rejected with a reason, fixed by the owner, then approved', async ({ page,
     .click();
   await page.getByRole('button', { name: en.builder.submit.send }).click();
   await expect(page).toHaveURL(/\/u\/[^/?]+\?tab=items$/);
-  await expect(
-    page
-      .getByRole('article')
-      .filter({ hasText: `${title}, fixed` })
-      .getByText(en.listingStatus.PENDING_REVIEW),
-  ).toBeVisible();
-
-  // The administrator approves the fixed version.
-  card = await openCard(adminPage, `${title}, fixed`);
-  await card.getByRole('button', { name: m.approve }).click();
-  await expect(adminPage.getByRole('status').filter({ hasText: m.approved })).toBeVisible();
-  await admin.close();
-
-  await page.reload();
-  await expect(
-    page
-      .getByRole('article')
-      .filter({ hasText: `${title}, fixed` })
-      .getByText(en.listingStatus.PUBLISHED),
-  ).toBeVisible();
+  await expect(page.getByRole('article').filter({ hasText: `${title}, fixed` })).toHaveAttribute(
+    'data-status',
+    'PUBLISHED',
+  );
 });

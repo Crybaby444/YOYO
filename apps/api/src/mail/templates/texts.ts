@@ -13,7 +13,14 @@ export function textsFor(locale: string): { locale: Locale; t: MailTexts } {
   return { locale: known, t: TEXTS[known] };
 }
 
-/** Fills `{name}`-style placeholders. The result is plain text: React escapes it when rendering. */
+/**
+ * Fills `{name}`-style placeholders. The result is plain text: React escapes it when rendering.
+ * A value that brings its own full stop (a Latvian date, "24.12.2026.") closes the sentence itself.
+ */
 export function fill(template: string, values: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (placeholder, key: string) => values[key] ?? placeholder);
+  return template.replace(/\{(\w+)\}(\.(?!\.))?/g, (placeholder, key: string, stop = '') => {
+    const value = values[key];
+    if (value === undefined) return placeholder;
+    return value.endsWith('.') ? value : value + stop;
+  });
 }

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { apiRequestHeaders, apiTarget, isApiPath } from './lib/api-proxy';
 import { resolveApiUrl } from './lib/api-url';
+import { inTime } from './lib/in-time';
 import { CONTENT_LOCALE_HEADER, decidePage, type Lookups } from './lib/page-headers';
 import { siteOrigin } from './lib/seo';
 
@@ -11,7 +12,7 @@ const intl = createMiddleware(routing);
 const apiOrigin = resolveApiUrl(process.env.NEXT_PUBLIC_API_URL, process.env.NODE_ENV);
 
 /** The proxy asks the API before item and category pages; it never waits long for it. */
-const LOOKUP_TIMEOUT_MS = 3_000;
+const LOOKUP_TIMEOUT_MS = 2_000;
 const CATEGORIES_TTL_MS = 5 * 60_000;
 
 let categoriesCache: { at: number; tree: CategoryNode[] } | null = null;
@@ -19,11 +20,13 @@ let categoriesCache: { at: number; tree: CategoryNode[] } | null = null;
 const lookups: Lookups = {
   async address(id) {
     try {
-      const res = await fetch(`${apiOrigin}/api/v1/catalog/listings/${encodeURIComponent(id)}/address`, {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+      return await inTime(LOOKUP_TIMEOUT_MS, async (signal) => {
+        const res = await fetch(`${apiOrigin}/api/v1/catalog/listings/${encodeURIComponent(id)}/address`, {
+          cache: 'no-store',
+          signal,
+        });
+        return res.ok ? { status: 200, data: (await res.json()) as ItemAddress } : { status: res.status };
       });
-      return res.ok ? { status: 200, data: (await res.json()) as ItemAddress } : { status: res.status };
     } catch {
       return { status: 0 };
     }
@@ -31,11 +34,11 @@ const lookups: Lookups = {
   async categories() {
     if (categoriesCache && Date.now() - categoriesCache.at < CATEGORIES_TTL_MS) return categoriesCache.tree;
     try {
-      const res = await fetch(`${apiOrigin}/api/v1/categories`, {
-        signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+      const tree = await inTime(LOOKUP_TIMEOUT_MS, async (signal) => {
+        const res = await fetch(`${apiOrigin}/api/v1/categories`, { signal });
+        return res.ok ? ((await res.json()) as { categories: CategoryNode[] }).categories : null;
       });
-      if (!res.ok) return categoriesCache?.tree ?? null;
-      const tree = ((await res.json()) as { categories: CategoryNode[] }).categories;
+      if (!tree) return categoriesCache?.tree ?? null;
       categoriesCache = { at: Date.now(), tree };
       return tree;
     } catch {

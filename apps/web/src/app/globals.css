@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '../styles/fonts.css';
 @import '../styles/tokens.css';
 @import '../styles/motion.css';
 
@@ -20,14 +21,13 @@
   --color-accent-soft: var(--accent-soft);
   --color-marquee: var(--marquee-bg);
   --color-marquee-fg: var(--marquee-fg);
-  --color-sticker-blue: var(--sticker-blue);
   --color-sticker-mint: var(--sticker-mint);
   --color-sticker-lavender: var(--sticker-lavender);
   --color-sticker-ember: var(--sticker-ember);
   --color-sticker-sun: var(--sticker-sun);
   --color-sticker-violet: var(--sticker-violet);
 
-  /* `shadow-pop`: everything that pops over the page from a control (tokens.css, per theme). */
+  /* `shadow-pop`: everything that pops over the page from a control (tokens.css). */
   --shadow-pop: var(--pop-shadow);
   --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
@@ -43,25 +43,26 @@
  */
 /*
  * The grid (DESIGN.md "Grid"). One container for everything that is not a scene: `page` is 1440px wide at
- * most with a 16px gutter (32px from 640px). The floating header, the email strip, the footer and the
+ * most with a 20px gutter (32px from 640px: one left edge on a phone, the home's 20px for every page). The floating header, the email strip, the footer and the
  * phone's tab bar sit on the same edges, so every page starts at the same line. `page-narrow` (48rem) is
  * kept only for a lone form (sign-in, a status page). `page-y` is a page's top and bottom.
  */
 @utility page {
-  @apply mx-auto w-full max-w-[1440px] px-4 sm:px-8;
+  @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8;
 }
 
 @utility page-narrow {
-  @apply mx-auto w-full max-w-3xl px-4 sm:px-8;
+  @apply mx-auto w-full max-w-3xl px-5 sm:px-8;
 }
 
 @utility page-y {
-  @apply pt-8 pb-14 sm:pt-12 sm:pb-20;
+  @apply pt-8 pb-10 sm:pt-12 sm:pb-20;
 }
 
-/* A chapter of a page that persuades (the home): one generous interval above and below, 80px (112px). */
+/* A chapter of a page that persuades (the home): one interval above and below, 32px (56px; 72px from lg), so
+   two chapters stand at most 144px apart with the hairline between (no empty bands). */
 @utility page-chapter {
-  @apply py-20 sm:py-28;
+  @apply py-8 sm:py-14 lg:py-[72px];
 }
 
 /*
@@ -121,26 +122,25 @@
  */
 /*
  * A moment (DESIGN.md "Surfaces"): the one block of a page that matters most right now (your turn in a deal,
- * the money you can spend, a deal that has come back, the first steps of a new account) is drawn in the
- * flat night (no gradient, no glow: owner, 2026-11-29), inside an otherwise quiet page. Everything inside
- * turns over with it: ink becomes paper, the filled button becomes paper on night. A dialog opened from
- * inside takes the page's colours back (base layer, `dialog`).
+ * the money you can spend, a deal that has come back, the first steps of a new account) is drawn on its own
+ * flat ground (no gradient, no halo: owner, 2026-11-29), inside an otherwise quiet page. The ground is a token
+ * (tokens.css `--moment-bg`, `--moment-fg`): since 2026-12-14 the page's one ground and type (owner: one ground
+ * per theme, no second shade), so a moment is set off by spacing and a hairline, not by a fill. Everything
+ * inside turns with it: ink becomes the moment's type, the filled button its type on its ground. A dialog
+ * opened from inside takes the page's colours back (base layer, `dialog`).
  */
 @utility moment {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: var(--night);
-  color: var(--paper);
-  --ink: var(--paper);
-  --canvas: var(--night);
-  --surface: color-mix(in srgb, var(--paper) 7%, var(--night));
-  --mist: color-mix(in srgb, var(--paper) 12%, var(--night));
-  --cta-bg: var(--paper);
-  --cta-fg: var(--night);
-  --accent: var(--accent-inverse);
-  --accent-fg: var(--accent-inverse-fg);
-  --accent-soft: var(--accent-inverse-soft);
+  background-color: var(--moment-bg);
+  color: var(--moment-fg);
+  --ink: var(--moment-fg);
+  --canvas: var(--moment-bg);
+  --surface: var(--moment-surface);
+  --mist: var(--moment-bg);
+  --cta-bg: var(--moment-fg);
+  --cta-fg: var(--moment-bg);
 }
 
 @utility type-hero {
@@ -157,6 +157,17 @@
 
 @utility type-block {
   @apply font-display text-display-s leading-[0.95] font-black uppercase;
+}
+
+/* Capitals with marks: Latvian ones carry a comma below (Ģ Ķ Ļ Ņ) and a bar above (Ā Ē Ī Ū), Russian ones a tail
+   (Д Ц Щ) and a breve or dots (Й Ё). In a title of two lines the display type's tight lines let the marks of one
+   line touch the next, "UZGAĻU" over "KOFERĪ" (on every width). The numbers are the heights of
+   the font's own marks: 0.26 + 0.82 em and 0.14 + 0.86 em (e2e/title-lines.spec.ts measures them). */
+:lang(lv):is(.type-title, .type-section, .type-block, h1.font-display, h2.font-display, h3.font-display) {
+  line-height: 1.08;
+}
+:lang(ru):is(.type-title, .type-section, .type-block, h1.font-display, h2.font-display, h3.font-display) {
+  line-height: 1;
 }
 
 @utility type-label {
@@ -176,6 +187,78 @@
   -webkit-hyphens: auto;
   hyphens: auto;
   overflow-wrap: break-word;
+}
+
+/*
+ * The home's 12 columns (owner 2026-12-18: "less centred, less empty space"). Every home block lays its
+ * parts on them (`HOME_COLS` in components/home-slides/HomeSlide.tsx), read from the left; below lg one column.
+ * The sides are the `page`'s: 20px on a phone, 32px from 640px.
+ */
+@utility home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2rem;
+  row-gap: 2rem;
+  @media (width >= 40rem) {
+    row-gap: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 3rem;
+  }
+}
+
+/*
+ * The home's first screen: the YOYO wordmark, still, as wide as the page on one line and
+ * centred in the room, and the two ways in under it at the bottom right. `hero-room` is its size container and a
+ * grid of two rows (the word's room, then the buttons; `HomeSlide`). The wordmark's size is the smaller of the
+ * width it fills (--wordmark-em, the word's measured width in em; set solid at 0.7, caps only) and the height left
+ * once the header, the row of buttons and the gaps have their room, so the two ways in always stay on the first
+ * screen.
+ *
+ * On a phone held upright the word stands in two lines, YO over YO, each as wide as the content: it fills the
+ * tall first screen from the header to the two buttons, where one line left two empty bands of 270px.
+ */
+@utility hero-room {
+  --hero-gap: clamp(1.25rem, 3svh, 2.5rem);
+  /* Under the wordmark: one row of buttons (48px; an equal pair across a phone, one row in every language). */
+  --hero-rest: calc(3rem + 3 * var(--hero-gap));
+  --hero-header: 72px;
+  /* On a phone the word and the buttons count on this gap exactly (the grid's own is wider). */
+  &.home-grid {
+    @media (width < 40rem) {
+      row-gap: var(--hero-gap);
+    }
+  }
+  container-type: inline-size;
+  row-gap: var(--hero-gap);
+  padding-block: var(--hero-gap);
+  @media (width >= 64rem) {
+    --hero-header: 84px;
+  }
+}
+
+@utility hero-wordmark {
+  font-size: max(
+    3rem,
+    min(calc(100cqi / var(--wordmark-em, 1.72)), calc((100svh - var(--hero-header) - var(--hero-rest)) / 0.7))
+  );
+  /* One YO wide, so the word breaks into two lines of 0.74em; the text stays one word, "YOYO". */
+  &[data-hero-wordmark] {
+    @media (width < 40rem) and (orientation: portrait) {
+      width: calc(var(--wordmark-half-em, 0.875) * 1em);
+      line-height: 0.74;
+      white-space: normal;
+      word-break: break-all;
+      font-size: max(
+        3rem,
+        min(
+          calc(100cqi / var(--wordmark-half-em, 0.875)),
+          calc((100svh - var(--hero-header) - var(--hero-rest)) / 1.48)
+        )
+      );
+    }
+  }
 }
 
 /* Brand motion (DESIGN.md "Project adaptations" §1); the scroll and load motion system is styles/motion.css. */
@@ -252,13 +335,6 @@
     }
   }
   /* The phone's bottom sheet rises from the bottom edge. */
-  /* What is Yoyo: the steps of the side you pick rise into place. */
-  @keyframes side-in {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
-    }
-  }
   @keyframes sheet-up {
     from {
       transform: translateY(100%);
@@ -365,6 +441,8 @@
   }
 
   body {
+    /* The one ground, on the body too (the html under it paints the overscroll). */
+    background-color: var(--canvas);
     font-family: var(--font-body);
     font-weight: 500;
     letter-spacing: -0.01em;
@@ -393,19 +471,16 @@
     outline-offset: 3px;
   }
 
-  /* An underlined link lights its line blue under the pointer (owner, 2026-11-28: the third colour). */
+  /* An underlined link takes the accent (ink) on its line under the pointer. */
   a:hover {
     text-decoration-color: var(--accent);
   }
 }
 
 /*
- * The home's yo-yo (components/market/HeroYoyo; owner, 2026-11-28: "something with a twist"). Thrown in
- * from the bar above when the page opens, it falls past its rest, bounces on its string and settles while it
- * spins out; to change the thing it holds it dips, spins twice and comes back. Transforms only. Still with
- * reduced motion and in automated browsers (`data-no-loader`, set before the first paint).
+ * A view transition never cross-fades the whole page by default; the switches below give it their own fades.
+ * The theme switch reveals the new theme as a growing circle (components/theme/switch-theme.ts).
  */
-/* Theme switch: the new theme is revealed by a growing circle (see switch-theme.ts), not a cross-fade. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -551,38 +626,111 @@ html[data-page-switch]::view-transition-new(site-header) {
   }
 }
 
-/* The builder's map (where the item is handed over) in v16: a monochrome map in the page's own tones and
-   hairline controls. The tiles are OpenStreetMap's, toned down by a filter. */
-.leaflet-container {
-  background: var(--mist);
+/* The results' map (components/catalog/ResultsMap): on the page's own ground, flat. OpenStreetMap's tiles
+   lose their colour and are laid thin over the ground, so light is a pale cream map and dark a dark one; no
+   shadows anywhere. Spots are hairline pills; the active one is filled with the accent. Zoom is one hairline
+   capsule; the attribution always shows. leaflet.css loads after this file (with the map), so these rules
+   name the container as `div.leaflet-container` to outweigh its equal selectors. */
+div.leaflet-container {
+  background: var(--canvas);
   font-family: var(--font-body);
 }
 .leaflet-tile-pane {
-  filter: grayscale(1) sepia(0.14) contrast(1.04) brightness(1.03);
+  filter: grayscale(1) contrast(1.15);
+  opacity: 0.42;
 }
-[data-theme='dark'] .leaflet-tile-pane {
-  filter: grayscale(1) invert(1) contrast(0.9) brightness(0.88);
+/* Leaflet 1.9 adds tiles with plus-lighter (against hairline seams); under the pane's filter it lightens the
+   ground through them, so the dark map came out grey. */
+div.leaflet-container .leaflet-tile-pane img.leaflet-tile {
+  mix-blend-mode: normal;
 }
-.leaflet-bar,
-.leaflet-touch .leaflet-bar {
+/* The theme on screen (ThemeProvider's resolved theme, set by ResultsMap): the tokens cannot carry a filter. */
+div.leaflet-container[data-map-tone='dark'] .leaflet-tile-pane {
+  filter: invert(1) grayscale(1) contrast(1.1);
+  opacity: 0.34;
+}
+div.leaflet-container .leaflet-control-zoom {
   box-shadow: none !important;
   border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent) !important;
   border-radius: 9999px !important;
   overflow: hidden;
+  margin: 0 0 16px 16px;
 }
-.leaflet-container .leaflet-bar a,
-.leaflet-container .leaflet-bar a:hover {
-  background: var(--surface);
+div.leaflet-container .leaflet-control-zoom a,
+div.leaflet-container .leaflet-control-zoom a:hover {
+  width: 40px;
+  height: 40px;
+  line-height: 38px;
+  background: var(--canvas);
   color: var(--ink);
+  font: 400 20px/38px var(--font-body);
   border-bottom-color: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-.leaflet-container .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--canvas) 82%, transparent);
-  color: color-mix(in srgb, var(--ink) 75%, transparent);
-  font-size: 10px;
+@media (width < 40rem) {
+  div.leaflet-container .leaflet-control-zoom a,
+  div.leaflet-container .leaflet-control-zoom a:hover {
+    width: 44px;
+    height: 44px;
+    line-height: 42px;
+  }
 }
-.leaflet-container .leaflet-control-attribution a {
+div.leaflet-container .leaflet-control-zoom a:hover {
+  background: color-mix(in srgb, var(--ink) 6%, var(--canvas));
+}
+div.leaflet-container .leaflet-control-zoom a.leaflet-disabled {
+  color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+div.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--canvas) 85%, transparent);
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-top-left-radius: 8px;
+}
+div.leaflet-container .leaflet-control-attribution a {
   color: var(--ink);
+}
+div.leaflet-container a.leaflet-control-zoom-in:focus-visible,
+div.leaflet-container a.leaflet-control-zoom-out:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.yoyo-map-pin-wrap {
+  background: none;
+  border: none;
+  outline: none;
+}
+.yoyo-map-pin {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 4px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 9999px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 700 13px/16px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+.yoyo-map-pin-wrap:hover .yoyo-map-pin,
+.yoyo-map-pin-wrap.is-active .yoyo-map-pin {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.yoyo-map-pin-wrap:focus-visible .yoyo-map-pin {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .yoyo-map-pin {
+    transition: none;
+  }
 }
 
 /* The drop cursor (components/motion/DropCursor) replaces the arrow and the hand for a mouse; text fields keep their caret. */
@@ -604,56 +752,6 @@ html[data-page-switch]::view-transition-new(site-header) {
   }
 }
 
-/* The night rows of the home: each track is two identical halves and slides by one, endlessly. */
-@keyframes night-run {
-  to {
-    transform: translate3d(calc(-50% - 0.15em), 0, 0);
-  }
-}
-@keyframes scroll-cue {
-  0% {
-    transform: translateY(-4px);
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(6px);
-    opacity: 0;
-  }
-}
-
-/* The What is Yoyo loader (components/home/HomeLoader): only the night, which the dot flood takes away.
-   It fades away by itself if no stage takes it over. */
-.home-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: var(--canvas);
-  animation: home-loader-out 0.5s ease 4.5s forwards;
-}
-html[data-no-loader] .home-loader {
-  display: none;
-}
-html[data-staged] .home-loader {
-  animation: none; /* the stage is here: it decides when the loader goes */
-}
-@keyframes home-loader-out {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-loader {
-    display: none;
-  }
-}
-
 /* The admin panel is a tool: no site footer under it (AdminShell). */
 html:has([data-admin-root]) [data-site-footer],
 html:has([data-admin-root]) [data-site-header] {
@@ -661,23 +759,15 @@ html:has([data-admin-root]) [data-site-header] {
 }
 
 /*
- * The admin panel follows the site's theme (owner, 2026-11-26: its own language and theme switch); night is
- * where it shines. One light, ice blue, only ever as light: a glow, a dot, a lit bar, never a surface. In the
- * light theme the same light is a deeper blue, so what it marks still reads on cream.
+ * The admin panel stays light, whatever the site's theme (owner, 2026-12-10 / 2026-12-14: the admin is taken
+ * separately). What it marks (a dot, a lit bar) is in ink, like the site's black accent: no blue.
  */
+:root:has([data-admin-root]) {
+  color-scheme: light;
+}
 html:has([data-admin-root]) {
-  --admin-light: 41 98 168;
+  --admin-light: 10 11 14;
   --admin-sheet: 255 255 255;
-}
-html[data-theme='dark']:has([data-admin-root]) {
-  --admin-light: 158 210 255;
-  --admin-sheet: 244 241 230;
-}
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]):has([data-admin-root]) {
-    --admin-light: 158 210 255;
-    --admin-sheet: 244 241 230;
-  }
 }
 html:has([data-admin-root]) body {
   background: var(--canvas);
@@ -687,34 +777,19 @@ html:has([data-admin-root]) body {
   position: relative;
   isolation: isolate;
 }
-/* Frosted glass: a faint flat sheet of paper over the night, a lit top edge, a soft fall of shadow. */
+/* Frosted glass: on cream the sheet is whiter than the page, a lit top edge, a soft fall of shadow. */
 .admin-glass {
-  background: rgb(var(--admin-sheet) / 0.045);
+  background: rgb(var(--admin-sheet) / 0.62);
   -webkit-backdrop-filter: blur(18px) saturate(1.15);
   backdrop-filter: blur(18px) saturate(1.15);
   box-shadow:
-    inset 0 1px 0 rgb(var(--admin-sheet) / 0.09),
-    0 28px 56px -36px rgb(0 0 0 / 0.85);
+    inset 0 1px 0 rgb(var(--admin-sheet) / 0.9),
+    0 24px 48px -36px rgb(10 11 14 / 0.25);
 }
 /* Arrival: each block comes out of a blur in turn (`--i` is its place); still for reduced motion. */
 .admin-rise {
   animation: admin-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(var(--i, 0) * 70ms);
-}
-/* On cream the sheet is whiter than the page and its shadow far lighter. */
-html:not([data-theme='dark']):has([data-admin-root]) .admin-glass {
-  background: rgb(255 255 255 / 0.62);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 24px 48px -36px rgb(10 11 14 / 0.25);
-}
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]):has([data-admin-root]) .admin-glass {
-    background: rgb(244 241 230 / 0.045);
-    box-shadow:
-      inset 0 1px 0 rgb(244 241 230 / 0.09),
-      0 28px 56px -36px rgb(0 0 0 / 0.85);
-  }
 }
 @keyframes admin-rise {
   from {
@@ -817,11 +892,6 @@ html:not([data-theme='dark']):has([data-admin-root]) .admin-glass {
   }
 }
 
-/* The home has no theme to choose: it always shows the light palette. */
-html:has([data-home-root]) [data-theme-control] {
-  display: none;
-}
-
 /* The bell sways once when something unread arrives (NotificationBell); still for reduced motion. */
 @keyframes bell-ring {
   0%,
@@ -850,10 +920,6 @@ html:has([data-home-root]) [data-theme-control] {
   }
 }
 
-/* The cinematic page runs under the floating bar: no spacer there. Phones keep room for the tab bar. */
-html:has([data-home-root]) [data-header-spacer] {
-  display: none;
-}
 @media (max-width: 1023px) {
   body:has([data-tab-bar]) {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
@@ -862,11 +928,11 @@ html:has([data-home-root]) [data-header-spacer] {
 
 /*
  * The site's sheets and arrivals, in the admin panel's language (owner, 2026-11-26: the whole site in the
- * style of the admin). A sheet is a quiet card a little lighter than the page with a lit top edge and a soft
- * fall of shadow; blocks of an account page come out of a blur in turn (`.rise`, `--i`).
+ * style of the admin). Since 2026-12-14 a sheet is on the page's one ground (no lighter film, no shadow: both
+ * tokens are the ground and `none`); its edge (ui/Sheet) sets it off. Blocks of an account page come out of a
+ * blur in turn (`.rise`, `--i`).
  */
-/* Its paint is a token of the theme (`--sheet-bg`, `--sheet-shadow` in tokens.css), so it follows the
-   theme by itself and takes variants (`lg:sheet`). Components use `<Sheet>` (ui/Sheet), which adds the
+/* Its paint is a token (`--sheet-bg`, `--sheet-shadow` in tokens.css), and it takes variants (`lg:sheet`). Components use `<Sheet>` (ui/Sheet), which adds the
    corners, the edge and the padding. */
 @utility sheet {
   background: var(--sheet-bg);
@@ -887,6 +953,13 @@ html:has([data-home-root]) [data-header-spacer] {
 @media (max-width: 1023px) {
   body:has([data-book-bar]) {
     padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+}
+
+/* A form's save bar (settings) floats above the installed app's tab bar, never under it. */
+@media (max-width: 1023px) {
+  body:has([data-tab-bar]) [data-save-bar] {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 80px);
   }
 }
 

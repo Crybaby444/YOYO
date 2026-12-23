@@ -34,7 +34,7 @@ export function ConflictNotice({ onReload }: { onReload(): Promise<void> }) {
         <p className="max-w-read text-sm leading-relaxed">{t('body')}</p>
         {error && <p className="text-sm font-bold">{error}</p>}
       </div>
-      <Button onClick={reload} loading={busy} className="!border-ink/15 shrink-0 !bg-black !text-white">
+      <Button onClick={reload} loading={busy} className="!border-ink/15 shrink-0 !bg-black !text-[#f4f1e6]">
         {t('reload')}
       </Button>
     </section>

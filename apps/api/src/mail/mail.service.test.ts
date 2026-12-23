@@ -61,7 +61,11 @@ describe('MailService', () => {
         button: 'button' as const,
       };
       for (let i = 0; i < 10; i++) await mail.sendDealEvent(anna, deal);
-      await mail.sendListingApproved(anna, { title: 'Drill', link: 'https://yoyo.test/items/l' });
+      await mail.sendListingRejected(anna, {
+        title: 'Drill',
+        reason: 'Blurry photos',
+        link: 'https://yoyo.test/items/l',
+      });
       expect(fake.sent).toHaveLength(8);
       for (let i = 0; i < 3; i++) await mail.sendVerifyEmail(anna, 'https://yoyo.test/verify-email?token=T');
       expect(fake.sent.map((m) => m.template)).toEqual([

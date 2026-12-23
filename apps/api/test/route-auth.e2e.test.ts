@@ -42,7 +42,12 @@ const PUBLIC = new Set([
   'GET /api/v1/users/{id}/shops',
   'POST /api/v1/analytics/hit',
   'POST /api/v1/auth/apple/callback',
+  'POST /api/v1/auth/confirm-email-change',
   'POST /api/v1/auth/forgot-password',
+  // Sign in or sign up with a code from the email: before there is any session.
+  'POST /api/v1/auth/email-code',
+  'POST /api/v1/auth/email-code/verify',
+  'POST /api/v1/auth/email-code/register',
   'POST /api/v1/auth/login',
   'POST /api/v1/auth/logout',
   'POST /api/v1/auth/register',

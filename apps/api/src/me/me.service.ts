@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActivityService } from '../activity/activity.service';
 import type { UpdateProfileRequest } from '@yoyo/shared';
+import { lockUser } from '../auth/account-claim';
 import { AuthService } from '../auth/auth.service';
 import type { SessionTokens } from '../auth/cookies';
 import { PasswordService } from '../auth/password.service';
@@ -58,18 +59,31 @@ export class MeService {
    */
   async changePassword(
     userId: string,
+    sessionId: string,
     currentPassword: string,
     newPassword: string,
     meta: SessionMeta,
   ): Promise<{ user: User; session: SessionTokens }> {
     const current = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (!(await this.passwords.verify(current.passwordHash, currentPassword))) throw invalidCredentials();
-    const user = await this.prisma.user.update({
-      where: { id: userId },
-      data: { passwordHash: await this.passwords.hash(newPassword) },
+    const passwordHash = await this.passwords.hash(newPassword);
+    // The new password, the end of the old sessions and the new one are a single step, taken only if the
+    // password that was checked is still there: the owner of the mailbox, or a reset, may have come first.
+    const { user, refresh } = await this.prisma.$transaction(async (tx) => {
+      await this.refreshTokens.lockLive(tx, userId, sessionId);
+      await assertPasswordStill(tx, userId, current.passwordHash);
+      // Whoever asked for a waiting email change knew the old password: it does not outlive it.
+      await tx.emailToken.updateMany({
+        where: { userId, type: 'CHANGE_EMAIL', usedAt: null },
+        data: { usedAt: this.clock.now() },
+      });
+      await this.refreshTokens.revokeAllIn(tx, userId);
+      return {
+        user: await tx.user.update({ where: { id: userId }, data: { passwordHash } }),
+        refresh: await this.refreshTokens.start(tx, userId, meta),
+      };
     });
-    await this.refreshTokens.revokeAll(userId);
-    return { user, session: await this.auth.startSession(user, meta) };
+    return { user, session: await this.auth.sessionTokens(user, refresh) };
   }
 
   /**
@@ -78,7 +92,7 @@ export class MeService {
    * a new account, and the Google link is removed so it cannot sign back in. Listings never published
    * are deleted with their photo files; the others are archived without their exact point.
    */
-  async deleteAccount(userId: string, password: string | undefined): Promise<void> {
+  async deleteAccount(userId: string, sessionId: string, password: string | undefined): Promise<void> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (
       user.passwordHash !== null &&
@@ -86,20 +100,31 @@ export class MeService {
     ) {
       throw invalidCredentials();
     }
+    // Whoever asked may have lost the account since: it is not deleted under its owner.
+    await this.erase(userId, async (tx) => {
+      await this.refreshTokens.lockLive(tx, userId, sessionId);
+      await assertPasswordStill(tx, userId, user.passwordHash);
+    });
     this.activity.record(
       'USER_DELETED',
       userId,
       { type: 'USER', id: userId },
       user.username ? `@${user.username}` : '',
     );
-    await this.erase(userId);
   }
 
-  /** The deletion itself, without the password check: the person's own request, or an administrator's (audited there). */
-  async erase(userId: string): Promise<void> {
+  /**
+   * The deletion itself, without the password check: the person's own request, or an administrator's (audited
+   * there). `allowed` runs first in the same transaction and throws to stop it.
+   */
+  async erase(userId: string, allowed?: (tx: Prisma.TransactionClient) => Promise<void>): Promise<void> {
     const now = this.clock.now();
     const photoKeys = await this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      await allowed?.(tx);
       await assertNothingHeld(tx, userId);
+      const { email } = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } });
+      await tx.emailCode.deleteMany({ where: { email } }); // sign-in codes are kept by address
       await tx.user.update({
         where: { id: userId },
         data: {
@@ -121,11 +146,24 @@ export class MeService {
       await tx.phoneCode.deleteMany({ where: { userId } });
       // Ends every session and drops what sessions record about devices (IP address, user agent).
       await tx.refreshToken.deleteMany({ where: { userId } });
-      // Listings leave the catalog and the review queue; the exact point (often a home address) goes.
+      // Listings leave the catalog; the exact point (often a home address) goes.
       return this.listings.removeAllOf(userId, tx);
     });
     await this.listings.forgetFiles(photoKeys);
   }
+}
+
+/** 401 unless the account still has the password that was checked. Under its row lock. */
+async function assertPasswordStill(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  checked: string | null,
+): Promise<void> {
+  const { passwordHash } = await tx.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { passwordHash: true },
+  });
+  if (passwordHash !== checked) throw invalidCredentials();
 }
 
 /** Deals that still move money or an item: everything but the four endings. */

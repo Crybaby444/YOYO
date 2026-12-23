@@ -132,15 +132,19 @@ describe('LoginForm', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('links to the password reset and to sign-up, keeping next', () => {
+  it('links to the password reset, to password sign-up and back to the email code (T-117), keeping next', () => {
     renderLogin({}, { next: '/settings' });
+    expect(screen.getByRole('link', { name: en.auth.flow.backToCode })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fsettings',
+    );
     expect(screen.getByRole('link', { name: en.auth.login.forgot })).toHaveAttribute(
       'href',
       '/forgot-password',
     );
     expect(screen.getByRole('link', { name: en.auth.login.register })).toHaveAttribute(
       'href',
-      '/register?next=%2Fsettings',
+      '/register/password?next=%2Fsettings',
     );
   });
 });

@@ -5,13 +5,15 @@ import { createElement, type ReactElement } from 'react';
 import type { Locale, LocalizedText } from '@yoyo/shared';
 import { render } from 'react-email';
 import { MAIL_PROVIDER, maskEmail, type MailProvider, type MailTemplate } from './mail.provider';
+import { ConfirmEmailChange } from './templates/ConfirmEmailChange';
 import { DealEvent } from './templates/DealEvent';
+import { EmailChangeNotice } from './templates/EmailChangeNotice';
 import type { DealRole } from './templates/deal-texts';
 import { IdentityDecision } from './templates/IdentityDecision';
-import { ListingApproved } from './templates/ListingApproved';
 import { ListingMoved } from './templates/ListingMoved';
 import { ListingRejected } from './templates/ListingRejected';
 import { PhoneCode } from './templates/PhoneCode';
+import { SignInCode } from './templates/SignInCode';
 import { ResetPassword } from './templates/ResetPassword';
 import { fill as fillTexts, textsFor, type MailTexts } from './templates/texts';
 import { VerifyEmail } from './templates/VerifyEmail';
@@ -27,10 +29,20 @@ const ACCOUNT_TEMPLATES: ReadonlySet<MailTemplate> = new Set([
   'verify-email',
   'reset-password',
   'phone-code',
+  'sign-in-code',
+  'confirm-email-change',
+  'email-change-notice',
 ]);
 
 /** Share of the daily budget only account emails may use (plan 8 review: deals must not mute sign-ups). */
 const ACCOUNT_RESERVE = 0.2;
+
+/**
+ * Share of the budget kept, of the account emails, for people who already are somebody here: password resets,
+ * and codes for a browser that signed in to that account before. Links and codes anybody can have sent to any
+ * address stop before it. Rounded down, so a very small budget keeps none.
+ */
+const KNOWN_RESERVE = 0.09;
 
 /** How long shutdown waits for mail that is still being sent. */
 const SHUTDOWN_GRACE_MS = 10_000;
@@ -74,6 +86,26 @@ export class MailService implements OnApplicationShutdown {
     );
   }
 
+  /** To the new address (`user.email` is that address here): the link that makes the change. */
+  sendConfirmEmailChange(user: MailRecipient, link: string): Promise<void> {
+    return this.deliver(
+      'confirm-email-change',
+      user,
+      (t) => t.confirmEmailChange.subject,
+      (t, lang) => createElement(ConfirmEmailChange, { t, lang, name: user.name, link }),
+    );
+  }
+
+  /** To the current address: a change to `newEmail` was asked for; `link` opens Settings → Account. */
+  sendEmailChangeNotice(user: MailRecipient, newEmail: string, link: string): Promise<void> {
+    return this.deliver(
+      'email-change-notice',
+      user,
+      (t) => t.emailChangeNotice.subject,
+      (t, lang) => createElement(EmailChangeNotice, { t, lang, name: user.name, newEmail, link }),
+    );
+  }
+
   sendPhoneCode(user: MailRecipient, code: string): Promise<void> {
     return this.deliver(
       'phone-code',
@@ -83,14 +115,34 @@ export class MailService implements OnApplicationShutdown {
     );
   }
 
-  /** The listing passed moderation; `link` opens it on the site. */
-  sendListingApproved(user: MailRecipient, listing: { title: string; link: string }): Promise<void> {
-    return this.deliver(
-      'listing-approved',
-      user,
-      (t) => t.listingApproved.subject,
-      (t, lang) => createElement(ListingApproved, { t, lang, name: user.name, ...listing }),
-    );
+  /**
+   * Takes one mail of the budget for a 6-digit sign-in code and gives the way to send it, or null when
+   * the budget is used up, so the person can be told instead of waiting. `known`: the browser signed in to this
+   * account before. The address may have no account yet; the code is in the subject.
+   */
+  signInCodeSender(
+    known: boolean,
+  ): ((to: { email: string; locale: string }, code: string) => Promise<void>) | null {
+    if (!this.withinBudget('sign-in-code', known)) return null;
+    return (to, code) =>
+      this.render(
+        'sign-in-code',
+        { email: to.email, name: '', locale: to.locale },
+        (t) => fillTexts(t.signInCode.subject, { code }),
+        (t, lang) => createElement(SignInCode, { t, lang, code }),
+      );
+  }
+
+  /** How many emails of the last 24 hours there may be before one of this kind is refused. */
+  ceiling(template: MailTemplate, known = false): number {
+    const limit = this.env.MAIL_DAILY_LIMIT;
+    if (!ACCOUNT_TEMPLATES.has(template)) return limit - Math.ceil(limit * ACCOUNT_RESERVE);
+    return known || template === 'reset-password' ? limit : limit - Math.floor(limit * KNOWN_RESERVE);
+  }
+
+  /** Whether a mail of this kind (or `mails` of them) would still go out now. */
+  hasRoomFor(template: MailTemplate, { known = false, mails = 1 } = {}): boolean {
+    return this.budget().sent + mails <= this.ceiling(template, known);
   }
 
   /** An administrator moved the listing to `category` (its name in the owner's language comes per text). */
@@ -127,7 +179,7 @@ export class MailService implements OnApplicationShutdown {
     );
   }
 
-  /** The listing did not pass: the moderator's reason, and `link` to edit it. */
+  /** A moderator took the listing down (on a report): the reason, and `link` to edit it. */
   sendListingRejected(
     user: MailRecipient,
     listing: { title: string; reason: string; link: string },
@@ -211,6 +263,16 @@ export class MailService implements OnApplicationShutdown {
     element: (t: MailTexts, lang: string) => ReactElement,
   ): Promise<void> {
     if (!this.withinBudget(template)) return Promise.resolve();
+    return this.render(template, user, subject, element);
+  }
+
+  /** Renders and hands over a mail that is already counted. */
+  private render(
+    template: MailTemplate,
+    user: MailRecipient,
+    subject: (t: MailTexts) => string,
+    element: (t: MailTexts, lang: string) => ReactElement,
+  ): Promise<void> {
     const task = (async () => {
       try {
         const { locale, t } = textsFor(user.locale);
@@ -233,16 +295,13 @@ export class MailService implements OnApplicationShutdown {
   /**
    * Counts one mail against the global 24-hour budget (MAIL_DAILY_LIMIT, sliding window on the Clock).
    * Notifications (deals, listings) stop at four fifths of it; the last fifth is kept for account emails
-   * (confirmation links, password resets, phone codes). Over it, the mail is skipped and an error is
-   * logged at most once an hour.
+   * (confirmation links, password resets, phone codes), the end of that for people known here (`ceiling`).
+   * Over it, the mail is skipped and an error is logged at most once an hour. In memory: a restart forgets it.
    */
-  private withinBudget(template: MailTemplate): boolean {
+  private withinBudget(template: MailTemplate, known = false): boolean {
     const now = this.clock.now().getTime();
     while (this.sentAt.length > 0 && this.sentAt[0]! <= now - DAY) this.sentAt.shift();
-    const limit = ACCOUNT_TEMPLATES.has(template)
-      ? this.env.MAIL_DAILY_LIMIT
-      : this.env.MAIL_DAILY_LIMIT - Math.ceil(this.env.MAIL_DAILY_LIMIT * ACCOUNT_RESERVE);
-    if (this.sentAt.length < limit) {
+    if (this.sentAt.length < this.ceiling(template, known)) {
       this.sentAt.push(now);
       return true;
     }

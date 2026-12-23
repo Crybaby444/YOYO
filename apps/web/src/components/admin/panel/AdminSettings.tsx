@@ -182,7 +182,7 @@ function Form({ data }: { data: Settings }) {
               >
                 <span className="text-ink/75">{t(`key.${key}`)}:</span>
                 <span className="tabular-nums">
-                  <s className="text-ink/50">{shown(key, String(byKey.get(key)?.value ?? ''))}</s> →{' '}
+                  <s className="text-ink/70">{shown(key, String(byKey.get(key)?.value ?? ''))}</s> →{' '}
                   <b>{shown(key, draft[key] ?? '')}</b>
                 </span>
               </li>
@@ -285,7 +285,7 @@ function Field({
         </label>
         <p className="text-ink/65 text-sm">
           {t('default', { value: String(item.default) || '—' })}
-          {range && <span className="text-ink/45 whitespace-nowrap"> · {between}</span>}
+          {range && <span className="text-ink/70 whitespace-nowrap"> · {between}</span>}
         </p>
         {t.has(`hint.${item.key}`) && <p className="text-ink/65 text-sm">{t(`hint.${item.key}`)}</p>}
         <Meaning itemKey={item.key} value={n} />
@@ -323,7 +323,7 @@ function Field({
             {range && (
               <span
                 aria-hidden="true"
-                className="text-ink/55 pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold"
+                className="text-ink/70 pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold"
               >
                 {t(`unit.${range.unit}`)}
               </span>

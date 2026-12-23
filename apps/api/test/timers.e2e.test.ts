@@ -265,7 +265,7 @@ describe('reminders of the handover and the return', () => {
     expect((await timers.runDue()).reminders).toBe(0);
     await t.mailSent();
     expect(t.mail.to(owner.email).map((m) => m.subject)).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^How did renting “.+” go\?$/)]),
+      expect.arrayContaining([expect.stringMatching(/^Review the rental of “.+”$/)]),
     );
   });
 

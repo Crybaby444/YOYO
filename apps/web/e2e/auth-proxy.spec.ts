@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { asOwnVisitor, registerByApi } from './support/accounts';
 import en from '../messages/en.json' with { type: 'json' };
 
 // The site and the API meet on one origin: the site proxies /api/* to the API, so the session
@@ -68,5 +69,25 @@ test.describe('accounts through the site’s /api proxy', () => {
     for (let i = 1; i <= 30; i++) expect((await attempt(first, i)).status()).toBe(401);
     expect((await attempt(first, 31)).status()).toBe(429);
     expect((await attempt(second, 32)).status()).toBe(401);
+  });
+
+  // The API renews one account's sessions at most 20 times a minute. Tabs share a renewal, but one that
+  // hears of its refused request only after it renews again: at most one per tab, usually fewer.
+  test('tabs opened when the access has run out all stay signed in, with few renewals', async ({
+    context,
+  }) => {
+    await asOwnVisitor(context);
+    const { username } = await registerByApi(context.request);
+    const renewals: number[] = [];
+    context.on('response', (res) => {
+      if (new URL(res.url()).pathname === '/api/v1/auth/refresh') renewals.push(res.status());
+    });
+    await context.clearCookies({ name: 'yoyo_at' }); // as after 15 minutes
+    const tabs = await Promise.all(Array.from({ length: 3 }, () => context.newPage()));
+    await Promise.all(tabs.map((tab) => tab.goto('/settings')));
+    // The person's own data: each tab got through to the API, so whatever it had to renew is done.
+    for (const tab of tabs) await expect(tab.getByLabel('Username')).toHaveValue(username);
+    expect(new Set(renewals)).toEqual(new Set([200]));
+    expect(renewals.length).toBeLessThanOrEqual(tabs.length);
   });
 });

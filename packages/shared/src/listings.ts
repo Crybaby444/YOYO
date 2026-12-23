@@ -330,8 +330,9 @@ export type MyListingsResponse = z.infer<typeof MyListingsResponseSchema>;
 export const ADMIN_LISTINGS_PAGE_SIZE = 20;
 
 /**
- * The moderation queue: PENDING_REVIEW by default, oldest first. With `category` (a category key, such
- * as `other`), the listings filed there: every status but drafts and archived ones unless `status` says.
+ * Listings for moderation: PUBLISHED by default (no review queue since 2026-12-18), oldest first. With
+ * `category` (a category key, such as `other`), the listings filed there: every status but drafts and
+ * archived ones unless `status` says.
  */
 export const AdminListingsQuerySchema = z.object({
   status: z.enum(LISTING_STATUSES).optional(),
@@ -362,13 +363,6 @@ export const AdminListingsResponseSchema = z.object({
 
 export type AdminListingsResponse = z.infer<typeof AdminListingsResponseSchema>;
 
-/**
- * `version`: the version the administrator reviewed. Required, so a decision always names what was
- * looked at: if the owner changed the listing since (a new title, other photos), 409.
- */
-export const ApproveListingRequestSchema = z.object({ version: z.number().int().min(0) });
-
-/** The reason is shown to the owner and emailed to them. */
 /** An administrator fixes a listing (owner, 2026-11-16: manage everything): the fields given change. */
 export const AdminEditListingRequestSchema = z
   .object({
@@ -393,15 +387,9 @@ export const AdminEditListingRequestSchema = z
   .refine((v) => Object.keys(v).length > 1, { message: 'Change at least one field' });
 export type AdminEditListingRequest = z.infer<typeof AdminEditListingRequestSchema>;
 
-export const RejectListingRequestSchema = z.object({
-  reason: z.string().max(2000).transform(cleanText).pipe(z.string().min(10).max(500)),
-  /** The version the administrator reviewed (see ApproveListingRequestSchema). */
-  version: z.number().int().min(0),
-});
-
 /**
  * An administrator files a listing under a better category (mostly from «Other»). `version` is the one
- * looked at, as for decisions; the owner is told by email.
+ * looked at, so a change made meanwhile is never overwritten; the owner is told by email.
  */
 export const MoveListingCategoryRequestSchema = z.object({
   categoryId: z.string().min(1).max(64),

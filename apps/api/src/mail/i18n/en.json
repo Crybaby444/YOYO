@@ -2,16 +2,16 @@
   "common": {
     "greeting": "Hi {name},",
     "linkFallback": "If the button does not work, copy this link into your browser:",
-    "footer": "Yoyo — rent anything from people nearby."
+    "footer": "Yoyo — rent things from people by the day."
   },
   "verifyEmail": {
     "subject": "Confirm your email for Yoyo",
     "preview": "One click and your Yoyo account is ready.",
     "heading": "Confirm your email",
-    "body": "Welcome to Yoyo! Confirm that this address is yours, so the people you rent with can reach you.",
+    "body": "Welcome to Yoyo. Confirm that this address is yours, so the people you rent with can reach you.",
     "button": "Confirm email",
     "expiry": "The link works for 24 hours.",
-    "ignore": "If you did not create a Yoyo account, just ignore this email."
+    "ignore": "If you did not create a Yoyo account, ignore this email."
   },
   "resetPassword": {
     "subject": "Reset your Yoyo password",
@@ -22,27 +22,45 @@
     "expiry": "The link works for 1 hour and only once.",
     "ignore": "If you did not ask for this, ignore this email: your password stays the same."
   },
+  "confirmEmailChange": {
+    "subject": "Confirm your new email for Yoyo",
+    "preview": "One click and Yoyo uses this address.",
+    "heading": "Confirm your new email",
+    "body": "You asked to use this address for your Yoyo account. Confirm it, and from then on you sign in with it and get our emails here.",
+    "button": "Confirm new email",
+    "expiry": "The link works for 24 hours and only once. Until you confirm, your old address stays.",
+    "ignore": "If you did not ask for this, ignore this email: nothing changes."
+  },
+  "emailChangeNotice": {
+    "subject": "Your Yoyo email is about to change",
+    "preview": "Someone asked to move your account to another address.",
+    "heading": "Your email is about to change",
+    "body": "We got a request to move your Yoyo account from this address to {newEmail}. It changes only once the link we sent there is opened.",
+    "button": "Open account settings",
+    "ignore": "If it was not you, open your account settings and cancel the change, then change your password."
+  },
   "phoneCode": {
     "subject": "Your Yoyo phone confirmation code",
     "preview": "Enter this code on Yoyo to confirm your phone.",
     "heading": "Confirm your phone",
     "body": "Enter this code on Yoyo to confirm your phone number:",
     "expiry": "The code works for 10 minutes.",
-    "ignore": "If you did not ask for a code, just ignore this email."
+    "ignore": "If you did not ask for a code, ignore this email."
   },
-  "listingApproved": {
-    "subject": "Your listing is live on Yoyo",
-    "preview": "People nearby can now find and rent it.",
-    "heading": "Your listing is published",
-    "body": "Good news: “{title}” passed moderation and is now in the Yoyo catalog. People nearby can find it and send you requests.",
-    "button": "See the listing"
+  "signInCode": {
+    "subject": "Your Yoyo code: {code}",
+    "preview": "Enter this code on Yoyo to sign in or sign up.",
+    "heading": "Your code",
+    "body": "Enter this code on Yoyo to continue:",
+    "expiry": "It works for 10 minutes, once.",
+    "ignore": "If you did not ask for it, ignore this email: nobody can sign in without the code."
   },
   "listingRejected": {
     "subject": "Your Yoyo listing needs changes",
-    "preview": "See what to fix and send it again.",
+    "preview": "See what to fix and publish it again.",
     "heading": "Your listing needs a few changes",
-    "body": "Our moderators could not publish “{title}” yet. Here is why:",
-    "next": "Fix it and send it for review again; it only takes a moment.",
+    "body": "A Yoyo moderator took “{title}” out of the catalog after a report. Here is why:",
+    "next": "Fix it and publish it again; it goes live at once.",
     "button": "Edit the listing"
   },
   "deal": {
@@ -74,9 +92,9 @@
     "DECLINED": {
       "renter": {
         "subject": "Your request for “{title}” was declined",
-        "preview": "The days are free for other items.",
+        "preview": "Nothing was charged.",
         "heading": "Your request was declined",
-        "body": "{other} cannot rent out “{title}” from {start} to {end}. Nothing was charged. Have a look at similar items nearby."
+        "body": "{other} cannot rent out “{title}” from {start} to {end}. Nothing was charged."
       }
     },
     "CANCELLED": {
@@ -317,16 +335,16 @@
     },
     "REMINDER_REVIEW": {
       "renter": {
-        "subject": "How did renting “{title}” go?",
+        "subject": "Review the rental of “{title}”",
         "preview": "A review takes a minute.",
         "heading": "Tell others how it went",
-        "body": "The rental of “{title}” is over. A few words on how it went help people nearby trust each other. Your review shows once the other side has written theirs too, or when the time for reviews runs out."
+        "body": "The rental of “{title}” is over. A few words on how it went help others choose whom to rent from. Your review shows once the other side has written theirs too, or when the time for reviews runs out."
       },
       "owner": {
-        "subject": "How did renting “{title}” go?",
+        "subject": "Review the rental of “{title}”",
         "preview": "A review takes a minute.",
         "heading": "Tell others how it went",
-        "body": "The rental of “{title}” is over. A few words on how it went help people nearby trust each other. Your review shows once the other side has written theirs too, or when the time for reviews runs out."
+        "body": "The rental of “{title}” is over. A few words on how it went help others choose whom to rent from. Your review shows once the other side has written theirs too, or when the time for reviews runs out."
       }
     }
   },
@@ -335,7 +353,7 @@
     "preview": "It is now easier to find.",
     "heading": "We moved your listing",
     "body": "We moved “{title}” to the category “{category}”, where people look for things like it. Everything else stayed the same.",
-    "attributes": "Check the details of the new category: some fields may need filling in.",
+    "attributes": "Check the details of the new category and fill in the fields it asks for.",
     "button": "Open the listing"
   },
   "identityVerified": {
@@ -348,7 +366,7 @@
   "identityRejected": {
     "subject": "Your Yoyo identity check needs new photos",
     "preview": "See why and send new photos.",
-    "heading": "Please send new photos",
+    "heading": "Send new photos",
     "body": "A moderator could not confirm who you are from these photos. Here is why:",
     "next": "The photos have been deleted. Send new ones whenever you are ready.",
     "button": "Send new photos"

@@ -35,7 +35,7 @@ export function ForgotPasswordForm() {
   );
 
   const back = (
-    <Link href="/login" className={TEXT_LINK}>
+    <Link href="/login/password" className={TEXT_LINK}>
       {t('forgot.back')}
     </Link>
   );
@@ -48,7 +48,7 @@ export function ForgotPasswordForm() {
         footer={back}
         focusTitle
       >
-        <Button href="/login" variant="ghost" size="lg">
+        <Button href="/login/password" variant="ghost" size="lg">
           {t('login.title')}
         </Button>
       </AuthCard>

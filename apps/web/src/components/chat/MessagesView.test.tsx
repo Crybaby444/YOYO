@@ -64,6 +64,19 @@ describe('MessagesView', () => {
     expect(screen.getByRole('link', { name: t.browse })).toHaveAttribute('href', '/c');
   });
 
+  it('gives a deal’s chat the whole frame when there is no other conversation to list', async () => {
+    const thread = { ...summary(), messages: [line()], otherReadAt: NOW };
+    const api = fakeApi({
+      ...meRoute(testUser()),
+      'GET /api/v1/me/conversations': { status: 200, body: { items: [] } },
+      'GET /api/v1/conversations/c1': { status: 200, body: thread },
+      'POST /api/v1/conversations/c1/read': { status: 204, body: undefined },
+    });
+    renderWithSession(<MessagesView activeId="c1" />, { client: api.client });
+    expect(await screen.findByText('Is it free on Saturday?')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: t.listLabel })).not.toBeInTheDocument();
+  });
+
   it('shows a thread with deal steps in words, marks it read and sends plain text', async () => {
     const thread = {
       ...summary(),

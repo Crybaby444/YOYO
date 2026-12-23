@@ -160,14 +160,15 @@ export function PhotoGrid({ photos, disabled, onReorder, onRemove, children }: P
     setAnnouncement(t('dropped', { position, total }));
   }
 
-  const tilt = prefersReducedMotion() ? '' : 'scale-[1.04] shadow-[0_0_0_2px_var(--glow)]'; // v16: lifted, lit — no tilt
+  const tilt = prefersReducedMotion() ? '' : 'scale-[1.04] shadow-[0_0_0_2px_var(--ink)]'; // lifted, ringed in ink — no tilt
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="@container flex flex-col gap-3">
       <p id={instructionsId} className="sr-only">
         {t('instructions')}
       </p>
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-photo-slots="">
+      {/* Four across only where a tile holds its two buttons; in the narrow column at 1024 two, as on a phone. */}
+      <ol className="grid grid-cols-2 gap-3 @md:grid-cols-4" data-photo-slots="">
         {order.map((id, index) => {
           const photo = byId.get(id);
           if (!photo) return null;
@@ -216,7 +217,7 @@ export function PhotoGrid({ photos, disabled, onReorder, onRemove, children }: P
                   aria-pressed={lifted && lift?.by === 'keyboard'}
                   onKeyDown={(event) => onHandleKeyDown(event, id)}
                   onBlur={() => onHandleBlur(id)}
-                  className="border-ink bg-surface text-ink rounded-pill ease-yoyo aria-pressed:bg-cta aria-pressed:text-cta-fg inline-grid size-10 cursor-grab place-items-center border transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] disabled:hidden"
+                  className="border-ink bg-surface text-ink rounded-pill ease-yoyo aria-pressed:bg-cta aria-pressed:text-cta-fg inline-grid size-11 cursor-grab place-items-center border transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] disabled:hidden sm:size-10"
                 >
                   <GripIcon />
                 </button>

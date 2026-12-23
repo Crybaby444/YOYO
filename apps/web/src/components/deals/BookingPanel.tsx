@@ -3,20 +3,21 @@
 import { BOOKING_LIMITS, type OfferView } from '@yoyo/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useNow, useTranslations } from 'next-intl';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { TEXTAREA_CLASS } from '@/components/ui/inputs';
 import { useToast } from '@/components/ui/Toast';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useErrorText } from '@/lib/forms/error-text';
-import { daysBetween, formatPeriod } from '@/lib/deals/dates';
+import { daysBetween, formatFieldDay, formatPeriod } from '@/lib/deals/dates';
 import { useIdempotentMutation } from '@/lib/deals/idempotency';
 import { offerForItem, useMyOffers } from '@/lib/deals/offers';
 import { priceRange } from '@/lib/deals/price';
 import { dealKeys, useBookingTerms } from '@/lib/deals/queries';
 import { addDays } from '@/lib/listings/calendar';
 import { centsToInput } from '@/lib/listings/money';
+import { SERVICE_FACTS } from '@/lib/site';
 import { ApiError, unwrap } from '@/lib/session/api-error';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 import { IdentityNotice, useDealReadiness } from '@/components/identity/IdentityNotice';
@@ -24,6 +25,7 @@ import { useIdentityState } from '@/lib/identity/queries';
 import { DateRangePicker, type Range } from './DateRangePicker';
 import { AgreedNotice, checkOffer, OfferForm, OfferStatus, suggestedOffer, takesOffers } from './OfferBox';
 import { OffersBlock } from './Offers';
+import { PriceBreakdown } from '@/components/item/PriceBreakdown';
 import { PriceSummary } from './PriceSummary';
 
 const sameDays = (range: Range | null, offer: OfferView | null) =>
@@ -80,6 +82,11 @@ export function BookingPanel({
   const [expensive, setExpensive] = useState(false);
   const identity = useIdentityState(expensive);
   const hintId = useId();
+  const calendarId = useId();
+  // `stacked` (the item page's box): the calendar opens from the From / Until fields and folds away once
+  // both days are picked; the focus then goes back to the field it came from.
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const untilField = useRef<HTMLButtonElement>(null);
   const now = useNow({ updateInterval: 60_000 });
 
   const joined = user?.createdAt ?? null;
@@ -150,7 +157,7 @@ export function BookingPanel({
         offerId: agreedApplies ? agreed.id : null,
       });
       setSent(true);
-      toast.show(t('sent'));
+      toast.show(t('sent', { requestHours: SERVICE_FACTS.requestHours }));
       router.push(`/bookings/${id}`);
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'DATES_UNAVAILABLE') {
@@ -217,12 +224,204 @@ export function BookingPanel({
           ? t('crossesTaken')
           : null;
 
+  const statusLine = (
+    <p role="status" data-range-status="" className="min-h-6 text-sm font-bold">
+      {range?.end
+        ? t('picked', {
+            period: formatPeriod(range.start, range.end, locale),
+            days: daysBetween(range.start, range.end),
+          })
+        : range
+          ? t('pickEnd')
+          : t('pickStart')}
+    </p>
+  );
+  const problems = (
+    <>
+      {problemText && (
+        <p role="alert" className="flex items-start gap-2 text-sm font-bold">
+          <span
+            aria-hidden="true"
+            className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+          />
+          {problemText}
+        </p>
+      )}
+      {/* Taken days in the way are not the end: the same kind of item, free on exactly these days. */}
+      {priced.problem === 'crossesTaken' && similarPath && range?.end && (
+        <Link
+          href={`${similarPath}?from=${range.start}&to=${range.end}`}
+          className="self-start text-sm font-bold underline decoration-1 underline-offset-4"
+          data-similar-free=""
+        >
+          {t('similarFree')} →
+        </Link>
+      )}
+    </>
+  );
+  const picker = (
+    <DateRangePicker
+      today={data.today}
+      lastDay={lastDay}
+      blocked={data.blocked}
+      range={range}
+      onChange={(next) => {
+        setError(null);
+        setExpensive(false);
+        setRange(next);
+        if (layout === 'stacked' && next.end) {
+          setCalendarOpen(false);
+          untilField.current?.focus();
+        }
+      }}
+      describedBy={hintId}
+      oneMonth={layout === 'stacked'}
+    />
+  );
+  const agreedNotice = !own && agreed && (
+    <AgreedNotice
+      offer={agreed}
+      applies={agreedApplies}
+      onUseDays={() => {
+        setError(null);
+        setDraft(null);
+        setRange({ start: agreed.start, end: agreed.end });
+      }}
+    />
+  );
+  const action = own ? (
+    <>
+      <p className="border-ink/15 rounded-tile border p-4 text-sm font-bold">{t('own')}</p>
+      <OffersBlock role="owner" listingId={listingId} />
+    </>
+  ) : draft !== null && range?.end && offerCheck ? (
+    <OfferForm
+      listingId={listingId}
+      terms={data}
+      range={{ start: range.start, end: range.end }}
+      text={draft}
+      check={offerCheck}
+      onText={setDraft}
+      onBack={() => setDraft(null)}
+      onSent={() => {
+        setDraft(null);
+        toast.show(t('offer.sent'));
+      }}
+    />
+  ) : (
+    <>
+      <Field label={t('message')} hint={t('messageHint')}>
+        <textarea
+          value={message}
+          maxLength={BOOKING_LIMITS.message}
+          onChange={(event) => setMessage(event.target.value)}
+          rows={layout === 'stacked' ? 2 : 3}
+          className={`${TEXTAREA_CLASS} ${layout === 'stacked' ? 'min-h-16' : 'min-h-24'}`}
+        />
+      </Field>
+      {error && (
+        <p role="alert" className="flex items-start gap-2 text-sm font-bold">
+          <span
+            aria-hidden="true"
+            className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
+          />
+          {error}
+        </p>
+      )}
+      {status === 'authenticated' && readiness !== 'ready' && readiness !== 'unknown' ? (
+        <IdentityNotice action="rent" readiness={readiness} />
+      ) : status === 'authenticated' && expensive ? (
+        <IdentityNotice
+          action="expensive"
+          readiness={identity.data?.status === 'PENDING' ? 'pending' : 'identity'}
+        />
+      ) : status === 'authenticated' ? (
+        <Button
+          size="lg"
+          className="text-center"
+          onClick={() => void submit()}
+          loading={send.pending || sent}
+          disabled={priced.quote === null}
+        >
+          {agreedApplies ? t('sendAgreed') : t('send')}
+        </Button>
+      ) : (
+        <Button size="lg" className="text-center" href={`/login?next=${encodeURIComponent(pathname)}`}>
+          {t('signIn')}
+        </Button>
+      )}
+      <p className={layout === 'stacked' ? 'text-ink/70 text-center text-sm' : 'text-sm'}>{t('noCharge')}</p>
+      {status === 'authenticated' && (readiness === 'ready' || readiness === 'unknown') && (
+        <OfferStatus
+          offer={agreed ? null : offer}
+          canOffer={takesOffers(data.pricing.dailyCents) && priced.quote !== null && !agreedApplies}
+          onOffer={(fromCents) => {
+            setError(null);
+            setDraft(centsToInput(fromCents ?? suggestedOffer(data.pricing.dailyCents), locale));
+          }}
+        />
+      )}
+    </>
+  );
+
+  if (layout === 'stacked') {
+    // The item page's booking box: From / Until open the calendar, the price as rows,
+    // then the request. The same state, the same quote and the same request as the wide layout.
+    const field = (which: 'from' | 'until', day: string | null | undefined) => (
+      <button
+        type="button"
+        ref={which === 'until' ? untilField : undefined}
+        aria-expanded={calendarOpen}
+        aria-controls={calendarId}
+        data-open-calendar={which}
+        onClick={() => setCalendarOpen((now) => !now)}
+        className={`flex min-h-14 min-w-0 flex-col items-start justify-center gap-0.5 px-3.5 py-2 text-left transition-colors hover:bg-[var(--accent-soft)] focus-visible:relative ${
+          which === 'from' ? 'rounded-l-tile' : 'border-ink/15 rounded-r-tile border-l'
+        }`}
+      >
+        <span className="type-caption text-ink/70">{t(which === 'from' ? 'fromField' : 'untilField')}</span>
+        <span
+          className={`truncate text-base max-sm:max-w-full max-sm:overflow-visible max-sm:whitespace-normal ${day ? 'font-semibold' : 'text-ink/60'}`}
+        >
+          {day ? formatFieldDay(day, locale) : t('addDate')}
+        </span>
+      </button>
+    );
+    return (
+      <div className="flex flex-col gap-5" data-booking-panel="">
+        <section aria-labelledby="booking-dates" className="flex flex-col gap-2">
+          <h2 id="booking-dates" className="sr-only">
+            {t('dates')}
+          </h2>
+          <div className="border-ink/25 rounded-tile grid grid-cols-2 border">
+            {field('from', range?.start)}
+            {field('until', range?.end)}
+          </div>
+          <p id={hintId} className="text-ink/70 text-sm">
+            {t('datesHint', { min: data.pricing.minDays, max: data.pricing.maxDays })}
+          </p>
+          {statusLine}
+          <div id={calendarId} hidden={!calendarOpen} className="border-ink/15 border-t pt-4">
+            {calendarOpen && picker}
+          </div>
+          {problems}
+        </section>
+        {agreedNotice}
+        <PriceBreakdown
+          quote={offerCheck?.quote ?? priced.quote}
+          depositCents={data.pricing.depositCents}
+          title={offerCheck?.quote ? t('offer.summary') : undefined}
+        />
+        {action}
+      </div>
+    );
+  }
+
   return (
-    // `stacked`: one column, for a side column such as the item page's (the calendar keeps its width).
-    <div className={layout === 'wide' ? 'layout-split' : 'grid gap-6'} data-booking-panel="">
+    <div className="layout-split" data-booking-panel="">
       <section
         aria-labelledby="booking-dates"
-        className={`flex flex-col gap-4 ${layout === 'wide' ? 'sheet border-ink/15 rounded-media border p-5 sm:p-6' : 'border-ink/15 border-t pt-6'}`}
+        className="sheet border-ink/15 rounded-media flex flex-col gap-4 border p-5 sm:p-6"
       >
         <div className="flex flex-col gap-1">
           <h2 id="booking-dates" className="type-block">
@@ -234,142 +433,19 @@ export function BookingPanel({
               ` ${t('weekly', { percent: data.pricing.weeklyDiscountPercent })}.`}
           </p>
         </div>
-        <DateRangePicker
-          today={data.today}
-          lastDay={lastDay}
-          blocked={data.blocked}
-          range={range}
-          onChange={(next) => {
-            setError(null);
-            setExpensive(false);
-            setRange(next);
-          }}
-          describedBy={hintId}
-          oneMonth={layout === 'stacked'}
-        />
-        <p role="status" data-range-status="" className="min-h-6 text-sm font-bold">
-          {range?.end
-            ? t('picked', {
-                period: formatPeriod(range.start, range.end, locale),
-                days: daysBetween(range.start, range.end),
-              })
-            : range
-              ? t('pickEnd')
-              : t('pickStart')}
-        </p>
-        {problemText && (
-          <p role="alert" className="flex items-start gap-2 text-sm font-bold">
-            <span
-              aria-hidden="true"
-              className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
-            />
-            {problemText}
-          </p>
-        )}
-        {/* Taken days in the way are not the end: the same kind of item, free on exactly these days. */}
-        {priced.problem === 'crossesTaken' && similarPath && range?.end && (
-          <Link
-            href={`${similarPath}?from=${range.start}&to=${range.end}`}
-            className="self-start text-sm font-bold underline decoration-1 underline-offset-4"
-            data-similar-free=""
-          >
-            {t('similarFree')} →
-          </Link>
-        )}
+        {picker}
+        {statusLine}
+        {problems}
       </section>
 
-      <aside
-        className={`flex flex-col gap-5 self-start ${layout === 'wide' ? 'sheet border-ink rounded-media border-2 p-5 sm:p-6 lg:sticky lg:top-24' : 'border-ink border-t-2 pt-6'}`}
-      >
-        {!own && agreed && (
-          <AgreedNotice
-            offer={agreed}
-            applies={agreedApplies}
-            onUseDays={() => {
-              setError(null);
-              setDraft(null);
-              setRange({ start: agreed.start, end: agreed.end });
-            }}
-          />
-        )}
+      <aside className="sheet border-ink rounded-media flex flex-col gap-5 self-start border-2 p-5 sm:p-6 lg:sticky lg:top-24">
+        {agreedNotice}
         {/* While an offer is written, the price block shows the days at that price: what the owner would agree to. */}
         <PriceSummary
           quote={offerCheck?.quote ?? priced.quote}
           title={offerCheck?.quote ? t('offer.summary') : undefined}
         />
-        {own ? (
-          <>
-            <p className="bg-mist rounded-tile p-4 text-sm font-bold">{t('own')}</p>
-            <OffersBlock role="owner" listingId={listingId} />
-          </>
-        ) : draft !== null && range?.end && offerCheck ? (
-          <OfferForm
-            listingId={listingId}
-            terms={data}
-            range={{ start: range.start, end: range.end }}
-            text={draft}
-            check={offerCheck}
-            onText={setDraft}
-            onBack={() => setDraft(null)}
-            onSent={() => {
-              setDraft(null);
-              toast.show(t('offer.sent'));
-            }}
-          />
-        ) : (
-          <>
-            <Field label={t('message')} hint={t('messageHint')}>
-              <textarea
-                value={message}
-                maxLength={BOOKING_LIMITS.message}
-                onChange={(event) => setMessage(event.target.value)}
-                rows={3}
-                className={`${TEXTAREA_CLASS} min-h-24`}
-              />
-            </Field>
-            {error && (
-              <p role="alert" className="flex items-start gap-2 text-sm font-bold">
-                <span
-                  aria-hidden="true"
-                  className="border-ink/15 mt-0.5 inline-block size-4 shrink-0 rounded-full border bg-[var(--danger)]"
-                />
-                {error}
-              </p>
-            )}
-            {status === 'authenticated' && readiness !== 'ready' && readiness !== 'unknown' ? (
-              <IdentityNotice action="rent" readiness={readiness} />
-            ) : status === 'authenticated' && expensive ? (
-              <IdentityNotice
-                action="expensive"
-                readiness={identity.data?.status === 'PENDING' ? 'pending' : 'identity'}
-              />
-            ) : status === 'authenticated' ? (
-              <Button
-                size="lg"
-                onClick={() => void submit()}
-                loading={send.pending || sent}
-                disabled={priced.quote === null}
-              >
-                {agreedApplies ? t('sendAgreed') : t('send')}
-              </Button>
-            ) : (
-              <Button size="lg" href={`/login?next=${encodeURIComponent(pathname)}`}>
-                {t('signIn')}
-              </Button>
-            )}
-            <p className="text-sm">{t('noCharge')}</p>
-            {status === 'authenticated' && (readiness === 'ready' || readiness === 'unknown') && (
-              <OfferStatus
-                offer={agreed ? null : offer}
-                canOffer={takesOffers(data.pricing.dailyCents) && priced.quote !== null && !agreedApplies}
-                onOffer={(fromCents) => {
-                  setError(null);
-                  setDraft(centsToInput(fromCents ?? suggestedOffer(data.pricing.dailyCents), locale));
-                }}
-              />
-            )}
-          </>
-        )}
+        {action}
       </aside>
     </div>
   );

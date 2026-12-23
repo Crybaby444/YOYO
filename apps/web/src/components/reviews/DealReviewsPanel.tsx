@@ -83,7 +83,7 @@ export function DealReviewsPanel({ bookingId, otherName }: { bookingId: string; 
     <Sheet
       id="deal-reviews"
       aria-labelledby={`${textId}-heading`}
-      className="flex scroll-mt-28 flex-col gap-5"
+      className="flex scroll-mt-28 flex-col gap-5 max-sm:-order-2"
       data-deal-reviews=""
     >
       <h2 id={`${textId}-heading`} className="type-block m-0">
@@ -134,7 +134,7 @@ export function DealReviewsPanel({ bookingId, otherName }: { bookingId: string; 
             )}
             <p id={`${textId}-hint`} className="m-0 flex justify-between gap-3 text-sm">
               <span>{t('hint', { min: REVIEW_TEXT.min, max: REVIEW_TEXT.max })}</span>
-              <span className="tabular-nums">
+              <span className="tabular-nums max-sm:whitespace-nowrap">
                 {length} / {REVIEW_TEXT.max}
               </span>
             </p>

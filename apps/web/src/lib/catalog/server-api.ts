@@ -9,17 +9,45 @@ import type {
   PeopleResponse,
   PlacesResponse,
   PublicProfile,
+  ReviewPage,
   SitemapResponse,
 } from '@yoyo/shared';
+import { CATALOG_PAGE_SIZE } from '@yoyo/shared';
+import { headers } from 'next/headers';
 import { cache } from 'react';
 import { resolveApiUrl } from '@/lib/api-url';
+import { inTime } from '@/lib/in-time';
+import { categoryFacts, factsPages, type CategoryFacts } from './facts';
 import { toApiSearch } from './params';
 import { isCurrentTree } from './tree-shape';
 
 /** An answer of the API on the server: the data, or the status it failed with (0: no answer in time). */
 export type Loaded<T> = { ok: true; data: T } | { ok: false; status: number };
 
-const TIMEOUT_MS = 10_000;
+/** The API did not answer or broke: the page's data is unknown, which is not "there is none". */
+export const isAway = (loaded: Loaded<unknown>): boolean =>
+  !loaded.ok && (loaded.status === 0 || loaded.status >= 500);
+
+/**
+ * How long a page waits for the API. A database that slept needs a few seconds before its first answer. In
+ * production the API gives it 10 (DB_CONNECT_TIMEOUT_MS in render.yaml; 5 by default) before it answers 500; a page
+ * does not wait that long: a person reads sooner that something broke, and can try again.
+ */
+const TIMEOUT_MS = 6000;
+
+/**
+ * The addresses that gave no answer in time, per visitor's request: Next draws a failed page a second time
+ * within the same request, and that drawing must not wait for the whole limit again. Kept per request, so one
+ * visitor's wait never answers for the next one, who may already find the API awake.
+ */
+const silentIn = new WeakMap<object, Set<string>>();
+
+/** `request` is what `headers()` gives: one object per request, both times the page is drawn. */
+function silentFor(request: object): Set<string> {
+  const silent = silentIn.get(request) ?? new Set<string>();
+  silentIn.set(request, silent);
+  return silent;
+}
 
 /** Seconds the category tree (reference data) is kept by Next's fetch cache. */
 const CATEGORIES_REVALIDATE = 300;
@@ -36,26 +64,37 @@ const PUBLIC_REVALIDATE = (() => {
 })();
 
 /**
- * Every page's header asks for the tree (the catalog menu), so a sleeping API must not hold pages up
- * for long: after this the menu shows only "All categories" and search (as the landing page does).
- */
-const CATEGORIES_TIMEOUT_MS = 2500;
-
-/**
  * The typed client for Server Components: straight to the API (no proxy, no cookies: only public
- * data), never cached unless said, and given up after 10 s so a sleeping API shows the error page.
+ * data), never cached unless said, and given up after 6 s so an API that is away shows the error page.
+ * Next keeps only 200 answers, so a failure is never cached. `fetch` gets the address and the signal itself
+ * (see inTime), so this client only reads: a method or a body would be lost. The answer's body is read within
+ * the same limit.
  */
-function client(revalidate?: number, timeoutMs = TIMEOUT_MS) {
+function client(revalidate?: number) {
   return createApiClient(resolveApiUrl(process.env.NEXT_PUBLIC_API_URL, process.env.NODE_ENV), {
-    fetch: (request: Request) =>
-      fetch(request, {
-        signal: AbortSignal.timeout(timeoutMs),
-        ...(revalidate === undefined ? { cache: 'no-store' } : { next: { revalidate } }),
-      }),
+    fetch: async ({ url, headers: sent }: Request) => {
+      const silent = silentFor(await headers());
+      if (silent.has(url)) throw new Error('No answer a moment ago');
+      try {
+        return await inTime(TIMEOUT_MS, async (signal) => {
+          const response = await fetch(url, {
+            headers: sent,
+            signal,
+            ...(revalidate === undefined ? { cache: 'no-store' } : { next: { revalidate } }),
+          });
+          return new Response(await response.arrayBuffer(), response);
+        });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'TimeoutError') silent.add(url);
+        throw error;
+      }
+    },
   });
 }
 
 async function load<T>(call: () => Promise<{ data?: T; response: Response }>): Promise<Loaded<T>> {
+  // Not in the try: while building, this is how Next learns that the page waits for a visitor's request.
+  await headers();
   try {
     const { data, response } = await call();
     return response.ok && data !== undefined ? { ok: true, data } : { ok: false, status: response.status };
@@ -66,9 +105,7 @@ async function load<T>(call: () => Promise<{ data?: T; response: Response }>): P
 
 /** One request per server render, shared by the layout (menu) and the page. */
 export const loadCategories = cache(async (): Promise<Loaded<CategoryNode[]>> => {
-  const loaded = await load(() =>
-    client(CATEGORIES_REVALIDATE, CATEGORIES_TIMEOUT_MS).GET('/api/v1/categories'),
-  );
+  const loaded = await load(() => client(CATEGORIES_REVALIDATE).GET('/api/v1/categories'));
   if (!loaded.ok) return loaded;
   // An API one release behind (Render deploys after Vercel) counts as no answer: no menu, no crash.
   return isCurrentTree(loaded.data.categories)
@@ -108,6 +145,31 @@ const inCountry = async (query: CatalogQuery): Promise<CatalogQuery> =>
 /** One page of the catalog, in the visitor's country; the same query twice in one render is asked once. */
 export const loadSearch = async (query: CatalogQuery) => searchByKey(JSON.stringify(await inCountry(query)));
 
+/**
+ * The facts at the foot of a category page: the category's items in the visitor's country (and the
+ * city, when the page names one), whatever the other filters, read cheapest first from the catalog's own
+ * list, at most FACTS_MAX_PAGES pages. Undefined when the API does not answer; null when the category is empty.
+ */
+export const loadCategoryFacts = cache(
+  async (category: string, city: string | undefined): Promise<CategoryFacts | null | undefined> => {
+    const query = (page: number): CatalogQuery => ({
+      page,
+      category,
+      ...(city ? { city } : {}),
+      sort: 'price_asc',
+    });
+    const first = await loadSearch(query(1));
+    if (!first.ok) return undefined;
+    const pages = factsPages(first.data.total, first.data.pageSize || CATALOG_PAGE_SIZE);
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(0, pages - 1) }, (_, index) => loadSearch(query(index + 2))),
+    );
+    // A page that did not come counts as not read: the rows that need every item are then left out.
+    const items = [first, ...rest].flatMap((page) => (page.ok ? page.data.items : []));
+    return categoryFacts(items, first.data.total, city);
+  },
+);
+
 const placesIn = cache(async (country: string): Promise<Loaded<PlacesResponse>> =>
   load(() => client(300).GET('/api/v1/catalog/places', { params: { query: { country } as never } })),
 );
@@ -117,6 +179,24 @@ export const loadPlaces = async (): Promise<Loaded<PlacesResponse>> => placesIn(
 
 export const loadProfile = cache(async (id: string): Promise<Loaded<PublicProfile>> =>
   load(() => client(PUBLIC_REVALIDATE).GET('/api/v1/users/{id}', { params: { path: { id } } })),
+);
+
+/** The newest public reviews about a person, with their average and how many gave each number of stars. */
+export const loadUserReviews = cache(async (id: string): Promise<Loaded<ReviewPage>> =>
+  load(() =>
+    client(PUBLIC_REVALIDATE).GET('/api/v1/users/{id}/reviews', {
+      params: { path: { id }, query: { page: 1 } },
+    }),
+  ),
+);
+
+/** The renters' newest public reviews of one item (the item page's own endpoint; the home's "What people say"). */
+export const loadListingReviews = cache(async (id: string): Promise<Loaded<ReviewPage>> =>
+  load(() =>
+    client(PUBLIC_REVALIDATE).GET('/api/v1/catalog/listings/{id}/reviews', {
+      params: { path: { id }, query: { page: 1 } },
+    }),
+  ),
 );
 
 /** People whose name or @username matches the words (the search page shows them above the items); a minute old. */

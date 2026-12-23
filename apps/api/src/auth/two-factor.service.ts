@@ -7,6 +7,14 @@ import type { User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { newTotpSecret, openTotpSecret, sealTotpSecret, totpUri, verifyTotp } from './totp';
 
+/** On somebody else's address, two-step sign-in would shut the owner of the mailbox out. */
+function assertConfirmed(user: User): void {
+  if (user.emailVerifiedAt === null)
+    throw new AppError('ACTION_NOT_ALLOWED', 409, 'Confirm your email first', undefined, {
+      why: 'EMAIL_NOT_CONFIRMED',
+    });
+}
+
 /**
  * Two-step sign-in (owner's admin checklist, 2026-11-15): after the password, a 6-digit code from an
  * authenticator app. Set up in two moves — get a secret, then prove the app has it with a code — so a
@@ -34,6 +42,7 @@ export class TwoFactorService {
       throw new AppError('ACTION_NOT_ALLOWED', 409, 'Set a password first', undefined, {
         why: 'NO_PASSWORD',
       });
+    assertConfirmed(user);
     const secret = newTotpSecret();
     await this.prisma.user.update({
       where: { id: user.id },
@@ -47,6 +56,7 @@ export class TwoFactorService {
     if (this.enabled(user)) return;
     if (!user.totpSecret)
       throw new AppError('ACTION_NOT_ALLOWED', 409, 'Start the set-up first', undefined, { why: 'NO_SETUP' });
+    assertConfirmed(user);
     await this.accept(user, code);
     await this.prisma.user.update({ where: { id: user.id }, data: { totpEnabledAt: this.clock.now() } });
   }

@@ -29,7 +29,6 @@ export class AdminOverviewService {
       usersTotal,
       usersNew,
       usersBlocked,
-      pending,
       published,
       listingsTotal,
       open,
@@ -46,7 +45,6 @@ export class AdminOverviewService {
       p.user.count({ where: { deletedAt: null } }),
       p.user.count({ where: { deletedAt: null, createdAt: { gte: weekAgo } } }),
       p.user.count({ where: { deletedAt: null, blockedAt: { not: null } } }),
-      p.listing.count({ where: { status: 'PENDING_REVIEW' } }),
       p.listing.count({ where: { status: 'PUBLISHED' } }),
       p.listing.count({ where: { status: { not: 'ARCHIVED' } } }),
       p.booking.count({ where: { status: { notIn: [...CLOSED_BOOKING_STATUSES] } } }),
@@ -82,7 +80,7 @@ export class AdminOverviewService {
     const audit = ledger.audit;
     return {
       users: { total: usersTotal, new7d: usersNew, blocked: usersBlocked },
-      listings: { pendingReview: pending, published, total: listingsTotal },
+      listings: { published, total: listingsTotal },
       deals: { open, requested, disputed, completed30d: completed },
       money: {
         turnover30dCents: turnover._sum.totalCents ?? 0,

@@ -3,6 +3,7 @@
 import type { PublicUser } from '@yoyo/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { publicNameOf } from '@/components/settings/sections';
 import { useToast } from '@/components/ui/Toast';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useDealsSummary } from '@/lib/deals/queries';
@@ -21,15 +22,16 @@ export function initials(name: string): string {
 
 /** A menu row (v16): the display face, a hairline under it, an arrow that slides in on hover or focus. */
 const ITEM =
-  "group/item font-display flex min-h-12 w-full items-center gap-3 border-b border-ink/10 px-3 text-left text-2xl leading-none font-black uppercase transition-[padding,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-mist hover:pl-4 focus-visible:bg-mist focus-visible:pl-4 after:ml-auto after:text-base after:opacity-0 after:transition-opacity after:duration-300 after:content-['→'_/_''] hover:after:opacity-100 focus-visible:after:opacity-100";
+  "group/item font-display flex min-h-12 w-full items-center gap-3 border-b border-ink/10 px-3 text-left text-2xl leading-none font-black uppercase transition-[padding,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-ink/[0.06] hover:pl-4 focus-visible:bg-ink/[0.06] focus-visible:pl-4 after:ml-auto after:text-base after:opacity-0 after:transition-opacity after:duration-300 after:content-['→'_/_''] hover:after:opacity-100 focus-visible:after:opacity-100";
 /** Signing out: quiet, the body face, no arrow. */
 const QUIET_ITEM =
-  'flex min-h-11 w-full items-center rounded-pill px-3 text-left text-sm font-bold text-ink/75 transition-colors duration-150 hover:bg-mist hover:text-ink focus-visible:bg-mist focus-visible:text-ink';
+  'flex min-h-11 w-full items-center rounded-pill px-3 text-left text-sm font-bold text-ink/75 transition-colors duration-150 hover:bg-ink/[0.06] hover:text-ink focus-visible:bg-ink/[0.06] focus-visible:text-ink';
 
 /**
- * The signed-in person's round avatar, opening a menu (WAI-ARIA menu button): who is signed in,
- * My deals (with how many wait for them), Wallet, My listings, Moderation (administrators only),
- * Settings and Sign out. Arrow keys, Home and End move between items; Esc closes it and returns
+ * The signed-in person's round avatar, opening a menu (WAI-ARIA menu button): who is signed in (the cream
+ * monogram, the public name as on the profile, and the email), My profile, My deals (with how many wait for
+ * them), Wallet, Saved (favourites and the people you follow), Settings and Sign out; an
+ * administrator gets Moderation, Settings and Sign out. Arrow keys, Home and End move between items; Esc closes it and returns
  * focus to the button; Tab or a click elsewhere closes it.
  */
 export function UserMenu({ user }: { user: PublicUser }) {
@@ -41,6 +43,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
   const waiting = (summary.data?.renter.needsAction ?? 0) + (summary.data?.owner.needsAction ?? 0);
   const { signOut } = useSession();
   const tm = useTranslations('mySpace');
+  const ts = useTranslations('saved');
   // An administrator's account is for the admin panel only (owner, 2026-11-15).
   const isAdmin = user.role === 'ADMIN';
   const router = useRouter();
@@ -117,7 +120,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
         aria-controls={open ? menuId : undefined}
         onClick={() => (open ? close({ refocus: false }) : openAt('first'))}
         onKeyDown={onButtonKeyDown}
-        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }} // the account is the bar's blue light (2026-11-28)
+        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }} // the account is the bar's accent
         className="border-accent rounded-pill ease-yoyo relative inline-grid size-10 place-items-center border text-sm font-bold tracking-[0.03em] [filter:drop-shadow(0_0_0.6px_var(--sticker-edge))] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.96]"
       >
         {/* The name says what the button is and still contains the visible initials (WCAG 2.5.3). */}
@@ -128,17 +131,21 @@ export function UserMenu({ user }: { user: PublicUser }) {
       {open && (
         <div className="border-ink/15 bg-surface text-ink animate-pop-in rounded-media shadow-pop absolute top-full right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden border p-2">
           <div className="border-ink/15 flex items-center gap-3 border-b px-3 pt-2 pb-4">
+            {/* The cream step with an ink ring, as on the profile: the bar's black disc stays the only black one. */}
             <span
               aria-hidden="true"
-              className="bg-accent text-accent-fg font-display grid size-11 shrink-0 place-items-center rounded-full text-lg font-black"
+              className="bg-canvas text-ink ring-ink grid size-11 shrink-0 place-items-center rounded-full text-base font-bold tracking-[0.03em] ring-[1.5px]"
             >
               {initials(user.name)}
             </span>
-            <span className="min-w-0">
-              <span className="font-display block truncate text-2xl leading-none font-black uppercase">
-                {user.name}
+            <span className="flex min-w-0 flex-col gap-0.5">
+              {/* The public name, the one others see: a handle is never shouted in capitals. */}
+              <span className="truncate text-lg leading-tight font-bold" title={publicNameOf(user)}>
+                {publicNameOf(user)}
               </span>
-              <span className="text-ink/75 block truncate text-sm">{user.email}</span>
+              <span className="text-ink/75 truncate text-sm" title={user.email}>
+                {user.email}
+              </span>
             </span>
           </div>
           <ul ref={menuRef} id={menuId} role="menu" aria-label={t('account')} onKeyDown={onMenuKeyDown}>
@@ -181,6 +188,17 @@ export function UserMenu({ user }: { user: PublicUser }) {
                     className={ITEM}
                   >
                     {td('wallet')}
+                  </Link>
+                </li>
+                <li role="none">
+                  <Link
+                    href="/saved"
+                    role="menuitem"
+                    tabIndex={-1}
+                    onClick={() => close({ refocus: false })}
+                    className={ITEM}
+                  >
+                    {ts('title')}
                   </Link>
                 </li>
               </>

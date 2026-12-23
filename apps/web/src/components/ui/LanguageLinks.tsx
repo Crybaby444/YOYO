@@ -4,20 +4,24 @@ import { LOCALES, type Locale } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 import { shouldAnimateLanguageChange, switchLanguage } from '@/components/ui/switch-language';
-import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { Here } from '@/components/ui/LanguageSwitcher';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useRememberLocale } from '@/lib/locale/use-locale-choice';
 import { prefersReducedMotion } from '@/lib/motion';
 
 /**
- * The three languages as a row of links, each written in its own language, with the same animated switch
- * as the header's menu. Used where a menu button has no room: the account sheet of a phone (owner,
- * 2026-11-29: one place for the language at each width). After a switch the focus returns to the current
+ * The three languages as one segmented row of links (EN / LV / RU, each named in its own language), with the
+ * same animated switch as the header's menu. Used in the phone menu (owner, Claude Design `HeaderPhoneMenu`). After a switch the focus returns to the current
  * language, where the person was.
  */
 export function LanguageLinks({ label, className = '' }: { label: string; className?: string }) {
+  // The page with its query, as the header's menu keeps it (`?next=`, the `?token=` of an email link).
+  return <Here>{(href) => <LanguageRow href={href} label={label} className={className} />}</Here>;
+}
+
+function LanguageRow({ href, label, className }: { href: string; label: string; className: string }) {
   const t = useTranslations('language');
   const current = useLocale();
-  const pathname = usePathname();
   const router = useRouter();
   const remember = useRememberLocale();
 
@@ -28,46 +32,52 @@ export function LanguageLinks({ label, className = '' }: { label: string; classN
     remember(locale as Locale);
     void switchLanguage({
       locale,
-      navigate: () => router.push(pathname, { locale, scroll: false }),
+      navigate: () => router.push(href, { locale, scroll: false }),
       animate: shouldAnimateLanguageChange(
         prefersReducedMotion(),
         typeof document.startViewTransition === 'function',
       ),
       afterSwitch: () => {
         if (document.activeElement && document.activeElement !== document.body) return;
-        document.querySelector<HTMLElement>('[data-language-link="current"]')?.focus({ preventScroll: true });
+        // The phone menu closes with the page in the new language: the focus goes back to its button then,
+        // as when the menu closes any other way, never to the top of the page.
+        // The new page has the row too, in its closed menu: only a target on screen can take the focus.
+        const target = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-language-link="current"], [data-phone-menu-button]'),
+        ).find((element) => element.getClientRects().length > 0);
+        target?.focus({ preventScroll: true });
       },
     });
   }
 
   return (
-    <nav aria-label={label} className={className}>
-      <ul className="flex flex-wrap gap-1">
-        {LOCALES.map((locale) => {
-          const active = locale === current;
-          return (
-            <li key={locale}>
-              <Link
-                href={pathname}
-                locale={locale}
-                prefetch={false}
-                hrefLang={locale}
-                lang={locale}
-                aria-current={active ? 'true' : undefined}
-                data-language-link={active ? 'current' : undefined}
-                onClick={(event) => onClick(event, locale)}
-                className={`rounded-pill inline-flex min-h-10 items-center border px-4 text-sm font-bold transition-colors duration-200 ${
-                  active
-                    ? 'border-accent bg-accent-soft text-ink'
-                    : 'border-ink/15 text-ink/75 hover:text-ink hover:border-ink/40'
-                }`}
-              >
-                {t(locale)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <nav
+      aria-label={label}
+      className={`bg-surface rounded-pill flex shadow-[inset_0_0_0_1px_var(--ink-15)] ${className}`}
+    >
+      {LOCALES.map((locale) => {
+        const active = locale === current;
+        return (
+          <Link
+            key={locale}
+            href={href}
+            locale={locale}
+            prefetch={false}
+            hrefLang={locale}
+            lang={locale}
+            // The name in its own language, then the visible code, so a voice command of what is seen works (WCAG 2.5.3).
+            aria-label={`${t(locale)}, ${locale}`}
+            aria-current={active ? 'true' : undefined}
+            data-language-link={active ? 'current' : undefined}
+            onClick={(event) => onClick(event, locale)}
+            className={`rounded-pill inline-flex h-11 min-w-11 items-center justify-center text-sm font-bold tracking-[0.04em] uppercase transition-colors duration-200 ${
+              active ? 'bg-accent text-accent-fg' : 'text-ink hover:bg-ink/[0.06]'
+            }`}
+          >
+            {locale}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

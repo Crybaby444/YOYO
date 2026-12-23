@@ -9,13 +9,19 @@ services:
     branch: main
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
-    healthCheckPath: /api/v1/health
+    # Asked every few seconds, so it must not touch the database (it could never sleep). The start command
+    # proves the database: it applies the migrations before the API starts.
+    healthCheckPath: /api/v1/health/live
     autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
         sync: false
+      # The database sleeps between the hourly runs: a run waits up to 10 seconds for it to wake
+      # (the API's own default is 5), or the deadlines would wait another hour.
+      - key: DB_CONNECT_TIMEOUT_MS
+        value: '10000'
       - key: WEB_ORIGIN
         sync: false
       # Signs access tokens. Render generates a random 256-bit value once; never set it by hand.

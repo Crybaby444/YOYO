@@ -11,6 +11,9 @@ import { useErrorText } from '@/lib/forms/error-text';
 
 export type ListingAction = 'hide' | 'unhide' | 'delete';
 
+/** An action of the menu that is not a status change (edit, copy the link): it comes first. */
+export type LeadAction = { label: string; onSelect(): void };
+
 type ActionTarget = { status: ListingStatus; publishedAt: string | null };
 
 /** What the owner may do with a listing in this status (the API's transition table). */
@@ -33,6 +36,8 @@ export function ListingActions({
   perform,
   only,
   menuLabel,
+  lead = [],
+  className = '',
 }: {
   listing: ActionTarget;
   perform(action: ListingAction): Promise<void>;
@@ -40,6 +45,9 @@ export function ListingActions({
   only?: ListingAction[];
   /** Fold the actions into a "…" menu with this name (cards: hide and delete are not the main path). */
   menuLabel?: string;
+  /** With `menuLabel`: the menu's first items, before hide, show and delete. */
+  lead?: LeadAction[];
+  className?: string;
 }) {
   const t = useTranslations('listingActions');
   const toast = useToast();
@@ -69,18 +77,21 @@ export function ListingActions({
     }
   }
 
-  if (actions.length === 0) return null;
+  if (actions.length === 0 && (!menuLabel || lead.length === 0)) return null;
   const choose = (action: ListingAction) => (action === 'delete' ? setConfirming(true) : void run(action));
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex flex-wrap gap-2 ${className}`}>
       {menuLabel ? (
         <ActionMenu
           label={menuLabel}
-          actions={actions.map((action) => ({
-            label: t(action),
-            onSelect: () => choose(action),
-            disabled: busy !== null,
-          }))}
+          actions={[
+            ...lead,
+            ...actions.map((action) => ({
+              label: t(action),
+              onSelect: () => choose(action),
+              disabled: busy !== null,
+            })),
+          ]}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
             <circle cx="5" cy="12" r="1.8" fill="currentColor" />

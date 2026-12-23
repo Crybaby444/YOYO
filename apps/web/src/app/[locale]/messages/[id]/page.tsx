@@ -16,7 +16,7 @@ export default async function ConversationPage({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   return (
-    <main className="page flex flex-1 flex-col py-6 sm:py-14">
+    <main className="page flex flex-1 flex-col py-6 sm:pt-12 sm:pb-20">
       <RequireSession>
         <MessagesView activeId={id} />
       </RequireSession>

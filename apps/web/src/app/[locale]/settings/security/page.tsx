@@ -1,10 +1,14 @@
-'use client';
+import { setRequestLocale } from 'next-intl/server';
+import { SettingsScreen } from '@/components/settings/SettingsScreen';
+import { sectionMetadata } from '@/components/settings/section-metadata';
 
-import { SecuritySettings } from '@/components/settings/SecuritySettings';
-import { useSession } from '@/lib/session/SessionProvider';
+type Props = { params: Promise<{ locale: string }> };
 
-export default function SecuritySettingsPage() {
-  const { user } = useSession();
-  // RequireSession (settings/layout) renders this only for a signed-in user.
-  return user ? <SecuritySettings user={user} /> : null;
+export function generateMetadata({ params }: Props) {
+  return sectionMetadata(params, 'security');
+}
+
+export default async function SecuritySettingsPage({ params }: Props) {
+  setRequestLocale((await params).locale);
+  return <SettingsScreen section="security" />;
 }

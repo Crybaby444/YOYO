@@ -9,12 +9,12 @@ import { useSession } from '@/lib/session/SessionProvider';
 
 const SPARKS = [
   'var(--accent)',
-  'var(--glow)',
+  'var(--chrome)',
   'var(--accent)',
   'var(--chrome)',
   'var(--accent)',
-  'var(--glow)',
-]; // the blue, and its light
+  'var(--chrome)',
+]; // the black accent and the chrome (no blue: owner, 2026-12-10)
 
 /**
  * The favourite heart (spec §8): pressed at once, it pops with sparks of the sticker palette when it

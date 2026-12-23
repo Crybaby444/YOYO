@@ -13,7 +13,7 @@ const TONE: Record<ListingStatus, string> = {
   PUBLISHED: 'border-ink bg-ink text-canvas',
   REJECTED: 'border-[var(--danger)] text-ink [&_svg]:text-[var(--danger)]',
   HIDDEN: 'border-ink/40 text-ink/80',
-  ARCHIVED: 'border-transparent bg-mist text-ink/80',
+  ARCHIVED: 'border-transparent bg-ink/10 text-ink/80',
 };
 
 const STROKE = {
@@ -50,19 +50,36 @@ const ICON: Record<ListingStatus, ReactNode> = {
   ARCHIVED: <path {...STROKE} d="M4 7h16v3H4zM5.5 10v9h13v-9M10 13.5h4" />,
 };
 
+/** On a photo the open badges get the card's ground, so the picture never shows through the words. */
+const ON_PHOTO: Partial<Record<ListingStatus, string>> = {
+  DRAFT: 'bg-surface',
+  PENDING_REVIEW: 'bg-surface',
+  REJECTED: 'bg-surface',
+  HIDDEN: 'bg-surface',
+};
+
 export function ListingStatusBadge({
   status,
   className = '',
+  size = 'md',
+  onPhoto = false,
 }: {
   status: ListingStatus;
   className?: string;
+  /** `sm`: on a grid tile, two to a line on a 320px phone. */
+  size?: 'sm' | 'md';
+  onPhoto?: boolean;
 }) {
   const t = useTranslations('listingStatus');
+  const box =
+    size === 'sm'
+      ? 'min-h-6 gap-1 px-2 text-xs sm:min-h-7 sm:gap-1.5 sm:px-2.5 sm:text-sm'
+      : 'min-h-7 gap-1.5 px-3 text-sm';
   return (
     <span
       data-status={status}
       data-tone={status.toLowerCase()}
-      className={`rounded-pill inline-flex min-h-7 items-center gap-1.5 border px-3 text-sm font-bold whitespace-nowrap ${TONE[status]} ${className}`}
+      className={`rounded-pill inline-flex items-center border font-bold whitespace-nowrap ${box} ${TONE[status]} ${onPhoto ? (ON_PHOTO[status] ?? '') : ''} ${className}`}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 shrink-0">
         {ICON[status]}

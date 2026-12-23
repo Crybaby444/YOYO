@@ -8,3 +8,12 @@ export function publicName(user: { name: string; username: string | null; delete
   if (user.username) return `@${user.username}`;
   return user.name.trim().split(/\s+/)[0] ?? user.name;
 }
+
+/**
+ * The first name alone, for the big name on a profile (owner, 2026-12-11, D2: first name big, `@username`
+ * small): the first word of the full name, never the surname. Null for a deleted account or an empty name.
+ */
+export function firstName(user: { name: string; deletedAt?: Date | null }): string | null {
+  if (user.deletedAt) return null;
+  return user.name.trim().split(/\s+/)[0] || null;
+}

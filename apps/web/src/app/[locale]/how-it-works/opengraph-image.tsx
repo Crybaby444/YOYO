@@ -3,7 +3,7 @@ import { OG_SIZE, ogImage } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
-export const alt = 'How renting works on Yoyo';
+export const alt = 'How Yoyo works: renting and lending';
 
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

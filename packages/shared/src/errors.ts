@@ -28,6 +28,10 @@ export const ERROR_CODES = [
   'TOKEN_EXPIRED',
   'TOKEN_USED',
   'RATE_LIMITED',
+  /** This email or network address had its account emails (codes, links) of the day; other ways in still work. */
+  'MAIL_DAY_LIMIT',
+  /** The site's mail of the day is used up: the email asked for cannot be sent now. */
+  'MAIL_UNAVAILABLE',
   /** Google sign-in: the person cancelled on Google's screen. */
   'OAUTH_CANCELLED',
   /** Google sign-in: the attempt expired, or was started in another browser or tab. */

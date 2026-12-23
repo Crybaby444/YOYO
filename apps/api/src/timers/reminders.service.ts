@@ -3,6 +3,7 @@ import { BookingRulesService } from '../bookings/booking-rules.service';
 import { DealNotifier } from '../bookings/deal-notifier';
 import { CLOCK, type Clock } from '../clock/clock';
 import { PrismaService } from '../prisma/prisma.service';
+import { nextHourlyRun } from './next-run';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -25,6 +26,11 @@ const shifted = (now: Date, hours: number) => new Date(now.getTime() + hours * H
  * that changed in the last 12 hours (just paid, just handed over) gets no handover or return reminder:
  * its people have just heard from Yoyo, and that step's own email gives the dates. A turn is nudged
  * once it has waited 2 hours, and once only: a later step (`updatedAt`) makes a new turn.
+ *
+ * The timers run once an hour, so a reminder whose time would come and pass before the next run goes now, up
+ * to an hour early (owner, 2026-12-22): a handover or return on the last run before 21:00, a turn on the
+ * last run before its deadline. One whose time would never come still does not go. A review's time lasts
+ * days, so it needs none of this.
  *
  * Each statement that picks deals also marks them (`startRemindedAt`, `endRemindedAt`,
  * `deadlineRemindedAt`, `reviewRemindedAt`), with SKIP LOCKED, so a reminder goes once even when two
@@ -54,6 +60,7 @@ export class RemindersService {
 
   private async handovers(now: Date): Promise<number> {
     const at = now.toISOString();
+    const next = nextHourlyRun(now).toISOString();
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       UPDATE "Booking" SET "startRemindedAt" = (${at}::timestamptz AT TIME ZONE 'UTC')
       WHERE id IN (
@@ -62,7 +69,11 @@ export class RemindersService {
           AND "startRemindedAt" IS NULL
           AND "start" = (${at}::timestamptz AT TIME ZONE "timeZone")::date + 1
           AND extract(hour FROM ${at}::timestamptz AT TIME ZONE "timeZone") BETWEEN 10 AND 20
-          AND "updatedAt" < (${shifted(now, -12)}::timestamptz AT TIME ZONE 'UTC')
+          AND ("updatedAt" < (${shifted(now, -12)}::timestamptz AT TIME ZONE 'UTC')
+            -- The next run is past 21:00: also the deals whose 12 hours are over by then.
+            OR (extract(hour FROM ${next}::timestamptz AT TIME ZONE "timeZone") NOT BETWEEN 10 AND 20
+              AND "updatedAt" < ((((${at}::timestamptz AT TIME ZONE "timeZone")::date + time '21:00')
+                AT TIME ZONE "timeZone") - interval '12 hours') AT TIME ZONE 'UTC'))
         ORDER BY id
         LIMIT 200
         FOR UPDATE SKIP LOCKED)
@@ -78,6 +89,7 @@ export class RemindersService {
 
   private async returns(now: Date): Promise<number> {
     const at = now.toISOString();
+    const next = nextHourlyRun(now).toISOString();
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       UPDATE "Booking" SET "endRemindedAt" = (${at}::timestamptz AT TIME ZONE 'UTC')
       WHERE id IN (
@@ -86,7 +98,11 @@ export class RemindersService {
           AND "endRemindedAt" IS NULL
           AND "end" = (${at}::timestamptz AT TIME ZONE "timeZone")::date + 1
           AND extract(hour FROM ${at}::timestamptz AT TIME ZONE "timeZone") BETWEEN 10 AND 20
-          AND "updatedAt" < (${shifted(now, -12)}::timestamptz AT TIME ZONE 'UTC')
+          AND ("updatedAt" < (${shifted(now, -12)}::timestamptz AT TIME ZONE 'UTC')
+            -- The next run is past 21:00: also the deals whose 12 hours are over by then.
+            OR (extract(hour FROM ${next}::timestamptz AT TIME ZONE "timeZone") NOT BETWEEN 10 AND 20
+              AND "updatedAt" < ((((${at}::timestamptz AT TIME ZONE "timeZone")::date + time '21:00')
+                AT TIME ZONE "timeZone") - interval '12 hours') AT TIME ZONE 'UTC'))
         ORDER BY id
         LIMIT 200
         FOR UPDATE SKIP LOCKED)
@@ -103,6 +119,7 @@ export class RemindersService {
   /** A request or a booking about to expire: whoever's turn it is. */
   private async turns(now: Date): Promise<number> {
     const at = now.toISOString();
+    const next = nextHourlyRun(now).toISOString();
     const rows = await this.prisma.$queryRaw<
       { id: string; requested: boolean; renterSigned: boolean; ownerSigned: boolean }[]
     >`
@@ -113,7 +130,10 @@ export class RemindersService {
           AND "timerKind" IN ('REQUEST_EXPIRY', 'PAYMENT_EXPIRY')
           AND "timerDueAt" > (${at}::timestamptz AT TIME ZONE 'UTC')
           AND "timerDueAt" <= (${shifted(now, 6)}::timestamptz AT TIME ZONE 'UTC')
-          AND "updatedAt" <= (${shifted(now, -2)}::timestamptz AT TIME ZONE 'UTC')
+          AND ("updatedAt" <= (${shifted(now, -2)}::timestamptz AT TIME ZONE 'UTC')
+            -- The deadline comes before the next run: also the turns whose 2 hours are over before it.
+            OR ("timerDueAt" <= (${next}::timestamptz AT TIME ZONE 'UTC')
+              AND "updatedAt" + interval '2 hours' < "timerDueAt"))
           AND ("deadlineRemindedAt" IS NULL OR "deadlineRemindedAt" < "updatedAt")
         ORDER BY "timerDueAt", id
         LIMIT 200

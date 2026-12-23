@@ -164,6 +164,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/email-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_sendEmailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/email-code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_verifyEmailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/email-code/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_registerWithEmailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/verify-email": {
         parameters: {
             query?: never;
@@ -174,6 +222,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AuthController_verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/confirm-email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_confirmEmailChange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -350,6 +414,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["TwoFactorController_disable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EmailChangeController_status"];
+        put?: never;
+        post: operations["EmailChangeController_request"];
+        delete: operations["EmailChangeController_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/email-change/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EmailChangeController_resend"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2004,38 +2100,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/listings/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ModerationController_approve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/listings/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ModerationController_reject"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/geo/search": {
         parameters: {
             query?: never;
@@ -2449,7 +2513,7 @@ export interface components {
         ApiErrorDto_Output: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_TAKEN" | "USERNAME_TAKEN" | "UNDERAGE" | "PROFILE_INCOMPLETE" | "IDENTITY_REQUIRED" | "DEMO_LISTING" | "VERIFICATION_REQUIRED" | "AUTH_UNAUTHENTICATED" | "AUTH_FORBIDDEN" | "AUTH_BLOCKED" | "AUTH_PROVIDER_DISABLED" | "AUTH_CODE_REQUIRED" | "AUTH_CODE_INVALID" | "TOKEN_EXPIRED" | "TOKEN_USED" | "RATE_LIMITED" | "OAUTH_CANCELLED" | "OAUTH_STATE_INVALID" | "OAUTH_FAILED" | "ORIGIN_FORBIDDEN" | "NOT_FOUND" | "INTERNAL" | "INVALID_STATUS" | "UNSUPPORTED_MEDIA" | "PAYLOAD_TOO_LARGE" | "PHOTO_LIMIT" | "STORAGE_DISABLED" | "LISTING_INCOMPLETE" | "GEO_UNAVAILABLE" | "DATES_UNAVAILABLE" | "CANNOT_RENT_OWN" | "LISTING_UNAVAILABLE" | "INSUFFICIENT_FUNDS" | "PAYMENT_DECLINED" | "CONTRACT_NOT_SIGNED" | "ACTION_NOT_ALLOWED" | "DEADLINE_PASSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "OFFER_UNAVAILABLE" | "WALLET_LIMIT" | "LISTING_GONE";
+                code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_TAKEN" | "USERNAME_TAKEN" | "UNDERAGE" | "PROFILE_INCOMPLETE" | "IDENTITY_REQUIRED" | "DEMO_LISTING" | "VERIFICATION_REQUIRED" | "AUTH_UNAUTHENTICATED" | "AUTH_FORBIDDEN" | "AUTH_BLOCKED" | "AUTH_PROVIDER_DISABLED" | "AUTH_CODE_REQUIRED" | "AUTH_CODE_INVALID" | "TOKEN_EXPIRED" | "TOKEN_USED" | "RATE_LIMITED" | "MAIL_DAY_LIMIT" | "MAIL_UNAVAILABLE" | "OAUTH_CANCELLED" | "OAUTH_STATE_INVALID" | "OAUTH_FAILED" | "ORIGIN_FORBIDDEN" | "NOT_FOUND" | "INTERNAL" | "INVALID_STATUS" | "UNSUPPORTED_MEDIA" | "PAYLOAD_TOO_LARGE" | "PHOTO_LIMIT" | "STORAGE_DISABLED" | "LISTING_INCOMPLETE" | "GEO_UNAVAILABLE" | "DATES_UNAVAILABLE" | "CANNOT_RENT_OWN" | "LISTING_UNAVAILABLE" | "INSUFFICIENT_FUNDS" | "PAYMENT_DECLINED" | "CONTRACT_NOT_SIGNED" | "ACTION_NOT_ALLOWED" | "DEADLINE_PASSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "OFFER_UNAVAILABLE" | "WALLET_LIMIT" | "LISTING_GONE";
                 message: string;
                 fields?: {
                     [key: string]: string;
@@ -2514,8 +2578,64 @@ export interface components {
                 createdAt: string;
             };
         };
+        EmailCodeRequestDto: {
+            email: string;
+            /** @enum {string} */
+            locale?: "en" | "lv" | "ru";
+        };
+        EmailCodeVerifyRequestDto: {
+            email: string;
+            code: string;
+            totp?: string;
+        };
+        EmailCodeVerifyResponseDto_Output: {
+            /** @enum {string} */
+            status: "signed-in" | "new";
+            user?: {
+                id: string;
+                email: string;
+                name: string;
+                username: string | null;
+                birthDate: string | null;
+                adultConfirmed: boolean;
+                dataConsent: boolean;
+                city: string | null;
+                about: string | null;
+                /** @enum {string} */
+                locale: "en" | "lv" | "ru";
+                /** @enum {string} */
+                theme: "system" | "light" | "dark";
+                /** @enum {string} */
+                role: "USER" | "ADMIN";
+                /** @enum {string|null} */
+                staffRole: "OWNER" | "MODERATOR" | "SUPPORT" | "FINANCE" | "EDITOR" | null;
+                emailVerified: boolean;
+                hasPassword: boolean;
+                phone: string | null;
+                phoneVerified: boolean;
+                identityVerified: boolean;
+                /** Format: date-time */
+                createdAt: string;
+            };
+            ticket?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        EmailCodeRegisterRequestDto: {
+            ticket: string;
+            name: string;
+            /** @enum {boolean} */
+            adult: true;
+            /** @enum {boolean} */
+            dataConsent: true;
+            /** @enum {string} */
+            locale?: "en" | "lv" | "ru";
+        };
         EmailTokenDto: {
             token: string;
+        };
+        EmailChangedDto_Output: {
+            email: string;
         };
         ForgotPasswordDto: {
             email: string;
@@ -2571,6 +2691,18 @@ export interface components {
         };
         TwoFactorCodeDto: {
             code: string;
+        };
+        EmailChangeDto_Output: {
+            pending: {
+                email: string;
+                /** Format: date-time */
+                expiresAt: string;
+            } | null;
+        };
+        ChangeEmailDto: {
+            newEmail: string;
+            password: string;
+            code?: string;
         };
         DealReviewsDto_Output: {
             canReview: boolean;
@@ -2664,6 +2796,13 @@ export interface components {
             page: number;
             pageSize: number;
             average: number;
+            breakdown: {
+                1: number;
+                2: number;
+                3: number;
+                4: number;
+                5: number;
+            };
         };
         BookingPhotoResponseDto_Output: {
             photo: {
@@ -3297,6 +3436,8 @@ export interface components {
                 rating: number | null;
                 reviewCount: number;
                 demo: boolean;
+                ownerVerified: boolean;
+                photoCount: number;
             }[];
             total: number;
             page: number;
@@ -3389,6 +3530,8 @@ export interface components {
                 rating: number | null;
                 reviewCount: number;
                 demo: boolean;
+                ownerVerified: boolean;
+                photoCount: number;
             }[];
         };
         ForYouResponseDto_Output: {
@@ -3417,6 +3560,8 @@ export interface components {
                 rating: number | null;
                 reviewCount: number;
                 demo: boolean;
+                ownerVerified: boolean;
+                photoCount: number;
             }[];
             personal: boolean;
         };
@@ -3517,6 +3662,7 @@ export interface components {
                 owner: {
                     id: string;
                     name: string;
+                    firstName: string | null;
                     username: string | null;
                     city: string | null;
                     /** Format: date-time */
@@ -3557,6 +3703,7 @@ export interface components {
             user: {
                 id: string;
                 name: string;
+                firstName: string | null;
                 username: string | null;
                 city: string | null;
                 /** Format: date-time */
@@ -3598,6 +3745,8 @@ export interface components {
                 rating: number | null;
                 reviewCount: number;
                 demo: boolean;
+                ownerVerified: boolean;
+                photoCount: number;
             }[];
         };
         CategoryNode_Output: {
@@ -3682,9 +3831,13 @@ export interface components {
                 rating: number | null;
                 reviewCount: number;
                 demo: boolean;
+                ownerVerified: boolean;
+                photoCount: number;
                 owner: {
                     id: string;
                     name: string;
+                    firstName: string | null;
+                    username: string | null;
                 };
             }[];
             total: number;
@@ -3738,6 +3891,8 @@ export interface components {
                 rating: number | null;
                 reviewCount: number;
                 demo: boolean;
+                ownerVerified: boolean;
+                photoCount: number;
             }[];
         };
         MyShopsDto_Output: {
@@ -4683,13 +4838,6 @@ export interface components {
             categoryId: string;
             version: number;
         };
-        ApproveListingDto: {
-            version: number;
-        };
-        RejectListingDto: {
-            reason: string;
-            version: number;
-        };
         GeoSearchResponseDto_Output: {
             results: {
                 label: string;
@@ -4851,7 +4999,6 @@ export interface components {
                 blocked: number;
             };
             listings: {
-                pendingReview: number;
                 published: number;
                 total: number;
             };
@@ -5253,6 +5400,8 @@ export interface components {
                 rating: number | null;
                 reviewCount: number;
                 demo: boolean;
+                ownerVerified: boolean;
+                photoCount: number;
                 available: boolean;
             }[];
         };
@@ -5346,7 +5495,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5406,7 +5555,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5642,7 +5791,203 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
+    AuthController_sendEmailCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeRequestDto"];
+            };
+        };
+        responses: {
+            /** @description A code is on its way (the same answer whether or not an account exists) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
+    AuthController_verifyEmailCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeVerifyRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Signed in (session cookies), or a ticket to create the account with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailCodeVerifyResponseDto_Output"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not signed in or wrong credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Gone: link or code used up (TOKEN_USED) or expired (TOKEN_EXPIRED), or the item was removed (LISTING_GONE) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
+    AuthController_registerWithEmailCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeRegisterRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Account created with a confirmed email and signed in (session cookies) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponseDto_Output"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Gone: link or code used up (TOKEN_USED) or expired (TOKEN_EXPIRED), or the item was removed (LISTING_GONE) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5704,6 +6049,66 @@ export interface operations {
             };
         };
     };
+    AuthController_confirmEmailChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailTokenDto"];
+            };
+        };
+        responses: {
+            /** @description The account now has the new email; every session but the one that asked ended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailChangedDto_Output"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Gone: link or code used up (TOKEN_USED) or expired (TOKEN_EXPIRED), or the item was removed (LISTING_GONE) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
     AuthController_resendVerification: {
         parameters: {
             query?: never;
@@ -5738,8 +6143,17 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5787,8 +6201,17 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5898,7 +6321,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5951,6 +6374,15 @@ export interface operations {
             };
             /** @description Not allowed (blocked account, wrong role or foreign Origin) */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6152,7 +6584,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -6203,8 +6635,225 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
+    EmailChangeController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The change waiting for its link, if any */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailChangeDto_Output"];
+                };
+            };
+            /** @description Not signed in or wrong credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
+    EmailChangeController_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeEmailDto"];
+            };
+        };
+        responses: {
+            /** @description A link is on its way to the new address and a notice to the current one; nothing changed yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailChangeDto_Output"];
+                };
+            };
+            /** @description Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not signed in or wrong credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
+    EmailChangeController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelled: the links stop working, the email stays */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in or wrong credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+        };
+    };
+    EmailChangeController_resend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link was sent again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailChangeDto_Output"];
+                };
+            };
+            /** @description Not signed in or wrong credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Not found or not available */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto_Output"];
+                };
+            };
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6332,7 +6981,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -6592,7 +7241,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -6601,7 +7250,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE) */
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -6682,7 +7331,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -7274,7 +7923,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -7332,7 +7981,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -7547,7 +8196,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -7832,7 +8481,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -7967,7 +8616,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -8181,7 +8830,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description People whose name matches, most followed first */
+            /** @description People whose @username matches (never name or email), most followed first */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8680,7 +9329,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -8834,7 +9483,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -9019,7 +9668,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -9124,7 +9773,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -9235,7 +9884,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -9302,7 +9951,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -9480,7 +10129,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -9611,7 +10260,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Saved; content changes of a live listing send it to review */
+            /** @description Saved; a live listing stays live and the change is public at once */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9678,7 +10327,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Sent to review (PENDING_REVIEW) */
+            /** @description Published at once (PUBLISHED); no review step */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10026,7 +10675,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -11078,7 +11727,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE) */
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -11655,7 +12304,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -11664,7 +12313,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE) */
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -11848,7 +12497,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Listings in a status (review queue by default) or a category («Other»), oldest first, 20 a page */
+            /** @description Listings in a status (published by default) or a category («Other»), oldest first, 20 a page */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12028,148 +12677,6 @@ export interface operations {
             };
         };
     };
-    ModerationController_approve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApproveListingDto"];
-            };
-        };
-        responses: {
-            /** @description Published; the owner gets an email */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminListingResponseDto_Output"];
-                };
-            };
-            /** @description Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Not signed in or wrong credentials */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Not found or not available */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-        };
-    };
-    ModerationController_reject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectListingDto"];
-            };
-        };
-        responses: {
-            /** @description Rejected; the owner sees the reason and gets an email */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminListingResponseDto_Output"];
-                };
-            };
-            /** @description Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Not signed in or wrong credentials */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Not allowed (blocked account, wrong role or foreign Origin) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Not found or not available */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-            /** @description Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto_Output"];
-                };
-            };
-        };
-    };
     GeoController_search: {
         parameters: {
             query: {
@@ -12218,7 +12725,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -12227,7 +12734,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE) */
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -12287,7 +12794,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -12296,7 +12803,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE) */
+            /** @description A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -12465,7 +12972,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -12573,7 +13080,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -12792,7 +13299,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -13499,7 +14006,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -13546,7 +14053,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto_Output"];
                 };
             };
-            /** @description Too many attempts (RATE_LIMITED); see Retry-After */
+            /** @description Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT) */
             429: {
                 headers: {
                     [name: string]: unknown;

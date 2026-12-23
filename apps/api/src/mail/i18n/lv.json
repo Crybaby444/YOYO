@@ -1,17 +1,17 @@
 {
   "common": {
     "greeting": "Sveiki, {name}!",
-    "linkFallback": "Ja poga nestrādā, iekopējiet šo saiti pārlūkā:",
-    "footer": "Yoyo — nomā jebko no cilvēkiem tuvumā."
+    "linkFallback": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkā:",
+    "footer": "Yoyo – nomājiet lietas no cilvēkiem pa dienām."
   },
   "verifyEmail": {
     "subject": "Apstipriniet savu e-pastu Yoyo",
     "preview": "Viens klikšķis, un jūsu Yoyo konts ir gatavs.",
     "heading": "Apstipriniet savu e-pastu",
-    "body": "Prieks, ka esat Yoyo! Apstipriniet, ka šī adrese ir jūsu, lai cilvēki, ar kuriem nomājat lietas, var ar jums sazināties.",
+    "body": "Prieks, ka esat Yoyo. Apstipriniet, ka šī adrese ir jūsu, lai cilvēki, ar kuriem nomājat lietas, var ar jums sazināties.",
     "button": "Apstiprināt e-pastu",
     "expiry": "Saite ir derīga 24 stundas.",
-    "ignore": "Ja jūs neveidojāt Yoyo kontu, vienkārši ignorējiet šo e-pastu."
+    "ignore": "Ja jūs neveidojāt Yoyo kontu, ignorējiet šo e-pastu."
   },
   "resetPassword": {
     "subject": "Yoyo paroles atjaunošana",
@@ -22,27 +22,45 @@
     "expiry": "Saite ir derīga 1 stundu un tikai vienu reizi.",
     "ignore": "Ja jūs to nepieprasījāt, ignorējiet šo e-pastu: parole paliks tā pati."
   },
+  "confirmEmailChange": {
+    "subject": "Apstipriniet savu jauno e-pastu Yoyo",
+    "preview": "Viens klikšķis, un Yoyo izmantos šo adresi.",
+    "heading": "Apstipriniet savu jauno e-pastu",
+    "body": "Jūs lūdzāt izmantot šo adresi savam Yoyo kontam. Apstipriniet to, un turpmāk jūs ar to pieteiksieties un saņemsiet mūsu e-pastus šeit.",
+    "button": "Apstiprināt jauno e-pastu",
+    "expiry": "Saite ir derīga 24 stundas un tikai vienu reizi. Kamēr neapstiprināsiet, paliek vecā adrese.",
+    "ignore": "Ja jūs to nelūdzāt, ignorējiet šo e-pastu: nekas nemainīsies."
+  },
+  "emailChangeNotice": {
+    "subject": "Jūsu Yoyo e-pasts drīz mainīsies",
+    "preview": "Kāds lūdza pārcelt jūsu kontu uz citu adresi.",
+    "heading": "Jūsu e-pasts drīz mainīsies",
+    "body": "Saņēmām pieprasījumu pārcelt jūsu Yoyo kontu no šīs adreses uz {newEmail}. Tas mainīsies tikai tad, kad tiks atvērta uz turieni nosūtītā saite.",
+    "button": "Atvērt konta iestatījumus",
+    "ignore": "Ja tas nebijāt jūs, atveriet konta iestatījumus un atceliet maiņu, pēc tam nomainiet paroli."
+  },
   "phoneCode": {
     "subject": "Jūsu Yoyo tālruņa apstiprināšanas kods",
     "preview": "Ievadiet šo kodu Yoyo, lai apstiprinātu tālruni.",
     "heading": "Apstipriniet tālruni",
     "body": "Ievadiet šo kodu Yoyo, lai apstiprinātu savu tālruņa numuru:",
     "expiry": "Kods ir derīgs 10 minūtes.",
-    "ignore": "Ja jūs nepieprasījāt kodu, vienkārši ignorējiet šo e-pastu."
+    "ignore": "Ja jūs nepieprasījāt kodu, ignorējiet šo e-pastu."
   },
-  "listingApproved": {
-    "subject": "Jūsu sludinājums ir publicēts Yoyo",
-    "preview": "Cilvēki tuvumā to jau var atrast un nomāt.",
-    "heading": "Jūsu sludinājums ir publicēts",
-    "body": "Labas ziņas: “{title}” ir izgājis moderāciju un ir Yoyo katalogā. Cilvēki tuvumā to var atrast un sūtīt jums pieprasījumus.",
-    "button": "Apskatīt sludinājumu"
+  "signInCode": {
+    "subject": "Jūsu Yoyo kods: {code}",
+    "preview": "Ievadiet šo kodu Yoyo, lai pieteiktos vai reģistrētos.",
+    "heading": "Jūsu kods",
+    "body": "Ievadiet šo kodu Yoyo, lai turpinātu:",
+    "expiry": "Tas derīgs 10 minūtes, vienu reizi.",
+    "ignore": "Ja to nepieprasījāt, ignorējiet šo e-pastu: bez koda neviens nevar pieteikties."
   },
   "listingRejected": {
     "subject": "Jūsu Yoyo sludinājumā jāveic izmaiņas",
-    "preview": "Apskatiet, kas jālabo, un nosūtiet vēlreiz.",
+    "preview": "Apskatiet, kas jālabo, un publicējiet vēlreiz.",
     "heading": "Sludinājumā jāveic dažas izmaiņas",
-    "body": "Moderatori vēl nevarēja publicēt “{title}”. Lūk, kāpēc:",
-    "next": "Izlabojiet to un nosūtiet pārbaudei vēlreiz — tas aizņems tikai mirkli.",
+    "body": "Yoyo moderators pēc ziņojuma izņēma “{title}” no kataloga. Lūk, kāpēc:",
+    "next": "Izlabojiet to un publicējiet vēlreiz – tas uzreiz būs redzams.",
     "button": "Labot sludinājumu"
   },
   "deal": {
@@ -65,54 +83,54 @@
     },
     "ACCEPTED": {
       "renter": {
-        "subject": "Jūsu pieprasījums “{title}” ir pieņemts",
-        "preview": "Parakstiet līgumu un samaksājiet, lai apstiprinātu nomu.",
-        "heading": "Noma ir pieņemta",
-        "body": "{other} pieņēma jūsu pieprasījumu “{title}” no {start} līdz {end}. Parakstiet nomas līgumu un samaksājiet {total} (ieskaitot drošības naudu {deposit}), lai to apstiprinātu."
+        "subject": "Jūsu pieprasījums par “{title}” ir pieņemts",
+        "preview": "Parakstiet līgumu un samaksājiet, lai apstiprinātu rezervāciju.",
+        "heading": "Rezervācija ir pieņemta",
+        "body": "{other} pieņēma jūsu pieprasījumu par “{title}” no {start} līdz {end}. Parakstiet nomas līgumu un samaksājiet {total} (ieskaitot drošības naudu {deposit}), lai to apstiprinātu."
       }
     },
     "DECLINED": {
       "renter": {
-        "subject": "Jūsu pieprasījums “{title}” ir noraidīts",
-        "preview": "Apskatiet līdzīgas lietas tuvumā.",
+        "subject": "Jūsu pieprasījums par “{title}” ir noraidīts",
+        "preview": "Nauda netika iekasēta.",
         "heading": "Pieprasījums noraidīts",
-        "body": "{other} nevar iznomāt “{title}” no {start} līdz {end}. Nauda netika iekasēta. Apskatiet līdzīgas lietas tuvumā."
+        "body": "{other} nevar iznomāt “{title}” no {start} līdz {end}. Nauda netika iekasēta."
       }
     },
     "CANCELLED": {
       "renter": {
-        "subject": "Noma “{title}” ir atcelta",
+        "subject": "Rezervācija “{title}” ir atcelta",
         "preview": "Samaksātais atgriežas tādā pašā veidā, kā maksājāt.",
-        "heading": "Noma ir atcelta",
-        "body": "Noma “{title}” no {start} līdz {end} ir atcelta. Ja jau samaksājāt, viss, arī servisa maksa, atgriežas tādā pašā veidā, kā maksājāt."
+        "heading": "Rezervācija ir atcelta",
+        "body": "Rezervācija “{title}” no {start} līdz {end} ir atcelta. Ja jau samaksājāt, viss, arī servisa maksa, atgriežas tādā pašā veidā, kā maksājāt."
       },
       "owner": {
-        "subject": "Noma “{title}” ir atcelta",
+        "subject": "Rezervācija “{title}” ir atcelta",
         "preview": "Dienas atkal ir brīvas.",
-        "heading": "Noma ir atcelta",
-        "body": "Noma “{title}” no {start} līdz {end} ar {other} ir atcelta. Dienas jūsu kalendārā atkal ir brīvas."
+        "heading": "Rezervācija ir atcelta",
+        "body": "Rezervācija “{title}” no {start} līdz {end} ir atcelta (nomnieks: {other}). Dienas jūsu kalendārā atkal ir brīvas."
       }
     },
     "EXPIRED": {
       "renter": {
-        "subject": "Noma “{title}” ir beigusies",
+        "subject": "Rezervācija “{title}” ir beigusies",
         "preview": "Laiks atbildei vai samaksai beidzās.",
-        "heading": "Noma beidzās",
-        "body": "Noma “{title}” no {start} līdz {end} beidzās: laiks atbildei vai samaksai ir pagājis. Nauda netika iekasēta."
+        "heading": "Rezervācija ir beigusies",
+        "body": "Rezervācija “{title}” no {start} līdz {end} ir beigusies: laiks atbildei vai samaksai ir pagājis. Nauda netika iekasēta."
       },
       "owner": {
-        "subject": "Noma “{title}” ir beigusies",
+        "subject": "Rezervācija “{title}” ir beigusies",
         "preview": "Dienas atkal ir brīvas.",
-        "heading": "Noma beidzās",
-        "body": "Noma “{title}” no {start} līdz {end} ar {other} beidzās: laiks atbildei vai samaksai ir pagājis. Dienas atkal ir brīvas."
+        "heading": "Rezervācija ir beigusies",
+        "body": "Rezervācija “{title}” no {start} līdz {end} ir beigusies (nomnieks: {other}): laiks atbildei vai samaksai ir pagājis. Dienas atkal ir brīvas."
       }
     },
     "PAID": {
       "owner": {
-        "subject": "“{title}” ir apmaksāta: satieciet {other}",
+        "subject": "“{title}” ir apmaksāta. Nomnieks: {other}",
         "preview": "Yoyo glabā nomas maksu līdz nodošanai.",
-        "heading": "Noma ir apmaksāta",
-        "body": "{other} samaksāja par “{title}” no {start} līdz {end}. Yoyo glabā nomas maksu {rent} līdz nodošanai. Vienojieties par vietu un laiku čatā un, satiekoties, atzīmējiet nodošanu Yoyo."
+        "heading": "Rezervācija ir apmaksāta",
+        "body": "{other} samaksāja par “{title}” no {start} līdz {end}. Yoyo glabā nomas maksu {rent} līdz nodošanai. Vienojieties par vietu un laiku sarakstē un, satiekoties, atzīmējiet nodošanu Yoyo."
       }
     },
     "HANDED_OVER": {
@@ -134,7 +152,7 @@
         "subject": "“{title}” noma ir sākusies",
         "preview": "Atdodiet to līdz {end}.",
         "heading": "Noma ir sākusies",
-        "body": "“{title}” nodošana ir apstiprināta. Lietojiet ar prieku un atdodiet līdz {end}. Atdodot atzīmējiet to Yoyo."
+        "body": "“{title}” nodošana ir apstiprināta. Lietojiet ar prieku un atdodiet līdz {end}. Atdodot lietu, atzīmējiet to Yoyo."
       }
     },
     "RETURNED": {
@@ -156,7 +174,7 @@
         "subject": "Pārbaudiet “{title}” 48 stundu laikā",
         "preview": "Ziņojiet par bojājumiem tagad, citādi drošības nauda tiks atgriezta.",
         "heading": "Pārbaudiet lietu",
-        "body": "“{title}” atdošana ir apstiprināta. Pārbaudiet to 48 stundu laikā: ja tā ir bojāta, ziņojiet ar fotoattēliem; citādi drošības nauda {deposit} atgriezīsies pie {other}."
+        "body": "“{title}” atdošana ir apstiprināta. Pārbaudiet to 48 stundu laikā: ja tā ir bojāta, ziņojiet ar fotoattēliem; citādi drošības nauda {deposit} atgriezīsies nomniekam ({other})."
       }
     },
     "ALL_FINE": {
@@ -164,13 +182,13 @@
         "subject": "Jūsu drošības nauda par “{title}” atgriežas",
         "preview": "Darījums ir pabeigts.",
         "heading": "Darījums ir pabeigts",
-        "body": "Ar “{title}” viss kārtībā. Jūsu drošības nauda {deposit} atgriežas tādā pašā veidā, kā maksājāt. Paldies, ka nomājāt ar Yoyo, un atstājiet atsauksmi par {other}."
+        "body": "Ar “{title}” viss kārtībā. Jūsu drošības nauda {deposit} atgriežas tādā pašā veidā, kā maksājāt. Paldies, ka nomājāt ar Yoyo, un atstājiet atsauksmi par īpašnieku ({other})."
       },
       "owner": {
         "subject": "Darījums par “{title}” ir pabeigts",
         "preview": "Drošības nauda atgriezta nomniekam.",
         "heading": "Darījums ir pabeigts",
-        "body": "Darījums par “{title}” ar {other} ir pabeigts, un drošības nauda {deposit} ir atgriezta. Atstājiet atsauksmi par {other}."
+        "body": "Darījums par “{title}” ir pabeigts (nomnieks: {other}), un drošības nauda {deposit} ir atgriezta. Atstājiet atsauksmi par nomnieku ({other})."
       }
     },
     "DAMAGE_REPORTED": {
@@ -184,9 +202,9 @@
     "DAMAGE_ACCEPTED": {
       "owner": {
         "subject": "Drošības nauda par “{title}” ir jūsu",
-        "preview": "Nomnieks piekrita bojājuma pieteikumam.",
+        "preview": "Nomnieks piekrita bojājuma prasībai.",
         "heading": "Drošības nauda ir jūsu",
-        "body": "{other} piekrita jūsu bojājuma pieteikumam par “{title}”. Drošības nauda {deposit} ir jūsu Yoyo makā."
+        "body": "{other} piekrita jūsu bojājuma prasībai par “{title}”. Drošības nauda {deposit} ir jūsu Yoyo makā."
       }
     },
     "DISPUTE_OPENED": {
@@ -200,13 +218,13 @@
         "subject": "Sākts strīds par “{title}”",
         "preview": "Lēmumu pieņems Yoyo administrators.",
         "heading": "Sākts strīds",
-        "body": "Darījums par “{title}” ar {other} ir nonācis strīdā. Yoyo administrators izskatīs vēsturi, fotoattēlus un saraksti un pieņems lēmumu. Līdz tam nauda paliek Yoyo."
+        "body": "Darījums par “{title}” ir nonācis strīdā (nomnieks: {other}). Yoyo administrators izskatīs vēsturi, fotoattēlus un saraksti un pieņems lēmumu. Līdz tam nauda paliek Yoyo."
       },
       "renter": {
         "subject": "Sākts strīds par “{title}”",
         "preview": "Lēmumu pieņems Yoyo administrators.",
         "heading": "Sākts strīds",
-        "body": "Darījums par “{title}” ar {other} ir nonācis strīdā. Yoyo administrators izskatīs vēsturi, fotoattēlus un saraksti un pieņems lēmumu. Līdz tam nauda paliek Yoyo."
+        "body": "Darījums par “{title}” ir nonācis strīdā (īpašnieks: {other}). Yoyo administrators izskatīs vēsturi, fotoattēlus un saraksti un pieņems lēmumu. Līdz tam nauda paliek Yoyo."
       }
     },
     "DISPUTE_RESOLVED": {
@@ -268,13 +286,13 @@
         "subject": "Rīt jūs saņemat “{title}”",
         "preview": "Jūs un {other} satiekaties rīt, {start}.",
         "heading": "Nodošana ir rīt",
-        "body": "“{title}” noma sākas rīt, {start}. Vienojieties par vietu un laiku darījuma čatā un, satiekoties, apstipriniet Yoyo, ka saņēmāt lietu."
+        "body": "“{title}” noma sākas rīt, {start}. Vienojieties par vietu un laiku darījuma sarakstē un, satiekoties, apstipriniet Yoyo, ka saņēmāt lietu."
       },
       "owner": {
         "subject": "Rīt jūs nododat “{title}”",
         "preview": "Jūs un {other} satiekaties rīt, {start}.",
         "heading": "Nodošana ir rīt",
-        "body": "“{title}” noma sākas rīt, {start}. Vienojieties par vietu un laiku darījuma čatā un, satiekoties, atzīmējiet nodošanu Yoyo."
+        "body": "“{title}” noma sākas rīt, {start}. Vienojieties par vietu un laiku darījuma sarakstē un, satiekoties, atzīmējiet nodošanu Yoyo."
       }
     },
     "REMINDER_END": {
@@ -282,13 +300,13 @@
         "subject": "Rīt jāatdod “{title}”",
         "preview": "Jūs un {other} satiekaties rīt, {end}.",
         "heading": "Atdošana ir rīt",
-        "body": "“{title}” noma beidzas rīt, {end}. Vienojieties par atdošanas vietu un laiku darījuma čatā un atzīmējiet atdošanu Yoyo, kad lieta būs atdota."
+        "body": "“{title}” noma beidzas rīt, {end}. Vienojieties par atdošanas vietu un laiku darījuma sarakstē un atzīmējiet atdošanu Yoyo, kad lieta būs atdota."
       },
       "owner": {
         "subject": "Rīt jums atdos “{title}”",
         "preview": "Jūs un {other} satiekaties rīt, {end}.",
         "heading": "Atdošana ir rīt",
-        "body": "“{title}” noma beidzas rīt, {end}. Vienojieties par atdošanas vietu un laiku darījuma čatā un apstipriniet Yoyo, kad lieta būs saņemta atpakaļ."
+        "body": "“{title}” noma beidzas rīt, {end}. Vienojieties par atdošanas vietu un laiku darījuma sarakstē un apstipriniet Yoyo, kad lieta būs saņemta atpakaļ."
       }
     },
     "REMINDER_ANSWER": {
@@ -317,16 +335,16 @@
     },
     "REMINDER_REVIEW": {
       "renter": {
-        "subject": "Kā noritēja “{title}” noma?",
+        "subject": "Novērtējiet “{title}” nomu",
         "preview": "Atsauksme aizņems minūti.",
         "heading": "Pastāstiet, kā gāja",
-        "body": "“{title}” noma ir beigusies. Daži vārdi par to, kā viss noritēja, palīdz cilvēkiem tuvumā uzticēties cits citam. Jūsu atsauksme parādīsies, kad arī otra puse uzrakstīs savējo vai kad beigsies atsauksmju laiks."
+        "body": "“{title}” noma ir beigusies. Daži vārdi par to, kā viss noritēja, palīdz citiem izvēlēties, no kā nomāt. Jūsu atsauksme parādīsies, kad arī otra puse uzrakstīs savējo vai kad beigsies atsauksmju laiks."
       },
       "owner": {
-        "subject": "Kā noritēja “{title}” noma?",
+        "subject": "Novērtējiet “{title}” nomu",
         "preview": "Atsauksme aizņems minūti.",
         "heading": "Pastāstiet, kā gāja",
-        "body": "“{title}” noma ir beigusies. Daži vārdi par to, kā viss noritēja, palīdz cilvēkiem tuvumā uzticēties cits citam. Jūsu atsauksme parādīsies, kad arī otra puse uzrakstīs savējo vai kad beigsies atsauksmju laiks."
+        "body": "“{title}” noma ir beigusies. Daži vārdi par to, kā viss noritēja, palīdz citiem izvēlēties, no kā nomāt. Jūsu atsauksme parādīsies, kad arī otra puse uzrakstīs savējo vai kad beigsies atsauksmju laiks."
       }
     }
   },
@@ -334,23 +352,23 @@
     "subject": "Jūsu sludinājums pārcelts uz citu kategoriju",
     "preview": "Tagad to ir vieglāk atrast.",
     "heading": "Mēs pārcēlām jūsu sludinājumu",
-    "body": "Mēs pārcēlām “{title}” uz kategoriju “{category}”, kur cilvēki meklē līdzīgas lietas. Viss pārējais palika kā bija.",
-    "attributes": "Pārbaudiet jaunās kategorijas parametrus: dažus laukus, iespējams, vajag aizpildīt.",
+    "body": "Mēs pārcēlām “{title}” uz kategoriju “{category}”, kur cilvēki meklē līdzīgas lietas. Viss pārējais palika, kā bija.",
+    "attributes": "Pārbaudiet jaunās kategorijas parametrus un aizpildiet laukus, ko tā prasa.",
     "button": "Atvērt sludinājumu"
   },
   "identityVerified": {
     "subject": "Jūsu identitāte Yoyo ir apstiprināta",
     "preview": "Tagad varat iznomāt, nomāt un parakstīt līgumus.",
-    "heading": "Jūs esat apstiprināts",
+    "heading": "Identitāte ir apstiprināta",
     "body": "Moderators ir apstiprinājis jūsu identitāti. Tagad varat iznomāt savas lietas, nomāt no citiem un parakstīt darījumu līgumus.",
     "button": "Atvērt Yoyo"
   },
   "identityRejected": {
     "subject": "Jūsu Yoyo identitātes pārbaudei vajag jaunus fotoattēlus",
     "preview": "Uzziniet iemeslu un nosūtiet jaunus fotoattēlus.",
-    "heading": "Lūdzu, nosūtiet jaunus fotoattēlus",
+    "heading": "Nosūtiet jaunus fotoattēlus",
     "body": "Moderators no šiem fotoattēliem nevarēja apstiprināt jūsu identitāti. Iemesls:",
-    "next": "Fotoattēli ir dzēsti. Nosūtiet jaunus, kad esat gatavs.",
+    "next": "Fotoattēli ir dzēsti. Nosūtiet jaunus, kad varat.",
     "button": "Nosūtīt jaunus fotoattēlus"
   }
 }

@@ -41,6 +41,7 @@ import {
 } from '@yoyo/shared';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
+import { publicName } from '../common/public-name';
 import { Prisma } from '../generated/prisma/client';
 import { LedgerService, walletAccount } from '../ledger/ledger.service';
 import type { UrlFor } from '../listings/listing.serializer';
@@ -230,7 +231,7 @@ export class BookingsService {
         city: listing.city,
         district: listing.district,
         ownerId: listing.owner.id,
-        ownerName: listing.owner.name,
+        ownerName: publicName(listing.owner),
       },
       pricing: { ...pricing },
       servicePercent: fee.percent,

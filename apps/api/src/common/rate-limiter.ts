@@ -1,6 +1,6 @@
 import { Global, Inject, Injectable, Module } from '@nestjs/common';
 import { CLOCK, type Clock } from '../clock/clock';
-import { RateLimitedError } from './app-error';
+import { mailDayLimit, RateLimitedError } from './app-error';
 
 export interface RateRule {
   /** What is counted, e.g. `login:email:anna@mail.lv`. */
@@ -50,6 +50,15 @@ export class RateLimiter {
       this.tracks.set(rule.key, { windowMs: rule.windowMs, stamps });
     }
     if (this.tracks.size > MAX_KEYS) this.sweep(now);
+  }
+
+  /** hit() for a day's limit of account emails: over it the person reads that, not a countdown of hours. */
+  hitMailDay(rules: readonly RateRule[]): void {
+    try {
+      this.hit(rules);
+    } catch (error) {
+      throw error instanceof RateLimitedError ? mailDayLimit() : error;
+    }
   }
 
   private sweep(now: number): void {

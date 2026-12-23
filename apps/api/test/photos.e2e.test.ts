@@ -120,12 +120,13 @@ describe('listing photos', () => {
       expect(res.body.error.fields).toHaveProperty('file');
     });
 
-    it('sends a published listing back to review: photos are content', async () => {
+    it('keeps a published listing published when a photo is added: no re-review', async () => {
       const listing = await seedListing(t, anna.user, { status: 'PUBLISHED' });
       await upload(anna, listing.id, images.jpeg).expect(201);
-      expect((await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe(
-        'PENDING_REVIEW',
-      );
+      expect(await t.prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).toMatchObject({
+        status: 'PUBLISHED',
+        version: listing.version + 1,
+      });
     });
   });
 

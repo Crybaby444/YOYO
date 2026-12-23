@@ -2,7 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
-import ru from '../../../messages/ru.json';
 import { apiError, fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
 import { SecuritySettings } from './SecuritySettings';
@@ -33,11 +32,17 @@ function renderSecurity(
 describe('SecuritySettings', () => {
   beforeEach(() => replace.mockClear());
 
-  it('offers all my data as one JSON download (GDPR access and portability)', () => {
-    renderSecurity(testUser(), {});
-    const link = screen.getByRole('link', { name: en.settings.security.data.download });
-    expect(link).toHaveAttribute('href', '/api/v1/me/export');
-    expect(link).toHaveAttribute('download');
+  it('has three groups, password, two-step sign-in and devices, each named once (A-T-049 §5.4)', async () => {
+    renderSecurity(testUser(), { 'GET /api/v1/me/two-factor': { status: 200, body: { enabled: false } } });
+    const groups = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(groups).toEqual([s.password.title, en.twoFactor.title, s.devices.title]);
+    // Your data and deleting the account moved to Settings → Account.
+    expect(screen.queryByRole('link', { name: s.data.download })).toBeNull();
+    expect(screen.queryByRole('button', { name: s.delete.open })).toBeNull();
+    // No heading says what its button says.
+    await screen.findByRole('button', { name: en.twoFactor.turnOn });
+    const buttons = screen.getAllByRole('button').map((b) => b.textContent?.trim().toLowerCase());
+    for (const g of groups) expect(buttons).not.toContain(g?.toLowerCase());
   });
 
   it('changes the password with the current one', async () => {
@@ -54,7 +59,10 @@ describe('SecuritySettings', () => {
     await user.type(screen.getByLabelText(en.auth.fields.repeatPassword), 'a brand new passphrase');
     await user.click(screen.getByRole('button', { name: s.password.submit }));
 
-    expect(await screen.findByText(s.password.changed)).toBeVisible();
+    // Said beside the button (a live region), not as a toast; the fields are emptied.
+    const said = await screen.findByText(s.password.changed);
+    expect(said.closest('[role="status"]')).not.toBeNull();
+    expect(screen.getByLabelText(en.auth.fields.currentPassword)).toHaveValue('');
     expect(calls.find((c) => c.path === '/api/v1/me/password')?.body).toEqual({
       currentPassword: 'correct horse',
       newPassword: 'a brand new passphrase',
@@ -79,44 +87,11 @@ describe('SecuritySettings', () => {
     );
   });
 
-  it('for a Google-only account explains there is no password, and deletion asks for none (Review Focus 4)', async () => {
-    const user = userEvent.setup();
-    const calls = renderSecurity(testUser({ hasPassword: false }), { 'DELETE /api/v1/me': { status: 204 } });
-
+  it('for a Google-only account explains there is no password instead of the form (Review Focus 4)', () => {
+    renderSecurity(testUser({ hasPassword: false }));
     expect(screen.getByText(s.password.google)).toBeVisible();
     expect(screen.queryByLabelText(en.auth.fields.currentPassword)).toBeNull();
-
-    await user.click(screen.getByRole('button', { name: s.delete.open }));
-    const dialog = screen.getByRole('dialog', { name: s.delete.title });
-    expect(within(dialog).queryByLabelText(en.auth.fields.password)).toBeNull();
-    await user.type(
-      within(dialog).getByLabelText(s.delete.confirmLabel.replace('{word}', s.delete.word)),
-      s.delete.word,
-    );
-    await user.click(within(dialog).getByRole('button', { name: s.delete.submit }));
-
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
-    expect(calls.find((c) => c.method === 'DELETE')?.body).toEqual({});
-  });
-
-  it('deletes an account with a password only after the word and the password', async () => {
-    const user = userEvent.setup();
-    const calls = renderSecurity(testUser(), {}, 'ru');
-    const d = ru.settings.security.delete;
-
-    await user.click(screen.getByRole('button', { name: d.open }));
-    const dialog = screen.getByRole('dialog', { name: d.title });
-    const submit = within(dialog).getByRole('button', { name: d.submit });
-    expect(submit).toBeDisabled();
-
-    await user.type(
-      within(dialog).getByLabelText(d.confirmLabel.replace('{word}', d.word)),
-      d.word.toLowerCase(),
-    );
-    expect(submit).toBeEnabled(); // the word is checked without regard to letter case
-    await user.click(submit);
-    expect(await within(dialog).findByText(ru.validation.required)).toBeVisible();
-    expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+    expect(screen.getByText(en.twoFactor.needPassword)).toBeVisible();
   });
 
   it('signs out everywhere after confirming in a dialog', async () => {
@@ -133,7 +108,7 @@ describe('SecuritySettings', () => {
 
   it('does not offer phone confirmation while the deployment has no SMS', async () => {
     renderSecurity(testUser());
-    await waitFor(() => expect(screen.getByRole('button', { name: s.delete.open })).toBeVisible());
+    await waitFor(() => expect(screen.getByRole('button', { name: s.logoutAll.open })).toBeVisible());
     expect(screen.queryByRole('heading', { name: /phone/i })).toBeNull();
     expect(document.querySelector('input[type="tel"]')).toBeNull();
   });

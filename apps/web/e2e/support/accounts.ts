@@ -1,4 +1,4 @@
-import type { APIRequestContext, BrowserContext, Page } from '@playwright/test';
+import { expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 
 export const PASSWORD = 'correct horse battery';
 
@@ -43,10 +43,22 @@ export async function registerByApi(
   return { email, password, name: fullName, username };
 }
 
-/** Fills and sends the sign-in form. */
+/**
+ * Fills and sends the password sign-in form. Links across the site lead to the email-code flow (/login);
+ * from there the person takes "Use a password instead", and so does this helper.
+ */
 export async function signInWithForm(page: Page, email: string, password: string, submitLabel: string) {
+  const passwordField = page.getByLabel(/^(Password|Parole|Пароль)$/, { exact: true });
+  const usePassword = page.getByRole('link', {
+    name: /^(Use a password instead|Izmantot paroli|Войти с паролем)$/,
+  });
+  await expect(passwordField.or(usePassword).first()).toBeVisible();
+  if (!(await passwordField.isVisible())) {
+    await usePassword.click();
+    await expect(passwordField).toBeVisible(); // the password page is there, not the email step it replaces
+  }
   await page.getByLabel(/^(Email|E-pasts|Почта)$/).fill(email);
-  await page.getByLabel(/^(Password|Parole|Пароль)$/, { exact: true }).fill(password);
+  await passwordField.fill(password);
   await page.getByRole('button', { name: submitLabel }).click();
 }
 

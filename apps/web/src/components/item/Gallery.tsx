@@ -12,96 +12,112 @@ const SWIPE_PX = 40;
 
 type Props = { listingId: string; title: string; photos: ListingPhoto[] };
 
+/** How the photos are laid out from the laptop width: one wide tile, two side by side, or one big and two. */
+type Layout = 'one' | 'two' | 'mosaic';
+
+const LAYOUT: Record<Layout, { list: string; first: string }> = {
+  one: { list: 'lg:aspect-[3/2]', first: '' },
+  two: { list: 'lg:aspect-[2/1] lg:grid-cols-2', first: '' },
+  mosaic: { list: 'lg:aspect-[2/1] lg:grid-cols-[2fr_1fr] lg:grid-rows-2', first: 'lg:row-span-2' },
+};
+
 /**
- * The item's photos: the main one 4:3 (its box is sized before the photo loads, so nothing jumps),
- * the others as thumbnail buttons, and the whole set full screen in a dialog with arrows, a counter,
- * the arrow keys and a swipe on phones. The main photo shares its name with the catalog card's cover
- * (globals.css), so the cover grows into it when the item is opened from the catalog.
+ * The item's photos. On a phone one strip to swipe, a photo to a screen width with a
+ * "1 / N" counter; from the laptop width a mosaic: one big photo and two beside it (two photos side by side,
+ * one photo wide). Every tile opens the full screen at its photo, "All N photos" at the one in view. Each box
+ * is sized before its photo loads, so nothing jumps. The first photo shares its name with the catalog card's
+ * cover (globals.css), so the cover grows into it when the item is opened from the catalog.
  */
 export function Gallery({ listingId, title, photos }: Props) {
   const t = useTranslations('item.gallery');
   const [index, setIndex] = useState(0);
+  const [inView, setInView] = useState(0);
   const [open, setOpen] = useState(false);
-  const current = photos[index];
+  const count = photos.length;
 
-  if (!current) {
+  if (count === 0) {
     return (
-      <div className="border-ink/15 bg-mist rounded-media text-ink/70 grid aspect-[4/3] place-items-center border text-sm font-bold">
+      <div
+        id="photos"
+        className="border-ink/15 bg-mist rounded-media text-ink/70 grid aspect-[4/3] scroll-mt-24 place-items-center border text-sm font-bold lg:aspect-[2/1]"
+      >
         {t('noPhotos')}
       </div>
     );
   }
 
+  const layout: Layout = count === 1 ? 'one' : count === 2 ? 'two' : 'mosaic';
+  const show = (at: number) => {
+    setIndex(at);
+    setOpen(true);
+  };
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="border-ink/15 bg-mist rounded-media relative aspect-[4/3] overflow-hidden border">
-        {/* eslint-disable-next-line @next/next/no-img-element -- sized by the API's storage */}
-        <img
-          data-shared-photo=""
-          style={sharedPhotoStyle(listingId)}
-          src={current.urls.card}
-          srcSet={`${current.urls.card} 640w, ${current.urls.full} 2048w`}
-          sizes="(min-width: 1024px) 60vw, 100vw"
-          alt={t('photoAlt', { title, number: index + 1, count: photos.length })}
-          width={current.width}
-          height={current.height}
-          fetchPriority={index === 0 ? 'high' : 'auto'}
-          className="size-full object-cover"
-        />
-        {photos.length > 1 && (
-          <span
-            aria-hidden="true"
-            className="bg-ink/80 text-canvas font-display absolute top-3 left-3 rounded-full px-3 py-1 text-xl leading-none font-black tabular-nums backdrop-blur-sm"
+    <div id="photos" data-gallery="" data-layout={layout} className="relative scroll-mt-24">
+      <ul
+        aria-label={t('thumbnails')}
+        onScroll={(event) => {
+          const strip = event.currentTarget;
+          if (!strip.clientWidth) return;
+          setInView(Math.min(count - 1, Math.max(0, Math.round(strip.scrollLeft / strip.clientWidth))));
+        }}
+        className={`border-ink/15 rounded-media max-lg:has-[:focus-visible]:outline-ink flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain border max-lg:has-[:focus-visible]:outline-2 max-lg:has-[:focus-visible]:outline-offset-3 lg:grid lg:gap-2 lg:overflow-visible lg:rounded-none lg:border-0 [&::-webkit-scrollbar]:hidden ${LAYOUT[layout].list}`}
+      >
+        {/* The photo's frame cuts what stands outside it, the button's focus ring too: the frame wears it. */}
+        {photos.map((photo, at) => (
+          <li
+            key={photo.id}
+            className={`bg-mist lg:rounded-media lg:border-ink/15 lg:has-[:focus-visible]:outline-ink aspect-[4/3] w-full shrink-0 snap-center lg:aspect-auto lg:min-h-0 lg:w-auto lg:overflow-hidden lg:border lg:has-[:focus-visible]:outline-2 lg:has-[:focus-visible]:outline-offset-3 ${
+              at === 0 ? LAYOUT[layout].first : at > 2 ? 'lg:hidden' : ''
+            }`}
           >
-            {String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="bg-surface text-ink border-ink rounded-pill ease-yoyo absolute right-3 bottom-3 inline-flex min-h-10 items-center gap-2 border px-3 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
+            <button
+              type="button"
+              aria-label={t('show', { number: at + 1, count })}
+              onClick={() => show(at)}
+              className="group block size-full cursor-zoom-in"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- sized by the API's storage */}
+              <img
+                {...(at === 0 && { 'data-shared-photo': '', style: sharedPhotoStyle(listingId) })}
+                src={photo.urls.card}
+                srcSet={`${photo.urls.card} 640w, ${photo.urls.full} 2048w`}
+                sizes={at === 0 ? '(min-width: 1024px) 40vw, 100vw' : '(min-width: 1024px) 20vw, 100vw'}
+                alt={t('photoAlt', { title, number: at + 1, count })}
+                width={photo.width}
+                height={photo.height}
+                {...(at === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
+                className="ease-yoyo size-full object-cover transition-opacity duration-200 group-hover:opacity-90 motion-reduce:transition-none"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {count > 1 && (
+        <span
+          aria-hidden="true"
+          data-gallery-counter=""
+          className="bg-canvas text-ink border-ink/15 rounded-pill pointer-events-none absolute top-3 left-3 border px-2.5 py-0.5 text-sm font-bold tabular-nums lg:hidden"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-            <path
-              d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          {t('open', { count: photos.length })}
-        </button>
-      </div>
-      {photos.length > 1 && (
-        <ul className="flex gap-2 overflow-x-auto pb-1" aria-label={t('thumbnails')}>
-          {photos.map((photo, at) => (
-            <li key={photo.id} className="shrink-0">
-              <button
-                type="button"
-                aria-current={at === index || undefined}
-                aria-label={t('show', { number: at + 1, count: photos.length })}
-                onClick={() => setIndex(at)}
-                className={`rounded-media ease-yoyo block overflow-hidden border transition-[transform,opacity] duration-150 hover:-translate-y-0.5 ${
-                  at === index
-                    ? 'border-ink/15 outline-accent outline-2 outline-offset-2'
-                    : 'border-ink/15 opacity-70 hover:opacity-100'
-                }`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- 160×120 thumbnails */}
-                <img
-                  src={photo.urls.thumb}
-                  alt=""
-                  width={80}
-                  height={60}
-                  loading="lazy"
-                  className="h-15 w-20 object-cover"
-                />
-              </button>
-            </li>
-          ))}
-        </ul>
+          {inView + 1} / {count}
+        </span>
       )}
+      <button
+        type="button"
+        onClick={() => show(inView)}
+        className="bg-canvas text-ink border-ink rounded-pill ease-yoyo absolute right-3 bottom-3 inline-flex min-h-11 items-center gap-2 border px-3 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] motion-reduce:transition-none sm:min-h-10"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
+          <path
+            d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
+        </svg>
+        {t('open', { count })}
+      </button>
       <GalleryDialog
         open={open}
         onClose={() => setOpen(false)}
@@ -183,7 +199,7 @@ function GalleryDialog({ open, onClose, photos, index, onIndex, title }: DialogP
           <button
             type="button"
             onClick={onClose}
-            className="self-end text-sm font-bold underline underline-offset-4"
+            className="self-end text-sm font-bold underline underline-offset-4 max-sm:min-h-11 max-sm:min-w-11 max-sm:text-right"
           >
             {t('close')}
           </button>

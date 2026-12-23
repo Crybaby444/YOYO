@@ -32,7 +32,7 @@ export class PeopleController {
   @ZodResponse({
     status: 200,
     type: PeopleDto,
-    description: 'People whose name matches, most followed first',
+    description: 'People whose @username matches (never name or email), most followed first',
   })
   @ApiErrors(400)
   async search(@Query() query: PeopleSearchQueryDto): Promise<PeopleResponse> {

@@ -36,7 +36,7 @@ describe('LegalDocument', () => {
   it('has the title as the one h1, the date it takes effect, and the short summary', () => {
     renderDoc();
     expect(screen.getByRole('heading', { level: 1, name: 'Noteikumi' })).toBeInTheDocument();
-    expect(screen.getByText(/^Spēkā no /)).toHaveTextContent('2026');
+    expect(screen.getByText(/^Spēkā no /)).toHaveTextContent('Spēkā no 2026. gada 5. novembra');
     expect(screen.getByRole('heading', { level: 2, name: siteLv.legal.summary })).toBeInTheDocument();
     expect(screen.getByText('Viss ir vienkārši.')).toBeInTheDocument();
   });
@@ -78,9 +78,9 @@ describe('LegalDocument', () => {
     expect(screen.getByRole('columnheader', { name: 'Nosaukums' })).toHaveAttribute('scope', 'col');
   });
 
-  it('lets keyboard users scroll a wide table on a phone: its box is a named, focusable region', () => {
+  it('lets keyboard users scroll a wide table on a phone: its box is a focusable region named by its section', () => {
     renderDoc();
-    const region = screen.getByRole('region', { name: 'Nosaukums, Cik ilgi' });
+    const region = screen.getByRole('region', { name: '2. Kontakti: Nosaukums, Cik ilgi' });
     expect(region).toHaveAttribute('tabindex', '0');
     expect(within(region).getByRole('table')).toBeInTheDocument();
   });

@@ -1,149 +1,108 @@
 'use client';
 
-import { useFormatter, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { ShareButton } from '@/components/catalog/ShareButton';
 import { MessageOwnerButton } from '@/components/chat/MessageOwnerButton';
+import { ProfileMoreMenu } from '@/components/profile/ProfileMoreMenu';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
-import { usePeopleOf } from '@/lib/people/queries';
+import { useFollowersOf } from '@/lib/people/queries';
 import { useSession } from '@/lib/session/SessionProvider';
 import { FollowButton } from './FollowButton';
 import { PersonCard } from './PersonCard';
 
-type List = 'followers' | 'following';
-
-type Figure = { key: string; value: string; label: string; onClick?: () => void };
+/**
+ * On a phone the main buttons share the line equally, smaller in a header under 22rem (a 320px phone), and go
+ * under each other only where their words still do not fit; the round button keeps its place at the end. From a
+ * 32rem header (a computer) they are one compact group sized to their words, on the edge of the name above them
+ * (owner: no stretched bar). Every action is 44px high, a finger's target, the round one 44px across.
+ */
+const ROW = 'flex w-full gap-2 @lg:w-auto @lg:self-start';
+const MAINS =
+  'flex min-w-0 flex-1 flex-wrap gap-2 @lg:flex-none @max-[22rem]:[&_:is(a,button)]:px-2.5 @max-[22rem]:[&_:is(a,button)]:text-xs';
+const MAIN = 'min-h-11 flex-1 whitespace-nowrap @lg:flex-none @lg:px-6';
 
 /**
- * The profile's figures and actions, on the centre axis (owner, 2026-11-29: a thought-through profile with
- * nothing repeated). One row between hairlines with only what has happened — deals, the rating, followers
- * (opens the list), following (opens the list), reviews — and the actions under it: on someone else's
- * profile Follow and Write; on your own Edit profile (Share sits in the card's corner). Your deals, wallet, messages and
- * notifications are the header's and the account menu's, so they are not repeated here.
+ * A profile's actions (owner, 2026-12-11): on someone else's Follow, Message and "⋯" (share, report); on your
+ * own the same row with Edit profile and a round Share in their places (owner: your header is
+ * the one others see, plus the way to edit it). Your deals, wallet and messages live in the header and the
+ * account menu.
  */
-export function ProfileSocial({
+export function ProfileActions({ userId, name }: { userId: string; name: string }) {
+  const t = useTranslations('profile');
+  const { status, user } = useSession();
+
+  // Whose profile this is shows only with the session: until then the row keeps its place, so your own
+  // profile never flashes "Follow".
+  if (status === 'loading') {
+    return (
+      <div className={ROW} aria-hidden="true" data-profile-actions="loading">
+        <span className="bg-ink/10 rounded-pill h-11 flex-1 @lg:w-40 @lg:flex-none" />
+        <span className="bg-ink/10 rounded-pill size-11 shrink-0" />
+      </div>
+    );
+  }
+  if (user?.id === userId) {
+    return (
+      <div className={ROW} data-profile-actions="own">
+        <div className={MAINS}>
+          <Button variant="ghost" href="/settings/profile" className={MAIN}>
+            {t('edit')}
+          </Button>
+        </div>
+        <ShareButton title={name} withoutQuery label={t('share')} />
+      </div>
+    );
+  }
+  return (
+    <div className={ROW} data-profile-actions="other">
+      <div className={MAINS}>
+        <FollowButton userId={userId} name={name} className={MAIN} />
+        <MessageOwnerButton ownerId={userId} label={t('message')} size="md" className={MAIN} />
+      </div>
+      <ProfileMoreMenu userId={userId} name={name} />
+    </div>
+  );
+}
+
+/** Who follows the person, asked for only when opened. */
+export function FollowersDialog({
   userId,
   name,
-  followers,
-  following,
-  reviews,
-  deals,
-  rating = null,
+  open,
+  onClose,
 }: {
   userId: string;
   name: string;
-  followers: number;
-  following: number;
-  reviews: number;
-  deals: number;
-  /** The average of the reviews, when there are any. */
-  rating?: number | null;
+  open: boolean;
+  onClose(): void;
 }) {
-  const t = useTranslations('people');
-  const tp = useTranslations('profile');
-  const format = useFormatter();
-  const { user } = useSession();
-  const mine = user?.id === userId;
-  const [delta, setDelta] = useState(0);
-  const [open, setOpen] = useState<List | null>(null);
-  const people = usePeopleOf(userId, open);
-
-  // Only what has happened is counted (owner, 2026-11-26): no row of zeros on a new person's profile.
-  const figures: Figure[] = [
-    deals > 0 && { key: 'deals', value: format.number(deals), label: tp('deals', { count: deals }) },
-    rating !== null &&
-      rating > 0 && {
-        key: 'rating',
-        value: `${format.number(rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}★`,
-        label: tp('hero.rating'),
-      },
-    followers + delta > 0 && {
-      key: 'followers',
-      value: format.number(followers + delta),
-      label: t('followers', { count: followers + delta }),
-      onClick: () => setOpen('followers'),
-    },
-    following > 0 && {
-      key: 'following',
-      value: format.number(following),
-      label: t('followingCount', { count: following }),
-      onClick: () => setOpen('following'),
-    },
-    reviews > 0 && { key: 'reviews', value: format.number(reviews), label: t('reviews', { count: reviews }) },
-  ].filter((f): f is Figure => Boolean(f));
-
+  const t = useTranslations('profile');
+  const people = useFollowersOf(userId, open);
   return (
-    <div className="flex w-full flex-col items-center gap-6" data-profile-social="">
-      {figures.length > 0 && (
+    <Dialog open={open} onClose={onClose} title={t('followersOf', { name })}>
+      {people.isPending ? (
+        <p className="text-ink/70">{t('loading')}</p>
+      ) : people.isError ? (
+        <div className="flex flex-col items-start gap-4">
+          <p role="alert">{t('followersFailed')}</p>
+          <Button variant="ghost" onClick={() => void people.refetch()}>
+            {t('retry')}
+          </Button>
+        </div>
+      ) : people.data.length === 0 ? (
+        <p className="text-ink/70">{t('noFollowers', { name })}</p>
+      ) : (
+        // A person's card is the list item itself; following a link to a profile closes the list.
         <ul
-          data-profile-figures=""
-          className="border-ink/10 m-0 flex w-full list-none flex-wrap justify-center gap-y-5 border-y p-0 py-5"
+          className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto text-left"
+          onClick={(event) => (event.target as HTMLElement).closest('a') && onClose()}
         >
-          {figures.map((figure) => {
-            const inner = (
-              <>
-                <span className="font-display block text-4xl leading-none font-black tabular-nums">
-                  {figure.value}
-                </span>
-                <span className="text-ink/70 block text-sm font-semibold">{figure.label}</span>
-              </>
-            );
-            return (
-              <li key={figure.key} className="flex w-1/2 justify-center">
-                {figure.onClick ? (
-                  <button
-                    type="button"
-                    onClick={figure.onClick}
-                    className="flex flex-col items-center gap-1.5 rounded-md transition-opacity hover:opacity-70"
-                  >
-                    {inner}
-                  </button>
-                ) : (
-                  <span className="flex flex-col items-center gap-1.5">{inner}</span>
-                )}
-              </li>
-            );
-          })}
+          {people.data.map((person) => (
+            <PersonCard key={person.id} person={person} />
+          ))}
         </ul>
       )}
-      <div className="flex flex-wrap justify-center gap-2">
-        {mine ? (
-          <>
-            <Button href="/settings" size="md">
-              {tp('edit')}
-            </Button>
-          </>
-        ) : (
-          <>
-            <FollowButton userId={userId} name={name} onChange={(on) => setDelta((d) => d + (on ? 1 : -1))} />
-            <MessageOwnerButton ownerId={userId} label={t('write')} size="md" />
-          </>
-        )}
-      </div>
-
-      <Dialog
-        open={open !== null}
-        onClose={() => setOpen(null)}
-        title={open === 'followers' ? tp('followersOf', { name }) : tp('followingOf', { name })}
-      >
-        {people.isPending ? (
-          <p className="text-ink/70">{tp('loading')}</p>
-        ) : (people.data ?? []).length === 0 ? (
-          <p className="text-ink/70">
-            {open === 'followers' ? tp('noFollowers', { name }) : tp('noFollowing', { name })}
-          </p>
-        ) : (
-          // A person's card is the list item itself; following a link to a profile closes the list.
-          <ul
-            className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto text-left"
-            onClick={(event) => (event.target as HTMLElement).closest('a') && setOpen(null)}
-          >
-            {(people.data ?? []).map((person) => (
-              <PersonCard key={person.id} person={person} />
-            ))}
-          </ul>
-        )}
-      </Dialog>
-    </div>
+    </Dialog>
   );
 }

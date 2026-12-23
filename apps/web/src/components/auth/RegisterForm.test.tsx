@@ -14,18 +14,13 @@ vi.mock('@/i18n/navigation', async (importOriginal) => ({
   useRouter: () => ({ replace, push: vi.fn(), refresh: vi.fn() }),
 }));
 
-function renderRegister(
-  routes: FakeRoutes,
-  locale: 'en' | 'lv' = 'en',
-  next: string | null = null,
-  theme: 'system' | 'light' | 'dark' = 'system',
-) {
+function renderRegister(routes: FakeRoutes, locale: 'en' | 'lv' = 'en', next: string | null = null) {
   const { client, calls } = fakeApi({
     ...meRoute(null),
     'GET /api/v1/auth/providers': { status: 200, body: { google: false, phone: false } },
     ...routes,
   });
-  renderWithSession(<RegisterForm next={next} />, { client, locale, hasSession: false, theme });
+  renderWithSession(<RegisterForm next={next} />, { client, locale, hasSession: false });
   return calls;
 }
 
@@ -139,30 +134,7 @@ describe('RegisterForm', () => {
     expect(screen.getByText(`${en.auth.strength.label}: ${en.auth.strength.strong}`)).toBeInTheDocument();
   });
 
-  it('keeps the theme the visitor chose before signing up, in the new profile too', async () => {
-    const user = userEvent.setup();
-    const calls = renderRegister(
-      {
-        'POST /api/v1/auth/register': { status: 201, body: { user: testUser({ theme: 'system' }) } },
-        'PATCH /api/v1/me': { status: 200, body: { user: testUser({ theme: 'dark' }) } },
-      },
-      'en',
-      null,
-      'dark',
-    );
-
-    await fillIdentity(user, en);
-    await user.type(screen.getByLabelText(en.auth.fields.email), 'anna@mail.lv');
-    await user.type(screen.getByLabelText(en.auth.fields.password), 'correct horse battery');
-    await user.click(screen.getByRole('button', { name: en.auth.register.submit }));
-
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/verify-identity?next=%2F'));
-    expect(calls.find((c) => c.method === 'PATCH' && c.path === '/api/v1/me')?.body).toEqual({
-      theme: 'dark',
-    });
-  });
-
-  it('does not touch the profile theme when the visitor follows the system', async () => {
+  it('signs up without a second profile save: one light theme, nothing to carry over (owner, 2026-12-09)', async () => {
     const user = userEvent.setup();
     const calls = renderRegister({
       'POST /api/v1/auth/register': { status: 201, body: { user: testUser() } },

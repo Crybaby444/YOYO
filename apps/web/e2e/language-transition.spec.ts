@@ -104,12 +104,13 @@ async function transitionEnded(page: Page) {
 
 const recorded = (page: Page) => page.evaluate(() => (window as unknown as { __vt: Recorded[] }).__vt);
 
-async function switchTo(page: Page, from: string, to: string) {
-  await page
-    .locator('[data-site-header]')
-    .getByRole('button', { name: new RegExp(`^${from}: `) })
-    .click();
-  await page.locator('[data-site-header]').getByRole('menuitemradio', { name: to }).click();
+/**
+ * On a phone the languages are links in the phone menu (owner, 2026-12-10): open it with the bar's
+ * menu button (named in the page language) and pick the link of `to` (a language code).
+ */
+async function switchTo(page: Page, openMenu: string, to: string) {
+  await page.locator('[data-site-header]').getByRole('button', { name: openMenu, exact: true }).click();
+  await page.locator(`[data-phone-menu] a[hreflang="${to}"]`).click();
 }
 
 function expectStill(run: Recorded) {
@@ -155,14 +156,14 @@ function expectStill(run: Recorded) {
 
 test('at the top of a page: the header stays still while the language changes', async ({ page }) => {
   await recordTransitions(page);
-  await page.goto('/login');
+  await page.goto('/forgot-password');
   await fontsReady(page);
   expect(await page.evaluate(() => typeof document.startViewTransition)).toBe('function');
 
-  await switchTo(page, 'Language', 'Русский');
+  await switchTo(page, 'Open the menu', 'ru');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await transitionEnded(page);
-  await switchTo(page, 'Язык', 'Latviešu');
+  await switchTo(page, 'Открыть меню', 'lv');
   await expect(page.locator('html')).toHaveAttribute('lang', 'lv');
   await transitionEnded(page);
 
@@ -179,16 +180,29 @@ test('at the bottom of a long page, to a shorter one: same scroll for both captu
   await page.goto('/ru/styleguide');
   await fontsReady(page);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  // The header slides away while scrolling down; a person scrolls back up a little to reach the menu
+  // button in it (phones switch the language in the phone menu: owner).
+  const header = page.locator('[data-site-header]');
+  // Two frames apart, so the header's scroll watcher (one reading per frame) sees down, then up.
+  const twoFrames = () =>
+    page.evaluate(
+      () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+    );
+  await twoFrames();
+  await page.evaluate(() => window.scrollBy(0, -60));
+  await twoFrames();
+  await expect.poll(async () => (await header.boundingBox())?.y).toBe(0);
+  // Its slide back is over (endless animations of the style guide's demos do not count).
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity),
+  );
   const bottom = await page.evaluate(() => scrollY);
   expect(bottom).toBeGreaterThan(400);
 
-  // With the keyboard, so nothing scrolls the header into view first.
-  await page
-    .locator('[data-site-header] [data-language-focus="menu-button"]')
-    .evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Home');
-  await page.keyboard.press('Enter');
+  await header.locator('[data-phone-menu-button]').click();
+  await page.locator('[data-phone-menu] a[hreflang="en"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await transitionEnded(page);
 

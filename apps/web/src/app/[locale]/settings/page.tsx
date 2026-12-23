@@ -1,24 +1,10 @@
-'use client';
+import { setRequestLocale } from 'next-intl/server';
+import { SettingsIndex } from '@/components/settings/SettingsIndex';
 
-import { useTranslations } from 'next-intl';
-import { IdentityCheck } from '@/components/identity/IdentityCheck';
-import { ProfileForm } from '@/components/settings/ProfileForm';
-import { SettingsSection } from '@/components/settings/SettingsSection';
-import { useSession } from '@/lib/session/SessionProvider';
+type Props = { params: Promise<{ locale: string }> };
 
-export default function ProfileSettingsPage() {
-  const { user } = useSession();
-  const t = useTranslations('identityCheck');
-  // RequireSession (settings/layout) renders this only for a signed-in user.
-  if (!user) return null;
-  return (
-    <div className="stack-sheets">
-      <ProfileForm key={user.id} user={user} />
-      <div id="identity" className="scroll-mt-28">
-        <SettingsSection title={t('title')} intro={t('intro')}>
-          <IdentityCheck />
-        </SettingsSection>
-      </div>
-    </div>
-  );
+/** /settings: the phone's list of sections; a laptop opens Profile (SettingsIndex). */
+export default async function SettingsPage({ params }: Props) {
+  setRequestLocale((await params).locale);
+  return <SettingsIndex />;
 }

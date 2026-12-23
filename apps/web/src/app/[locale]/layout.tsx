@@ -4,7 +4,14 @@ import { currentCountry } from '@/lib/country/server';
 import { Suspense } from 'react';
 import { PageCounter } from '@/components/analytics/PageCounter';
 import { AdminOnly } from '@/lib/session/AdminOnly';
-import { LOCALES, parseThemePreference, THEME_COOKIE, type Locale } from '@yoyo/shared';
+import {
+  LOCALES,
+  parseThemePreference,
+  SESSION_HINT_COOKIE,
+  THEME_COOKIE,
+  type Locale,
+  type ThemePreference,
+} from '@yoyo/shared';
 import { ProfileIncompleteBanner } from '@/components/auth/ProfileIncompleteBanner';
 import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
@@ -16,12 +23,13 @@ import type { ReactNode } from 'react';
 import { DropCursor } from '@/components/motion/DropCursor';
 import { freshLoadScript } from '@/components/motion/fresh-load';
 import { PageFlood } from '@/components/motion/PageFlood';
-import { themeInitScript } from '@/components/theme/theme-script';
-import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { KeepTitle } from '@/components/layout/KeepTitle';
 import { LanguageSuggestion } from '@/components/layout/LanguageSuggestion';
 import { Chrome } from '@/components/layout/Chrome';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
+import { GROUND } from '@/components/theme/ground';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { SyncThemeWithProfile } from '@/components/theme/use-theme-choice';
 import { ToastProvider } from '@/components/ui/Toast';
 import { routing } from '@/i18n/routing';
@@ -29,14 +37,10 @@ import { CONTENT_LOCALE_HEADER } from '@/lib/page-headers';
 import { QueryProvider } from '@/lib/session/QueryProvider';
 import { SessionProvider } from '@/lib/session/SessionProvider';
 import { SITE_URL } from '@/lib/site';
-import { fontVariables } from '@/styles/fonts';
+import '@/styles/fonts';
 import '../globals.css';
 import { Analytics, validGaId } from '@/components/analytics/Analytics';
 import { ConsentBanner } from '@/components/analytics/ConsentBanner';
-
-/** Before the first paint: no home loader for automation (CI) or reduced motion (globals.css). */
-const NO_LOADER =
-  ";try{if(navigator.webdriver||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-no-loader','')}catch(e){}";
 
 type LocaleParams = { params: Promise<{ locale: string }> };
 
@@ -44,13 +48,34 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f1e6' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0b0e' },
-  ],
-  viewportFit: 'cover',
-};
+/** The person's theme choice from the `yoyo-theme` cookie; no cookie (or anything unknown) = follow the device. */
+async function themePreference(): Promise<ThemePreference> {
+  return parseThemePreference((await cookies()).get(THEME_COOKIE)?.value);
+}
+
+/** Whether this request carries the session hint cookie (a session may exist; SessionProvider `hinted`). */
+async function sessionHinted(): Promise<boolean> {
+  return (await cookies()).has(SESSION_HINT_COOKIE);
+}
+
+/**
+ * The browser bar and the form controls follow the theme: one colour for an explicit choice,
+ * else the light/dark pair, which the browser picks from the OS itself.
+ */
+export async function generateViewport(): Promise<Viewport> {
+  const preference = await themePreference();
+  return {
+    themeColor:
+      preference === 'system'
+        ? [
+            { media: '(prefers-color-scheme: light)', color: GROUND.light },
+            { media: '(prefers-color-scheme: dark)', color: GROUND.dark },
+          ]
+        : GROUND[preference],
+    colorScheme: preference === 'system' ? 'light dark' : preference,
+    viewportFit: 'cover',
+  };
+}
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const { locale } = await params;
@@ -72,24 +97,24 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  // An explicit choice is rendered by the server; "system" is resolved by the head script.
-  const preference = parseThemePreference((await cookies()).get(THEME_COOKIE)?.value);
-  const serverTheme = preference === 'system' ? undefined : preference;
   // An item page is in the item's own language (the proxy names it); the header, the footer and the
   // page's own words keep the interface language (`lang` on them).
   const content = (await headers()).get(CONTENT_LOCALE_HEADER);
   const htmlLang = content && (LOCALES as readonly string[]).includes(content) ? (content as Locale) : locale;
+  // An explicit choice is in the server HTML (no flash, works without JS); "system" sets nothing and CSS
+  // (`color-scheme: light dark`, tokens.css) follows the OS. No inline theme script.
+  const theme = await themePreference();
 
   return (
-    <html lang={htmlLang} className={fontVariables} data-theme={serverTheme} suppressHydrationWarning>
+    <html lang={htmlLang} data-theme={theme === 'system' ? undefined : theme} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript + freshLoadScript + NO_LOADER }} />
+        <script dangerouslySetInnerHTML={{ __html: freshLoadScript }} />
       </head>
       <body className="text-ink flex min-h-dvh flex-col">
         <NextIntlClientProvider messages={clientMessages(await getMessages())}>
           <QueryProvider>
-            <SessionProvider>
-              <ThemeProvider initialPreference={preference}>
+            <SessionProvider hinted={await sessionHinted()}>
+              <ThemeProvider initialPreference={theme}>
                 <ToastProvider>
                   <SyncThemeWithProfile />
                   <ServiceWorker />
@@ -111,6 +136,7 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
                   <Suspense fallback={null}>
                     <PageCounter />
                   </Suspense>
+                  <KeepTitle />
                   <DropCursor />
                   <PageFlood />
                   <LanguageSuggestion />

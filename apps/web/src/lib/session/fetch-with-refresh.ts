@@ -1,3 +1,5 @@
+import { withTimeLimit } from './time-limit';
+
 const REFRESH_PATH = '/api/v1/auth/refresh';
 const AUTH_PREFIX = '/api/v1/auth/';
 const LOCK_NAME = 'yoyo-refresh';
@@ -120,5 +122,7 @@ export function createFetchWithRefresh(baseFetch: Fetch = (...args) => globalThi
   return { fetchWithRefresh, refreshOnce, onSessionLost };
 }
 
-/** The app-wide instance (the browser API client uses it; SessionProvider listens to onSessionLost). */
-export const { fetchWithRefresh, refreshOnce, onSessionLost } = createFetchWithRefresh();
+/** The app-wide instance, which does not wait for ever (the browser API client uses it; SessionProvider listens to onSessionLost). */
+export const { fetchWithRefresh, refreshOnce, onSessionLost } = createFetchWithRefresh(
+  withTimeLimit((...args) => globalThis.fetch(...args)),
+);

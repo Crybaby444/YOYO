@@ -6,7 +6,7 @@ import { myProfileHref } from '@/lib/profile/links';
 import { useSession } from '@/lib/session/SessionProvider';
 
 /** Sends a signed-in person to a tab of their own profile; anyone else to sign in. */
-export function ToMyProfile({ tab, status }: { tab: string; status?: string }) {
+export function ToMyProfile({ tab, status }: { tab: 'items' | 'shops'; status?: string }) {
   const { user, status: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();

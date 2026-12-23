@@ -6,6 +6,7 @@ import { ApiStatus } from '@/components/ApiStatus';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { Mark } from '@/components/brand/Mark';
 import { Marquee } from '@/components/ui/Marquee';
+import { TrustRows } from '@/components/trust/TrustRows';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { displayFit } from '@/lib/display-fit';
 import { MotionDemos } from './MotionDemos';
@@ -24,7 +25,6 @@ const SURFACES = [
 ] as const;
 
 const STICKER_SWATCHES = [
-  ['Electric Blue', '--sticker-blue', '#4da2ff'],
   ['Mint Pop', '--sticker-mint', '#55db9c'],
   ['Lavender', '--sticker-lavender', '#e9ccff'],
   ['Ember', '--sticker-ember', '#fb4903'],
@@ -146,8 +146,28 @@ export default async function StyleguidePage({ params }: { params: Promise<{ loc
 
         <MotionDemos />
 
+        {/* The three ways the promises are shown; variant names are identifiers, shown as-is. */}
+        <div id="trust">
+          <Section title={t('trust')}>
+            <div className="flex flex-col gap-10">
+              <div data-trust-demo="rows" className="max-w-read flex flex-col gap-4">
+                <p className="type-caption text-ink/70">variant=&quot;rows&quot;</p>
+                <TrustRows variant="rows" />
+              </div>
+              <div data-trust-demo="tiles" className="flex flex-col gap-4">
+                <p className="type-caption text-ink/70">variant=&quot;tiles&quot;</p>
+                <TrustRows variant="tiles" />
+              </div>
+              <div data-trust-demo="line" className="flex flex-col gap-4">
+                <p className="type-caption text-ink/70">variant=&quot;line&quot;</p>
+                <TrustRows variant="line" />
+              </div>
+            </div>
+          </Section>
+        </div>
+
         <Section title={t('marquee')}>
-          <div className="-mx-4 sm:-mx-8">
+          <div className="-mx-5 sm:-mx-8">
             <Marquee items={[t('marqueeItem1'), t('marqueeItem2'), t('marqueeItem3'), t('marqueeItem4')]} />
           </div>
         </Section>

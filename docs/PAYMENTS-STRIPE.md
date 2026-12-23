@@ -36,4 +36,9 @@ Keys go into `.env.deploy` and the hosts' settings only — never into the repos
 - **The wallet (audit M1).** A balance people top up and withdraw is e-money: with Stripe it must be
   the owner's Connect balance (Stripe holds it), not a Yoyo-held top-up wallet. Renters should pay per
   deal (rent + fee + deposit) instead of topping up. Confirm the set-up with an EU payments lawyer.
+- **A charge must not be lost when the database is away.** `BookingsService.act` (PAY) and
+  `WalletService.topUp` charge the card first. If the payment cannot be saved and the database is still unreachable,
+  `giveBack` cannot record the refund: the charge stays only at the provider, and nothing in Yoyo knows about it.
+  Good to do with it: when the payment was saved and only the database's answer was lost, answer with the paid deal or
+  top-up. Today the person gets a 500; the charge is not refunded, because `Payment.providerRef` is unique.
 - **Invoices / receipts** with the company's details for Yoyo's fee.

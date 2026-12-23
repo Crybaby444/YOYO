@@ -10,13 +10,13 @@ type StatusBadgeProps = {
 };
 
 /**
- * The tones differ by line and fill, with the icon and the words: a deal under way is filled with the blue
- * (owner, 2026-11-28: a third colour), a dispute carries the one red, the rest stay ink.
+ * The tones differ by line and fill, with the icon and the words: a deal under way is filled with the accent
+ * (ink; owner, 2026-12-10: black accent), a dispute carries the one red, the rest stay ink.
  */
 const TONE: Record<StatusTone, string> = {
   requested: 'border-ink border-dashed text-ink',
   active: 'border-accent bg-accent text-accent-fg',
-  deposit: 'border-ink bg-mist text-ink',
+  deposit: 'border-ink bg-ink/10 text-ink',
   dispute: 'border-[var(--danger)] text-ink [&_svg]:text-[var(--danger)]',
   completed: 'border-ink text-ink',
   cancelled: 'border-ink/30 text-ink/75',

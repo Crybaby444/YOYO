@@ -47,7 +47,7 @@ const ART: Record<StickerKind, ReactNode> = {
   bolt: (
     <>
       <rect x="8" y="8" width="64" height="64" rx="18" fill="var(--sticker-ember)" {...OUTLINE} />
-      <path d="M44 15 23 44h15l-4 21 23-31H42z" fill="#fff" {...OUTLINE} strokeLinejoin="round" />
+      <path d="M44 15 23 44h15l-4 21 23-31H42z" fill="#f4f1e6" {...OUTLINE} strokeLinejoin="round" />
     </>
   ),
   star: (
@@ -61,8 +61,8 @@ const ART: Record<StickerKind, ReactNode> = {
   yoyo: (
     <>
       <path d="M40 2v20" {...OUTLINE} strokeWidth={2} strokeLinecap="round" />
-      <circle cx="40" cy="46" r="30" fill="var(--sticker-blue)" {...OUTLINE} />
-      <circle cx="40" cy="46" r="11" fill="#fff" {...OUTLINE} />
+      <circle cx="40" cy="46" r="30" fill="var(--chrome)" {...OUTLINE} />
+      <circle cx="40" cy="46" r="11" fill="#f4f1e6" {...OUTLINE} />
     </>
   ),
   shield: (
@@ -76,7 +76,7 @@ const ART: Record<StickerKind, ReactNode> = {
       <path
         d="M28 40l8 8 16-17"
         fill="none"
-        stroke="#fff"
+        stroke="#f4f1e6"
         strokeWidth={6}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -86,7 +86,7 @@ const ART: Record<StickerKind, ReactNode> = {
   tag: (
     <>
       <path d="M8 40L38 10h32v32L40 72z" fill="var(--sticker-sun)" {...OUTLINE} strokeLinejoin="round" />
-      <circle cx="57" cy="23" r="6" fill="#fff" {...OUTLINE} />
+      <circle cx="57" cy="23" r="6" fill="#f4f1e6" {...OUTLINE} />
       <path d="M30 46l10-10M36 52l10-10" {...OUTLINE} strokeWidth={4} strokeLinecap="round" />
     </>
   ),
@@ -99,7 +99,7 @@ const ART: Record<StickerKind, ReactNode> = {
         strokeLinejoin="round"
       />
       <circle cx="26" cy="40" r="17" fill="var(--sticker-lavender)" {...OUTLINE} />
-      <circle cx="22" cy="40" r="6" fill="#fff" {...OUTLINE} />
+      <circle cx="22" cy="40" r="6" fill="#f4f1e6" {...OUTLINE} />
     </>
   ),
   heart: (

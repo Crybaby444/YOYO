@@ -56,4 +56,15 @@ test('after a completed deal both sides review each other; blind until both wrot
   await expect(renter.page.getByRole('heading', { name: r.itemHeading })).toBeVisible();
   await expect(renter.page.getByText('Clear instructions, the stove worked perfectly.')).toBeVisible();
   await expect(renter.page.getByRole('img', { name: '4 of 5' }).first()).toBeVisible();
+
+  // The owner's profile opens with the rating card, which leads into the Reviews tab.
+  const profile = renter.page.locator(`a[href*="/u/"]`, { hasText: owner.handle }).first();
+  await profile.click();
+  const card = renter.page.locator('[data-rating-card]');
+  await expect(card.getByText(/Clear instructions, the stove worked perfectly\./)).toBeVisible();
+  await expect(card).toContainText('1 deal');
+  await card.getByRole('button', { name: 'Rated 5.0 out of 5, 1 review' }).press('Enter');
+  const panel = renter.page.getByRole('tabpanel', { name: /^Reviews/ });
+  await expect(panel).toBeFocused();
+  await expect(panel.getByText('Clear instructions, the stove worked perfectly.')).toBeVisible();
 });

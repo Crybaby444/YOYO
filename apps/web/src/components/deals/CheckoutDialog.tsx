@@ -112,7 +112,7 @@ export function CheckoutDialog({
   return (
     <Dialog open={open} onClose={() => !pending && onClose()} title={t('title')} wide>
       <div className="flex flex-col gap-5" data-checkout="">
-        <dl className="bg-mist rounded-media flex flex-col gap-2 p-4 text-base">
+        <dl className="border-ink/15 rounded-media flex flex-col gap-2 border p-4 text-base">
           <div className="flex justify-between gap-3">
             <dt>{tm('rent')}</dt>
             <dd className="font-bold tabular-nums">{money(q.rentCents)}</dd>
@@ -136,7 +136,7 @@ export function CheckoutDialog({
             <label
               key={value}
               className={`rounded-media ease-yoyo flex min-h-12 cursor-pointer items-center gap-3 border px-4 py-3 transition-[background-color,transform] duration-150 active:scale-[0.99] ${
-                chosen === value ? 'border-ink/15 bg-mist text-ink' : 'border-ink/40 hover:border-ink'
+                chosen === value ? 'border-ink ring-ink text-ink ring-1' : 'border-ink/40 hover:border-ink'
               }`}
             >
               <input
@@ -149,7 +149,7 @@ export function CheckoutDialog({
                   setError(null);
                 }}
                 disabled={pending}
-                className="size-4 accent-black"
+                className="accent-ink size-4"
               />
               <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3">
                 <span className="font-bold">{value === 'WALLET' ? t('wallet') : t('card')}</span>

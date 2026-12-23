@@ -1,15 +1,16 @@
 {
   "pages": {
     "home": {
-      "title": "Yoyo — rent things from people nearby",
-      "description": "Rent things for a day or a week from people near you, and earn from what you rarely use. A contract before paying and a deposit that comes back."
+      "title": "Yoyo — rent things from people in the Baltics",
+      "description": "Rent tools, cameras and sports gear from people in Latvia, Lithuania and Estonia, or lend your own. A contract and a deposit held by Yoyo in every deal."
     },
     "howItWorks": {
-      "title": "How renting works"
+      "title": "How Yoyo works: renting and lending step by step",
+      "description": "Request, contract, payment, handover, return: how a rental on Yoyo goes, who does what and when the rent and the deposit move."
     },
     "faq": {
-      "title": "Questions and answers",
-      "description": "Short, honest answers about renting and lending on Yoyo: money, the deposit, safety, your account and your data."
+      "title": "Questions about renting and lending on Yoyo",
+      "description": "The deposit, payment, handover, damage, your account and ID: answers about renting and lending things on Yoyo."
     },
     "terms": {
       "title": "Terms of service",
@@ -21,19 +22,15 @@
     },
     "cookies": {
       "title": "Cookies",
-      "description": "Yoyo uses only the cookies the site needs to work: no advertising, no tracking. Here is the full list."
-    },
-    "whatIs": {
-      "title": "What is Yoyo: rent from people nearby, lend what you rarely use",
-      "description": "A marketplace between people across the euro area: rent things for a day or a week, or lend yours and earn. A contract signed by both, a deposit that comes back."
+      "description": "Cookies the site needs to work, and Google Analytics only if you allow it. The full list."
     }
   },
   "footer": {
-    "tagline": "Rent it, use it, bring it back. Things come home like a yo-yo.",
+    "tagline": "Rent it, use it, bring it back.",
     "pagesLabel": "Site pages",
     "links": {
       "catalog": "Catalog",
-      "whatIsYoyo": "What is Yoyo",
+      "howItWorks": "How it works",
       "faq": "Questions and answers",
       "terms": "Terms of service",
       "privacy": "Privacy policy",
@@ -42,289 +39,194 @@
     "languageLabel": "Site language",
     "copyright": "© {year} Yoyo. Rentals between people in the Baltics."
   },
-  "landing": {
-    "hero": {
-      "line": "Rent from people nearby. Lend what you rarely use. Everything comes back."
-    },
-    "night": {
-      "rent": "Take it",
-      "use": "Lend it",
-      "back": "Get it back",
-      "line": "Most things sit still most of the time. On Yoyo they go out to someone nearby, do their job, and come back.",
-      "catalog": "Open the catalog"
-    },
-    "what": {
-      "label": "What is Yoyo",
-      "statement": "Yoyo is a marketplace between people. Take what you need for as long as you need it, lend what you rarely use, and everything finds its way back."
-    },
-    "finale": {
-      "line1": "It always",
-      "line2": "comes back.",
-      "home": "Back to Yoyo"
-    },
-    "people": {
-      "title": "People, not a warehouse",
-      "lead": "Everyone on Yoyo has a face: a public profile, reviews from finished deals, followers and shops of their own things.",
-      "profile": {
-        "title": "Profiles you can follow",
-        "body": "Reviews come only from real deals. Follow the people whose things you like.",
-        "follow": "Follow"
-      },
-      "shop": {
-        "title": "Shops of your own",
-        "body": "Gather your things into collections: a workshop, a camping kit, a party box."
-      },
-      "chat": {
-        "title": "Messages and deal chats",
-        "body": "Write to anyone from their profile. Every deal has its own chat beside the contract.",
-        "ask": "Is it free on Saturday?",
-        "answer": "Yes, book it."
-      }
-    },
-    "sides": {
-      "title": "Two sides. One Yoyo.",
-      "lead": "The same deal, seen from each end of the string. Pick your side and walk through it.",
-      "switch": "Whose side",
-      "rent": {
-        "tab": "I need something",
-        "cta": "Find something",
-        "shield": {
-          "title": "What protects you",
-          "a": "Nothing is charged before both of you sign.",
-          "b": "Photos in the deal show the state it left in.",
-          "c": "If you disagree about damage, Yoyo decides."
-        }
-      },
-      "lend": {
-        "tab": "I have something",
-        "cta": "Lend an item",
-        "shield": {
-          "title": "What protects you",
-          "a": "A deposit you set covers the thing while it is out.",
-          "b": "A signed contract with the renter’s name.",
-          "c": "Reviews from real deals, before you accept anyone."
-        }
-      }
-    },
-    "inside": {
-      "title": "Also on Yoyo",
-      "lead": "The small things that make it easy, every day.",
-      "live": {
-        "title": "Updates as they happen",
-        "body": "Requests, signatures and messages show up without reloading, with notifications."
-      },
-      "map": {
-        "title": "Districts and a map",
-        "body": "Search by district and see where to pick the thing up."
-      },
-      "favorites": {
-        "title": "Favourites",
-        "body": "Save things with a heart and come back to them later."
-      },
-      "wallet": {
-        "title": "A wallet",
-        "body": "Rent you earn lands in your Yoyo wallet; you can pay from it too."
-      }
-    }
-  },
-  "howItWorks": {
+  "howItWorksPage": {
     "title": "How it works",
-    "lead": "Renting on Yoyo takes a few clear steps, and both sides always see which step a deal is at and what comes next.",
-    "renter": {
-      "heading": "Renting an item",
-      "steps": {
-        "find": {
-          "title": "Find the item",
-          "body": "Search by what you need and where. Each listing shows the price per day, the deposit, the owner's rules and the days it is free."
-        },
+    "lead": "From the request to the deposit coming back: who does what, by when, and when money moves.",
+    "switchLabel": "Renting or lending",
+    "rent": {
+      "tab": "Renting",
+      "heading": "Renting",
+      "lead": "You choose the days, sign, pay, take it and bring it back.",
+      "stepsLabel": "Renting in four steps",
+      "facts": {
         "request": {
-          "title": "Send a request",
-          "body": "Pick whole days and send a request, with a message if you like. The owner has {requestHours} hours to accept; after that the request expires and nothing is charged. If the price feels high, offer your own: the owner answers within 24 hours."
-        },
-        "contract": {
-          "title": "Sign the contract",
-          "body": "Yoyo prepares a rental contract with both names, the item, the dates, the price, the deposit and the rules. You sign it first, then the owner; nothing is paid before both signatures."
+          "a": "You can offer your own price, from half the listed one.",
+          "b": "Until you pay, nothing leaves your card."
         },
         "pay": {
-          "title": "Pay the rent and the deposit",
-          "body": "You pay the rent plus a {fee}% service fee. The deposit is frozen for the rental, not handed to the owner."
+          "a": "The contract names you both, the item, the days, the price, the deposit and the rules.",
+          "b": "Unpaid after {paymentHours} hours, the booking lapses and the days free up."
         },
         "handover": {
-          "title": "Meet and take it",
-          "body": "Agree on a time and place in the chat. When you take the item, you both mark the handover."
+          "a": "Only the owner’s district is public; you agree the exact place in the chat.",
+          "b": "Add photos of the item’s condition: if you disagree later, an admin looks at them."
         },
         "return": {
-          "title": "Bring it back",
-          "body": "Return it by the last day and you both mark the return. Once the owner confirms all is well, the whole deposit comes back to you."
+          "a": "Mark the return in Yoyo; the owner confirms it.",
+          "b": "No word from the owner within {checkHours} hours means all is well."
         }
       }
     },
-    "owner": {
-      "heading": "Lending an item",
-      "steps": {
-        "list": {
-          "title": "Create a listing",
-          "body": "Add photos, a title, the category, a price per day, an optional discount from 7 days, a deposit and your rules. Only the district is shown publicly, never your address."
-        },
-        "review": {
-          "title": "Wait for the check",
-          "body": "A person reviews every new listing. If something needs fixing, you get the reason and can correct it."
-        },
-        "accept": {
-          "title": "Answer requests",
-          "body": "You see who is asking and for which days. Accept within {requestHours} hours, or decline."
-        },
-        "handover": {
-          "title": "Hand it over",
-          "body": "Meet the renter, photograph the item's condition and mark the handover. The rent is yours once the handover is confirmed."
-        },
-        "check": {
-          "title": "Check it when it is back",
-          "body": "You have {checkHours} hours to press “All good” or report damage with a description and photos. If you do nothing, the item counts as fine."
-        }
-      }
+    "promise": {
+      "heading": "What every deal has"
     },
     "deposit": {
-      "heading": "The deposit rule",
-      "lead": "The deposit follows one rule, the same for everyone:",
-      "fine": "All good: the whole deposit goes back to the renter.",
-      "agreed": "Damage, and the renter agrees: the whole deposit goes to the owner.",
-      "disputed": "Damage, and the renter disagrees: our team looks at the photos from the handover and the return, the chat and the history of the deal, and decides who gets the deposit.",
-      "timeouts": "So that no deposit gets stuck: if the owner does not check the item within {checkHours} hours, it counts as fine, and if the renter does not answer a damage report within {checkHours} hours, our team takes it over.",
-      "notReturned": "If an item is not returned after the last day, the owner can open a dispute and our team takes it from there."
+      "heading": "The deposit",
+      "covers": {
+        "title": "What it covers",
+        "body": "Damage, or the item not coming back. The owner sets the amount; you see it before you ask. Yoyo holds it for the whole rental.",
+        "note": "There is no insurance: the deposit is the protection."
+      },
+      "claim": {
+        "title": "How a claim works",
+        "check": "After the return the owner has {checkHours} hours to press “All good” or report damage with photos.",
+        "fine": "All good, or no word from the owner in time: the whole deposit comes back.",
+        "agreed": "Damage, and the renter agrees: the deposit goes to the owner.",
+        "disputed": "Damage, and the renter disagrees or does not answer within {checkHours} hours: a Yoyo admin looks at the photos from the handover and the return, the chat and the deal’s history, and decides."
+      }
     },
-    "cancel": {
-      "heading": "Changing your mind",
-      "body": "Either side can cancel a deal until the item is handed over. If it was already paid, the renter gets back the rent, the fee and the deposit. After the handover there is no cancelling: the item is returned and the deal closes as usual."
+    "lend": {
+      "tab": "Lending",
+      "heading": "Lending",
+      "lead": "List what you rarely use. You decide who rents it and when.",
+      "stepsLabel": "Lending in four steps",
+      "facts": {
+        "list": {
+          "a": "Before your first listing, a moderator checks your ID once.",
+          "b": "Hide the listing whenever you need the item yourself."
+        },
+        "answer": {
+          "a": "Only renters with a checked ID can ask.",
+          "b": "A request you do not answer within {requestHours} hours expires."
+        },
+        "handover": {
+          "a": "Pay out from your Yoyo wallet to a euro-area bank account.",
+          "b": "Add photos of the item’s condition at the handover."
+        },
+        "return": {
+          "a": "Damage report: the renter has {checkHours} hours to accept or dispute it.",
+          "b": "In a dispute an admin looks at the photos, the chat and the deal, and decides."
+        }
+      },
+      "fee": {
+        "title": "Money",
+        "keep": "Listing is free. You receive the whole rent.",
+        "percent": "The renter pays a {percent}% service fee on top.",
+        "welcome": "No fee in a new account’s first {days, plural, one {# day} other {# days}}."
+      },
+      "cta": "Lend an item"
     },
-    "reviews": {
-      "heading": "Reviews",
-      "body": "When a deal closes, both sides have {reviewDays} days to rate each other from 1 to 5 stars and write a few words. The renter also rates the item. Only real deals can be reviewed."
-    },
-    "today": {
-      "heading": "Where Yoyo is today",
-      "body": "We are opening Yoyo step by step, so some of these steps arrive on the site later than others. Until online payment is live, no money moves through Yoyo, and the deal screen will always say so plainly."
-    },
-    "cta": {
-      "title": "Ready when you are",
-      "faq": "Read the FAQ"
-    },
-    "rulesTitle": "The rules of every deal",
-    "rulesLead": "One set of rules for both sides. The site keeps them, so nobody has to remember."
+    "faq": {
+      "heading": "Questions from owners",
+      "all": "All questions"
+    }
   },
   "faq": {
     "title": "Questions and answers",
-    "lead": "Short, honest answers. If yours is not here, write to us.",
-    "askUs": "Still wondering? Write to <mail>{email}</mail>.",
+    "lead": "If your question is not here, write to <mail>{email}</mail>.",
+    "beforeYouWrite": "Before you write: <link>most answers are here</link>.",
+    "navLabel": "Topics",
     "groups": {
-      "renting": {
-        "title": "Renting",
-        "items": {
-          "who": {
-            "q": "Who can rent on Yoyo?",
-            "a": "Anyone aged 18 or over with a confirmed email address. One account works both ways: you can rent and lend from the same profile."
-          },
-          "days": {
-            "q": "Can I rent something for a few hours?",
-            "a": "No, rentals count in whole days. You pick the first and the last day, and both count."
-          },
-          "offer": {
-            "q": "Can I offer my own price?",
-            "a": "Yes. Pick the days on the item's page and press “Offer your price”. The owner accepts or declines within 24 hours. You can offer from half the listed price. An accepted price goes straight into your request for those days. Until the owner answers, the days stay open to others."
-          },
-          "meet": {
-            "q": "How do I get the item?",
-            "a": "You meet the owner in person, at a time and place you agree on in the chat. Yoyo does not deliver. Only the owner's district is public; the exact spot is up to the two of you."
-          },
-          "longer": {
-            "q": "What if I need it for longer?",
-            "a": "Ask the owner in the chat before the last day. Extra days are a new request, so the calendar stays right for everyone."
-          }
-        }
+      "finding": {
+        "title": "Finding a thing"
       },
-      "lending": {
-        "title": "Lending",
-        "items": {
-          "what": {
-            "q": "What can I lend?",
-            "a": "Things you own, or are allowed to rent out, that are safe and legal to use. Weapons, illegal, stolen or counterfeit goods, hazardous substances and animals are not allowed. The full list is in the terms of service."
-          },
-          "price": {
-            "q": "How do I choose the price and the deposit?",
-            "a": "You set both. A fair price per day is usually a small part of what the item costs new. The deposit should cover a repair or a replacement if something goes wrong."
-          },
-          "hidden": {
-            "q": "Why is my listing not visible yet?",
-            "a": "A person checks every new listing before it appears. If something needs changing, you get the reason and can fix it."
-          },
-          "decline": {
-            "q": "Do I have to accept every request?",
-            "a": "No. You decide who rents your things. A request you do not answer within 24 hours simply expires."
-          }
-        }
+      "requests": {
+        "title": "Requests & payment"
       },
-      "money": {
-        "title": "Money and the deposit",
-        "items": {
-          "cost": {
-            "q": "How much does Yoyo cost?",
-            "a": "Creating an account and listing items is free. The renter pays a 10% service fee on top of the rent. Owners pay no fee. In the first 30 days after you sign up, you pay no service fee."
-          },
-          "payNow": {
-            "q": "Can I already pay through Yoyo?",
-            "a": "Yes. You book the days, both sign the contract, and you pay the rent, the service fee and the deposit by card on Yoyo. For now payments run in test mode: the page says so, and no real money moves."
-          },
-          "deposit": {
-            "q": "What happens to the deposit?",
-            "a": "It is frozen for the rental and not paid to the owner. If all is well, it comes back to the renter in full. If there is damage and the renter agrees, it goes to the owner; if not, our team decides."
-          },
-          "paid": {
-            "q": "When does the owner get paid?",
-            "a": "As soon as both sides confirm the handover. The service fee goes to Yoyo at the same moment."
-          }
-        }
+      "handover": {
+        "title": "Handover & return"
       },
-      "safety": {
-        "title": "Safety and disputes",
-        "items": {
-          "broken": {
-            "q": "What if the item breaks?",
-            "a": "Tell the owner straight away in the chat. When it is back, the owner can report damage with photos, and the deposit rule decides what happens. If you disagree, our team looks at the photos, the chat and the deal history and decides."
-          },
-          "notReturned": {
-            "q": "What if the item is not returned?",
-            "a": "After the last day the owner can open a dispute. Our team looks at the deal and decides about the deposit. In the case of theft, also contact the police."
-          },
-          "report": {
-            "q": "How do I report a listing or a person?",
-            "a": "Press \"Report\" on the item, the profile or in the chat: a moderator looks at every report, and the person is not told who sent it. For anything else, write to support@yoyo.rent."
-          },
-          "insurance": {
-            "q": "Is my item insured?",
-            "a": "No, Yoyo does not offer insurance. The deposit is the protection, so set it high enough to cover a repair or a replacement."
-          }
-        }
+      "disputes": {
+        "title": "Deposit & disputes"
       },
       "account": {
-        "title": "Account and data",
-        "items": {
-          "delete": {
-            "q": "How do I delete my account?",
-            "a": "Open Settings, then Security, then Delete account. Your name, email, phone, sessions and unpublished listings are removed at once; published listings are taken down. If you have an open deal or money in your Yoyo wallet, finish the deal or pay the money out first. The privacy policy has the details."
-          },
-          "data": {
-            "q": "What do you do with my data?",
-            "a": "Only what the service needs to work. No advertising, no tracking, no selling of data. The privacy policy lists what we keep, why and for how long."
-          },
-          "language": {
-            "q": "Can I use Yoyo in Latvian or Russian?",
-            "a": "Yes. The whole site works in English, Latvian and Russian; switch at the top or the bottom of any page. Emails come in the language of your account."
-          },
-          "contact": {
-            "q": "How do I contact you?",
-            "a": "Write to support@yoyo.rent. A real person reads every message."
-          }
-        }
+        "title": "Account & ID"
+      },
+      "lenders": {
+        "title": "For owners"
+      }
+    },
+    "questions": {
+      "who": {
+        "q": "Who can rent on Yoyo?",
+        "a": "Anyone 18 or older. Before your first request or listing, a moderator checks your ID once. One account rents and lends."
+      },
+      "offer": {
+        "q": "Can I offer my own price?",
+        "a": "Yes. On the item’s page press “Offer your price”; you can offer from half the listed price. The owner answers within {requestHours} hours; until then the days stay open to others."
+      },
+      "cost": {
+        "q": "How much does Yoyo cost?",
+        "a": "Accounts and listings are free. Renters pay a {percent}% service fee on top of the rent.{days, plural, =0 {} other { A new account’s first # days are fee-free.}}"
+      },
+      "payNow": {
+        "q": "Can I already pay through Yoyo?",
+        "a": "Yes, by card or from your Yoyo wallet, after you have both signed. For now payments run in test mode: no real money moves."
+      },
+      "meet": {
+        "q": "How do I get the item?",
+        "a": "In person, at a time and place you agree in the chat. Yoyo does not deliver."
+      },
+      "longer": {
+        "q": "What if I need it for longer?",
+        "a": "Ask the owner in the chat before the last day. Extra days are a new request, so the calendar stays right for everyone."
+      },
+      "deposit": {
+        "q": "What happens to the deposit?",
+        "a": "Yoyo holds it during the rental. All good after the return: it comes back in full. Damage: it goes to the owner if you agree, or an admin decides.",
+        "more": "How the deposit works"
+      },
+      "broken": {
+        "q": "What if the item breaks?",
+        "a": "Tell the owner in the chat at once. After the return the owner can report the damage with photos. If you disagree, a Yoyo admin reviews the photos, the chat and the deal and decides about the deposit."
+      },
+      "notReturned": {
+        "q": "What if the item is not returned?",
+        "a": "After the last day the owner opens a dispute, and a Yoyo admin decides about the deposit. In case of theft, also go to the police."
+      },
+      "report": {
+        "q": "How do I report a listing or a person?",
+        "a": "Press \"Report\" on the item, the profile or in the chat: a moderator looks at every report, and the person is not told who sent it. For anything else, write to support@yoyo.rent."
+      },
+      "insurance": {
+        "q": "Is my item insured?",
+        "a": "No, Yoyo does not offer insurance. The deposit is the protection, so set it high enough to cover a repair or a replacement."
+      },
+      "delete": {
+        "q": "How do I delete my account?",
+        "a": "Open Settings, then Account, then Delete account. Your name, email, phone, sessions and unpublished listings are removed at once; published listings are taken down. If you have an open deal or money in your Yoyo wallet, finish the deal or pay the money out first. The privacy policy has the details."
+      },
+      "data": {
+        "q": "What do you do with my data?",
+        "a": "Only what the service needs to work. No advertising and no selling of data; Google Analytics runs only if you allow it. The privacy policy lists what we keep, why and for how long."
+      },
+      "language": {
+        "q": "Can I use Yoyo in Latvian or Russian?",
+        "a": "Yes. The whole site works in English, Latvian and Russian; switch in the header of any page. Emails come in the language of your account."
+      },
+      "contact": {
+        "q": "How do I contact you?",
+        "a": "Write to support@yoyo.rent. A real person reads every message."
+      },
+      "what": {
+        "q": "What can I lend?",
+        "a": "Things you own, or are allowed to rent out, that are safe and legal to use. Weapons, illegal, stolen or counterfeit goods, hazardous substances and animals are not allowed. The full list is in the terms of service."
+      },
+      "price": {
+        "q": "How do I choose the price and the deposit?",
+        "a": "You set both. Put the day price at a small part of what the item costs new, and the deposit at what a repair or a replacement costs."
+      },
+      "hidden": {
+        "q": "Why is my listing not visible yet?",
+        "a": "Listings go live on publish. If yours is not visible, check that you have not hidden it. If a moderator took it down after a report, you see the reason on your listing and can fix it."
+      },
+      "decline": {
+        "q": "Do I have to accept every request?",
+        "a": "No. A request you do not answer within {requestHours} hours expires, and nothing is charged."
+      },
+      "paid": {
+        "q": "When does the owner get paid?",
+        "a": "When the handover is confirmed, the rent goes to your Yoyo wallet. From there you pay it out to your bank account."
       }
     }
   },
@@ -336,28 +238,39 @@
   },
   "categoryIntro": {
     "roots": {
-      "electronics": "Game consoles for a weekend, a projector for a film night, a laptop while yours is in repair, drones and walkie-talkies for a trip. Rent electronics from people nearby for the days you need them, and give them back when you are done.",
+      "electronics": "Game consoles for a weekend, a projector for a film night, a laptop while yours is in repair, drones and walkie-talkies for a trip. Rent electronics for the days you need them, and give them back when you are done.",
       "photo-video": "Cameras, lenses, action cameras, tripods and studio lights for a shoot, a wedding or a holiday. Try a lens before you buy it, or take a full kit for one weekend instead of owning it all year.",
-      "tools": "Drills, hammers, grinders, saws and cleaning machines for the jobs you do once or twice a year. Rent the tool from someone in your district, finish the job and bring it back.",
+      "tools": "Drills, hammers, grinders, saws and cleaning machines for the jobs you do once or twice a year. Rent the tool for the days of the job and bring it back.",
       "construction": "Plate compactors, concrete mixers, tile cutters, generators, dehumidifiers, ladders and scaffolding for a renovation. Heavy gear that is expensive to buy and rarely needed, for the days the work takes.",
       "garden": "Lawn mowers, trimmers, pressure washers, chainsaws, snow blowers and trampolines. Seasonal gear for the garden and the yard, rented for a weekend instead of stored all year.",
       "home-kitchen": "Vacuum cleaners, fans, heaters and kitchen appliances for a move, a guest week or a big cooking day. Rent it for a few days instead of buying another thing for the cupboard.",
       "sports": "Bikes, e-scooters, skates, skis, snowboards and sleds. Try a sport before you buy the gear, or take what you need for one trip and the season it is in.",
-      "camping": "Tents, sleeping bags, camping furniture, stoves, backpacks, boats and climbing gear. Everything for a weekend outdoors, from people nearby who are not using theirs.",
+      "camping": "Tents, sleeping bags, camping furniture, stoves, backpacks, boats and climbing gear. Everything for a weekend outdoors, from people who are not using theirs.",
       "kids": "Strollers, car seats, balance bikes, playhouses, toys and children’s furniture. Kids outgrow things fast: rent for the months they fit, or for a visit from the grandchildren.",
       "events-party": "Event tents, tables and chairs, sound and light, costumes and decorations. Everything for a birthday, a wedding or a garden party, rented for the day.",
       "music": "Musical instruments and DJ equipment for a gig, a party or to see whether lessons stick before you buy.",
       "car-travel": "Roof boxes, racks, bike carriers, dashcams and battery chargers for a road trip. Rent them for the journey and give them back when you are home."
     },
-    "about": {
-      "title": "Renting {name} on Yoyo",
-      "points": {
-        "a": "You see the price per day, the deposit and the free days on every item.",
-        "b": "You and the owner sign a contract online before anything is paid: you first, then the owner.",
-        "c": "The deposit is held during the deal and comes back once the owner has checked the return (within {hours} hours).",
-        "d": "Every item is checked by a person before it goes live, and reviews come only from finished deals."
-      },
-      "more": "How renting works"
-    }
+    "seoTitle": {
+      "electronics": "Electronics rental",
+      "photo-video": "Camera and lens rental",
+      "tools": "Tool rental",
+      "construction": "Construction equipment rental",
+      "garden": "Garden equipment rental",
+      "home-kitchen": "Home and kitchen appliance rental",
+      "sports": "Sports equipment rental",
+      "camping": "Camping gear rental",
+      "kids": "Kids' gear rental",
+      "events-party": "Party and event equipment rental",
+      "music": "Musical instrument and DJ gear rental",
+      "car-travel": "Roof box and car accessory rental",
+      "other": "Other things for rent"
+    },
+    "seoTitleSub": "{name} for rent",
+    "seoPlace": {
+      "baltics": "{what} in the Baltics",
+      "city": "{what} in {city}"
+    },
+    "seoPage": "{title}, page {page}"
   }
 }

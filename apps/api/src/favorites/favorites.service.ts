@@ -52,7 +52,12 @@ export class FavoritesService {
     const rows = await this.prisma.favorite.findMany({
       where: { userId },
       include: {
-        listing: { include: { photos: true, owner: { select: { blockedAt: true, deletedAt: true } } } },
+        listing: {
+          include: {
+            photos: true,
+            owner: { select: { blockedAt: true, deletedAt: true, identityVerifiedAt: true } },
+          },
+        },
       },
       orderBy: [{ createdAt: 'desc' }, { listingId: 'asc' }],
     });

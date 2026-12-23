@@ -39,7 +39,7 @@ export function DealClosing({ booking }: { booking: BookingView }) {
       <h2 id="deal-closing" className="type-block">
         {t('title')}
       </h2>
-      <p className="leading-relaxed text-[var(--paper)]/85">{line}</p>
+      <p className="text-ink/85 leading-relaxed">{line}</p>
       {reviewed && !canReview && <p className="text-sm font-bold">{t('reviewed')}</p>}
       <div className="flex flex-wrap gap-2.5">
         {canReview && <Button href="#deal-reviews">{t('review')}</Button>}

@@ -88,7 +88,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -159,7 +159,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -447,7 +447,233 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/email-code": {
+      "post": {
+        "operationId": "AuthController_sendEmailCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCodeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A code is on its way (the same answer whether or not an account exists)"
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/email-code/verify": {
+      "post": {
+        "operationId": "AuthController_verifyEmailCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCodeVerifyRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in (session cookies), or a ticket to create the account with",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailCodeVerifyResponseDto_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in or wrong credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone: link or code used up (TOKEN_USED) or expired (TOKEN_EXPIRED), or the item was removed (LISTING_GONE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/email-code/register": {
+      "post": {
+        "operationId": "AuthController_registerWithEmailCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCodeRegisterRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created with a confirmed email and signed in (session cookies)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone: link or code used up (TOKEN_USED) or expired (TOKEN_EXPIRED), or the item was removed (LISTING_GONE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -523,6 +749,77 @@
         ]
       }
     },
+    "/api/v1/auth/confirm-email-change": {
+      "post": {
+        "operationId": "AuthController_confirmEmailChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account now has the new email; every session but the one that asked ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChangedDto_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone: link or code used up (TOKEN_USED) or expired (TOKEN_EXPIRED), or the item was removed (LISTING_GONE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/resend-verification": {
       "post": {
         "operationId": "AuthController_resendVerification",
@@ -552,7 +849,17 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -606,7 +913,17 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -738,7 +1055,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -800,6 +1117,16 @@
           },
           "403": {
             "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1020,7 +1347,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1081,7 +1408,240 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/email-change": {
+      "get": {
+        "operationId": "EmailChangeController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The change waiting for its link, if any",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChangeDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in or wrong credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "EmailChangeController_request",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A link is on its way to the new address and a notice to the current one; nothing changed yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChangeDto_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in or wrong credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "EmailChangeController_cancel",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Cancelled: the links stop working, the email stays"
+          },
+          "401": {
+            "description": "Not signed in or wrong credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/email-change/resend": {
+      "post": {
+        "operationId": "EmailChangeController_resend",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The link was sent again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChangeDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in or wrong credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto_Output"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1239,7 +1799,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1547,7 +2107,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1557,7 +2117,7 @@
             }
           },
           "503": {
-            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE)",
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1716,7 +2276,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2484,7 +3044,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2554,7 +3114,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2842,7 +3402,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3388,7 +3948,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3611,7 +4171,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3896,7 +4456,7 @@
         ],
         "responses": {
           "200": {
-            "description": "People whose name matches, most followed first",
+            "description": "People whose @username matches (never name or email), most followed first",
             "content": {
               "application/json": {
                 "schema": {
@@ -4508,7 +5068,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4716,7 +5276,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4988,7 +5548,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5160,7 +5720,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5231,7 +5791,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5305,7 +5865,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5525,7 +6085,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5623,7 +6183,7 @@
         },
         "responses": {
           "200": {
-            "description": "Saved; content changes of a live listing send it to review",
+            "description": "Saved; a live listing stays live and the change is public at once",
             "content": {
               "application/json": {
                 "schema": {
@@ -5764,7 +6324,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Sent to review (PENDING_REVIEW)",
+            "description": "Published at once (PUBLISHED); no review step",
             "content": {
               "application/json": {
                 "schema": {
@@ -6194,7 +6754,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -7515,7 +8075,7 @@
             }
           },
           "503": {
-            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE)",
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8212,7 +8772,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8222,7 +8782,7 @@
             }
           },
           "503": {
-            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE)",
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8490,7 +9050,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Listings in a status (review queue by default) or a category («Other»), oldest first, 20 a page",
+            "description": "Listings in a status (published by default) or a category («Other»), oldest first, 20 a page",
             "content": {
               "application/json": {
                 "schema": {
@@ -8715,186 +9275,6 @@
         ]
       }
     },
-    "/api/v1/admin/listings/{id}/approve": {
-      "post": {
-        "operationId": "ModerationController_approve",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApproveListingDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Published; the owner gets an email",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminListingResponseDto_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in or wrong credentials",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found or not available",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/admin/listings/{id}/reject": {
-      "post": {
-        "operationId": "ModerationController_reject",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RejectListingDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Rejected; the owner sees the reason and gets an email",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminListingResponseDto_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input (VALIDATION_FAILED, or LISTING_INCOMPLETE; with fields)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in or wrong credentials",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed (blocked account, wrong role or foreign Origin)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found or not available",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict (e.g. AUTH_EMAIL_TAKEN, PHOTO_LIMIT, DATES_UNAVAILABLE, ACTION_NOT_ALLOWED, DEADLINE_PASSED, IDEMPOTENCY_*, or INVALID_STATUS with details.currentVersion)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorDto_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "admin"
-        ]
-      }
-    },
     "/api/v1/geo/search": {
       "get": {
         "operationId": "GeoController_search",
@@ -8966,7 +9346,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8976,7 +9356,7 @@
             }
           },
           "503": {
-            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE)",
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9072,7 +9452,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9082,7 +9462,7 @@
             }
           },
           "503": {
-            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE)",
+            "description": "A service behind the API is unavailable (STORAGE_DISABLED, GEO_UNAVAILABLE, MAIL_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9304,7 +9684,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9429,7 +9809,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9697,7 +10077,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -10621,7 +11001,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -10672,7 +11052,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts (RATE_LIMITED); see Retry-After",
+            "description": "Too many attempts (RATE_LIMITED; see Retry-After) or account emails of the day (MAIL_DAY_LIMIT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -10826,6 +11206,8 @@
                   "TOKEN_EXPIRED",
                   "TOKEN_USED",
                   "RATE_LIMITED",
+                  "MAIL_DAY_LIMIT",
+                  "MAIL_UNAVAILABLE",
                   "OAUTH_CANCELLED",
                   "OAUTH_STATE_INVALID",
                   "OAUTH_FAILED",
@@ -11122,6 +11504,232 @@
         ],
         "additionalProperties": false
       },
+      "EmailCodeRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "lv",
+              "ru"
+            ]
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "EmailCodeVerifyRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "totp": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ]
+      },
+      "EmailCodeVerifyResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "signed-in",
+              "new"
+            ]
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "username": {
+                "type": "string",
+                "minLength": 1,
+                "nullable": true
+              },
+              "birthDate": {
+                "type": "string",
+                "minLength": 1,
+                "nullable": true
+              },
+              "adultConfirmed": {
+                "type": "boolean"
+              },
+              "dataConsent": {
+                "type": "boolean"
+              },
+              "city": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "about": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "lv",
+                  "ru"
+                ]
+              },
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "USER",
+                  "ADMIN"
+                ]
+              },
+              "staffRole": {
+                "type": "string",
+                "enum": [
+                  "OWNER",
+                  "MODERATOR",
+                  "SUPPORT",
+                  "FINANCE",
+                  "EDITOR",
+                  null
+                ],
+                "nullable": true
+              },
+              "emailVerified": {
+                "type": "boolean"
+              },
+              "hasPassword": {
+                "type": "boolean"
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phoneVerified": {
+                "type": "boolean"
+              },
+              "identityVerified": {
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "id",
+              "email",
+              "name",
+              "username",
+              "birthDate",
+              "adultConfirmed",
+              "dataConsent",
+              "city",
+              "about",
+              "locale",
+              "theme",
+              "role",
+              "staffRole",
+              "emailVerified",
+              "hasPassword",
+              "phone",
+              "phoneVerified",
+              "identityVerified",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          "ticket": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "EmailCodeRegisterRequestDto": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          },
+          "adult": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "dataConsent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "lv",
+              "ru"
+            ]
+          }
+        },
+        "required": [
+          "ticket",
+          "name",
+          "adult",
+          "dataConsent"
+        ]
+      },
       "EmailTokenDto": {
         "type": "object",
         "properties": {
@@ -11134,6 +11742,18 @@
         "required": [
           "token"
         ]
+      },
+      "EmailChangedDto_Output": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
       },
       "ForgotPasswordDto": {
         "type": "object",
@@ -11373,6 +11993,55 @@
         },
         "required": [
           "code"
+        ]
+      },
+      "EmailChangeDto_Output": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "email",
+              "expiresAt"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          }
+        },
+        "required": [
+          "pending"
+        ],
+        "additionalProperties": false
+      },
+      "ChangeEmailDto": {
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "newEmail",
+          "password"
         ]
       },
       "DealReviewsDto_Output": {
@@ -11778,6 +12447,44 @@
           },
           "average": {
             "type": "number"
+          },
+          "breakdown": {
+            "type": "object",
+            "properties": {
+              "1": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "2": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "3": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "4": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "5": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -11785,7 +12492,8 @@
           "total",
           "page",
           "pageSize",
-          "average"
+          "average",
+          "breakdown"
         ],
         "additionalProperties": false
       },
@@ -14860,6 +15568,14 @@
                 },
                 "demo": {
                   "type": "boolean"
+                },
+                "ownerVerified": {
+                  "type": "boolean"
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -14879,7 +15595,9 @@
                 "publishedAt",
                 "rating",
                 "reviewCount",
-                "demo"
+                "demo",
+                "ownerVerified",
+                "photoCount"
               ],
               "additionalProperties": false
             }
@@ -15317,6 +16035,14 @@
                 },
                 "demo": {
                   "type": "boolean"
+                },
+                "ownerVerified": {
+                  "type": "boolean"
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -15336,7 +16062,9 @@
                 "publishedAt",
                 "rating",
                 "reviewCount",
-                "demo"
+                "demo",
+                "ownerVerified",
+                "photoCount"
               ],
               "additionalProperties": false
             }
@@ -15462,6 +16190,14 @@
                 },
                 "demo": {
                   "type": "boolean"
+                },
+                "ownerVerified": {
+                  "type": "boolean"
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -15481,7 +16217,9 @@
                 "publishedAt",
                 "rating",
                 "reviewCount",
-                "demo"
+                "demo",
+                "ownerVerified",
+                "photoCount"
               ],
               "additionalProperties": false
             }
@@ -15962,6 +16700,11 @@
                       "name": {
                         "type": "string"
                       },
+                      "firstName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "nullable": true
+                      },
                       "username": {
                         "type": "string",
                         "minLength": 1,
@@ -16018,6 +16761,7 @@
                     "required": [
                       "id",
                       "name",
+                      "firstName",
                       "username",
                       "city",
                       "memberSince",
@@ -16169,6 +16913,11 @@
               "name": {
                 "type": "string"
               },
+              "firstName": {
+                "type": "string",
+                "minLength": 1,
+                "nullable": true
+              },
               "username": {
                 "type": "string",
                 "minLength": 1,
@@ -16241,6 +16990,7 @@
             "required": [
               "id",
               "name",
+              "firstName",
               "username",
               "city",
               "memberSince",
@@ -16370,6 +17120,14 @@
                 },
                 "demo": {
                   "type": "boolean"
+                },
+                "ownerVerified": {
+                  "type": "boolean"
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -16389,7 +17147,9 @@
                 "publishedAt",
                 "rating",
                 "reviewCount",
-                "demo"
+                "demo",
+                "ownerVerified",
+                "photoCount"
               ],
               "additionalProperties": false
             }
@@ -16790,6 +17550,14 @@
                 "demo": {
                   "type": "boolean"
                 },
+                "ownerVerified": {
+                  "type": "boolean"
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "owner": {
                   "type": "object",
                   "properties": {
@@ -16798,11 +17566,23 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "nullable": true
+                    },
+                    "username": {
+                      "type": "string",
+                      "minLength": 1,
+                      "nullable": true
                     }
                   },
                   "required": [
                     "id",
-                    "name"
+                    "name",
+                    "firstName",
+                    "username"
                   ],
                   "additionalProperties": false
                 }
@@ -16825,6 +17605,8 @@
                 "rating",
                 "reviewCount",
                 "demo",
+                "ownerVerified",
+                "photoCount",
                 "owner"
               ],
               "additionalProperties": false
@@ -17075,6 +17857,14 @@
                 },
                 "demo": {
                   "type": "boolean"
+                },
+                "ownerVerified": {
+                  "type": "boolean"
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -17094,7 +17884,9 @@
                 "publishedAt",
                 "rating",
                 "reviewCount",
-                "demo"
+                "demo",
+                "ownerVerified",
+                "photoCount"
               ],
               "additionalProperties": false
             }
@@ -21644,37 +22436,6 @@
           "version"
         ]
       },
-      "ApproveListingDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "version"
-        ]
-      },
-      "RejectListingDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "maxLength": 2000
-          },
-          "version": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "reason",
-          "version"
-        ]
-      },
       "GeoSearchResponseDto_Output": {
         "type": "object",
         "properties": {
@@ -22436,11 +23197,6 @@
           "listings": {
             "type": "object",
             "properties": {
-              "pendingReview": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
               "published": {
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -22453,7 +23209,6 @@
               }
             },
             "required": [
-              "pendingReview",
               "published",
               "total"
             ],
@@ -24429,6 +25184,14 @@
                 "demo": {
                   "type": "boolean"
                 },
+                "ownerVerified": {
+                  "type": "boolean"
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "available": {
                   "type": "boolean"
                 }
@@ -24451,6 +25214,8 @@
                 "rating",
                 "reviewCount",
                 "demo",
+                "ownerVerified",
+                "photoCount",
                 "available"
               ],
               "additionalProperties": false

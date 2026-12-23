@@ -1,5 +1,6 @@
 import { LOCALES, type CategoryNode, type ItemAddress, type Locale } from '@yoyo/shared';
 import { allCategories } from './catalog/categories';
+import { savedHref, savedTabOf } from './profile/links';
 import { categoryAlternates, categoryPath, classifyPath, linkHeader, localePath } from './seo';
 
 /** Set by the proxy only (any incoming copy is dropped): the language of an item page's texts. */
@@ -9,7 +10,7 @@ export const CONTENT_LOCALE_HEADER = 'x-yoyo-content-locale';
  * What the proxy does with a page before next-intl renders it (owner's SEO decision, W02 §F, W03 §G):
  * - item: 301 to the right `{id}-{slug}`; the "removed" page (noindex) for a removed item; no hreflang `Link`; the page's
  *   language for <html lang>;
- * - profile: no hreflang `Link`;
+ * - profile: no hreflang `Link`; the old private tabs (`?tab=favorites|following`) 301 to the Saved page;
  * - category: 301 from another language's slug; `Link` with each language's own slug;
  * - anything else: next-intl's `Link` as it is.
  */
@@ -43,7 +44,12 @@ export async function decidePage(
     }
     return { action: 'render', link: 'drop', contentLocale };
   }
-  if (page.kind === 'profile') return { action: 'render', link: 'drop' };
+  if (page.kind === 'profile') {
+    // Favourites and follows left the profile (owner D7): only one's own profile ever had these tabs.
+    const saved = savedTabOf(new URLSearchParams(search).get('tab'));
+    if (saved) return { action: 'redirect', location: localePath(page.locale, savedHref(saved)) };
+    return { action: 'render', link: 'drop' };
+  }
   if (page.kind === 'category') {
     const tree = await lookups.categories();
     if (!tree) return { action: 'render', link: 'drop' };

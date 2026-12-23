@@ -20,6 +20,8 @@ type ApiFormOptions<Values extends FieldValues, Output> = {
   defaultValues: DefaultValues<Values>;
   /** Runs with the parsed values; throw an ApiError (see unwrap) to show it on the form. */
   onSubmit(values: Output): Promise<void>;
+  /** When fields are checked: on submit (default), or as they change (a form whose Save waits for valid values). */
+  mode?: 'onSubmit' | 'onChange';
 };
 
 type ApiForm<Values extends FieldValues, Output> = {
@@ -34,6 +36,8 @@ type ApiForm<Values extends FieldValues, Output> = {
   disabled: boolean;
   /** Field error text by name (client check or the server's, see errors.fieldInvalid). */
   fieldError(name: Path<Values>): string | undefined;
+  /** Forgets `formError` (the form was put back as it was). */
+  clearFormError(): void;
 };
 
 /**
@@ -46,7 +50,7 @@ type ApiForm<Values extends FieldValues, Output> = {
  */
 export function useApiForm<Schema extends z.ZodType<unknown, FieldValues>>(
   schema: Schema,
-  { defaultValues, onSubmit }: ApiFormOptions<z.input<Schema>, z.output<Schema>>,
+  { defaultValues, onSubmit, mode = 'onSubmit' }: ApiFormOptions<z.input<Schema>, z.output<Schema>>,
 ): ApiForm<z.input<Schema>, z.output<Schema>> {
   type Values = z.input<Schema>;
   const tValidation = useTranslations('validation');
@@ -62,6 +66,7 @@ export function useApiForm<Schema extends z.ZodType<unknown, FieldValues>>(
   const form = useForm<Values, unknown, z.output<Schema>>({
     resolver: resolver as never,
     defaultValues,
+    mode,
     shouldFocusError: true,
   });
 
@@ -102,5 +107,6 @@ export function useApiForm<Schema extends z.ZodType<unknown, FieldValues>>(
     busy,
     disabled: busy || secondsLeft > 0,
     fieldError: (name) => errors[name as string]?.message,
+    clearFormError: () => setFormError(null),
   };
 }

@@ -1,3 +1,5 @@
+import { SETTING_DEFAULTS } from '@yoyo/shared';
+
 /** Where the live site is. Canonical addresses, hreflang links, the sitemap and Open Graph use it. */
 const LIVE_SITE = 'https://yoyo.rent';
 
@@ -13,7 +15,7 @@ export function resolveSiteUrl(configured: string | undefined): string {
 export const SITE_URL = resolveSiteUrl(process.env.SITE_ORIGIN);
 
 /** Public pages that search engines may index, in the order of the sitemap. */
-export const PAGES = ['/', '/what-is-yoyo', '/faq', '/terms', '/privacy', '/cookies'] as const;
+export const PAGES = ['/', '/how-it-works', '/faq', '/terms', '/privacy', '/cookies'] as const;
 
 /** The one address people write to: support, privacy requests, legal notices. */
 export const CONTACT_EMAIL = 'support@yoyo.rent';
@@ -28,10 +30,12 @@ export const LIST_ITEM_HREF: string | null = '/listings/new';
 export const SERVICE_FACTS = {
   /** Service fee the renter pays on top of the rent, in percent. */
   serviceFeePercent: 10,
-  /** Hours an owner has to answer a booking request before it expires. */
-  requestHours: 24,
-  /** Hours an owner has to check a returned item, and a renter to answer a damage claim. */
-  checkHours: 48,
+  /** Hours an owner has to answer a booking request before it expires (the booking setting). */
+  requestHours: SETTING_DEFAULTS['booking.requestTtlHours'],
+  /** Hours a renter has to pay after the owner accepts, or the booking lapses (the booking setting). */
+  paymentHours: SETTING_DEFAULTS['booking.paymentTtlHours'],
+  /** Hours an owner has to check a returned item, and a renter to answer a damage claim (the booking setting). */
+  checkHours: SETTING_DEFAULTS['booking.inspectionHours'],
   /** Days both sides have to leave a review after a deal closes. */
   reviewDays: 14,
 } as const;

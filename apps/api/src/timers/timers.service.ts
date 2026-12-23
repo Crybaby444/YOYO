@@ -15,12 +15,16 @@ import { ENV, type Env } from '../config/env';
 import { OffersService } from '../offers/offers.service';
 import { MoneyOutService } from '../payments/money-out.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { nextHourlyRun } from './next-run';
 import { RemindersService } from './reminders.service';
 
 const DAY = 24 * 3_600_000;
-
-/** How often an awake server runs the due work on its own (the GitHub schedule wakes a sleeping one). */
-export const AWAKE_EVERY_MS = 10 * 60_000;
+/**
+ * How long `tick` waits for its run. A run takes seconds; one still going after this waits for something
+ * that does not answer. That can be a COMMIT while the other side still answers keep-alive probes, such as a
+ * proxy in front of a stopped database: nothing else ends that wait (see limitedClient).
+ */
+const RUN_LIMIT_MS = 5 * 60_000;
 
 export interface TimersRun {
   /** Deals whose deadline fired. */
@@ -47,7 +51,7 @@ export interface TimersRun {
 export class TimersService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger('Timers');
   private ticking = false;
-  private every: NodeJS.Timeout | undefined;
+  private next: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly errorLog: ErrorLogService,
@@ -64,34 +68,78 @@ export class TimersService implements OnApplicationBootstrap, OnApplicationShutd
 
   /**
    * At start, in the background: a server that slept catches up without delaying its first answer. Then,
-   * while it is awake (people are using the site), every 10 minutes on its own: GitHub's schedule is a best
-   * effort and came 6 to 10 hours apart (2026-11-26), late for deadlines and for the reminders. The
-   * workflow stays, to wake a server that sleeps. Runs never overlap here, and SKIP LOCKED keeps them safe
-   * across instances and alongside the workflow's call.
+   * while it is awake, on every full hour of the clock. Every caller (the external cron and the GitHub
+   * workflow too) aims at minute 0, so the database wakes once an hour and can sleep in between: every 10
+   * minutes kept it awake all day and used up its monthly hours (owner, 2026-12-22). A run waits for the one
+   * before it, but not for ever (`tick`); SKIP LOCKED keeps runs that do overlap safe, here, across
+   * instances and alongside the other callers.
    */
   onApplicationBootstrap(): void {
     if (this.env.NODE_ENV === 'test') return;
     void this.tick('start-up');
-    this.every = setInterval(() => void this.tick('scheduled'), AWAKE_EVERY_MS);
-    this.every.unref();
+    this.runAt(this.nextHour());
+  }
+
+  private nextHour(): number {
+    return nextHourlyRun(this.clock.now()).getTime();
+  }
+
+  /**
+   * One run at `at`, then on the hour after it. A timer may wake a moment before the clock says so; a run
+   * then would miss a deadline at midnight for a whole hour, so it waits out the rest.
+   */
+  private runAt(at: number): void {
+    this.next = setTimeout(
+      () => {
+        if (this.clock.now().getTime() < at) return this.runAt(at);
+        void this.tick('scheduled');
+        this.runAt(this.nextHour());
+      },
+      Math.max(1, at - this.clock.now().getTime()),
+    );
+    this.next.unref();
   }
 
   onApplicationShutdown(): void {
-    clearInterval(this.every);
+    clearTimeout(this.next);
   }
 
-  /** One run in the background, logged at start-up and whenever it did something. */
-  async tick(kind: 'start-up' | 'scheduled'): Promise<void> {
+  /**
+   * One run in the background; skipped while the last one is still going. After `limitMs` it stops waiting
+   * for its run, so that one silent connection cannot stop all later hours. The late run is left alone: it
+   * may still finish beside the next one, as two instances do, because every row is taken once.
+   */
+  async tick(kind: 'start-up' | 'scheduled', limitMs = RUN_LIMIT_MS): Promise<void> {
     if (this.ticking) return;
     this.ticking = true;
+    let timer: NodeJS.Timeout | undefined;
+    const limit = new Promise<'late'>((resolve) => {
+      timer = setTimeout(() => resolve('late'), limitMs);
+      timer.unref();
+    });
+    try {
+      if ((await Promise.race([this.loggedRun(kind), limit])) === 'late') {
+        const error = new Error(
+          `The ${kind} run of the deal deadlines is still going after ${limitMs / 1000} s; the next one will not wait for it`,
+        );
+        this.logger.error(error.message);
+        // Not waited for: the database may be what does not answer.
+        void this.errorLog.record(error, 'JOB', 'timers');
+      }
+    } finally {
+      clearTimeout(timer);
+      this.ticking = false;
+    }
+  }
+
+  /** `runDue`, logged at start-up and whenever it did something. Never throws. */
+  private async loggedRun(kind: 'start-up' | 'scheduled'): Promise<void> {
     try {
       const run = await this.runDue();
       const did = run.fired + run.failed + run.offersExpired + run.moneyJobs + run.reminders > 0;
       if (kind === 'start-up' || did) this.logger.log(`${kind} run: ${JSON.stringify(run)}`);
     } catch (error) {
       this.logger.error(`${kind} run failed: ${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      this.ticking = false;
     }
   }
 

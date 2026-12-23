@@ -6,8 +6,10 @@ import { SmtpMailProvider } from './smtp-mail.provider';
 export type MailTemplate =
   | 'verify-email'
   | 'reset-password'
+  | 'confirm-email-change'
+  | 'email-change-notice'
   | 'phone-code'
-  | 'listing-approved'
+  | 'sign-in-code'
   | 'listing-rejected'
   | 'listing-moved'
   | 'deal-event'

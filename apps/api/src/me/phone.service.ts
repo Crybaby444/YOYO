@@ -1,5 +1,6 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
+import { RefreshTokenService } from '../auth/refresh-token.service';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
 import { ENV, type Env } from '../config/env';
@@ -22,6 +23,7 @@ export class PhoneService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly refreshTokens: RefreshTokenService,
     @Inject(SMS_PROVIDER) private readonly sms: SmsProvider | null,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ENV) env: Pick<Env, 'JWT_SECRET'>,
@@ -65,7 +67,7 @@ export class PhoneService {
    * Right code → the number is confirmed. Wrong code → 400; the fifth wrong code (and anything after
    * it) → 410 TOKEN_EXPIRED. Attempts are counted before comparing, so parallel guesses cannot exceed five.
    */
-  async verify(userId: string, code: string): Promise<User> {
+  async verify(userId: string, sessionId: string, code: string): Promise<User> {
     this.require();
     const now = this.clock.now();
     const pending = await this.prisma.phoneCode.findFirst({
@@ -88,14 +90,18 @@ export class PhoneService {
       throw new AppError('VALIDATION_FAILED', 400, 'Wrong code', { code: 'Wrong code' });
     }
 
-    const used = await this.prisma.phoneCode.updateMany({
-      where: { id: pending.id, consumedAt: null },
-      data: { consumedAt: now },
-    });
-    if (used.count === 0) throw expired();
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { phone: pending.phone, phoneVerifiedAt: now },
+    return this.prisma.$transaction(async (tx) => {
+      // The account may have gone back to its owner since the request came in: not with this number.
+      await this.refreshTokens.lockLive(tx, userId, sessionId);
+      const used = await tx.phoneCode.updateMany({
+        where: { id: pending.id, consumedAt: null },
+        data: { consumedAt: now },
+      });
+      if (used.count === 0) throw expired();
+      return tx.user.update({
+        where: { id: userId },
+        data: { phone: pending.phone, phoneVerifiedAt: now },
+      });
     });
   }
 

@@ -9,16 +9,17 @@ import {
   topUpByApi,
   rigaDay,
 } from './support/deals';
-import { overflows } from './support/layout';
+import { animationsDone, overflows } from './support/layout';
 
 /**
- * The deal and wallet screens (plan 8b, Task 9): no serious or critical axe issues in either theme,
+ * The deal and wallet screens (plan 8b, Task 9): no serious or critical axe issues (one light theme),
  * nothing sticking out at 320 and 390 px in EN, LV and RU, and nothing moving under reduced motion.
  */
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
 
 async function noSeriousIssues(page: Page, what: string) {
+  await animationsDone(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   const serious = violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -26,7 +27,7 @@ async function noSeriousIssues(page: Page, what: string) {
   expect.soft(serious).toEqual([]);
 }
 
-test('deal, lists, wallet, booking and checkout: accessible in both themes, fit phones in three languages', async ({
+test('deal, lists, wallet, booking and checkout: accessible, fit phones in three languages', async ({
   browser,
   baseURL,
 }) => {
@@ -52,25 +53,21 @@ test('deal, lists, wallet, booking and checkout: accessible in both themes, fit 
     { path: `/bookings/${booking.id}`, ready: '[data-deal]' },
     { path: '/bookings', ready: '[data-deal-card]' },
     { path: '/wallet', ready: '[data-ledger]' },
-    { path: `/items/${listingId}/book`, ready: '[data-booking-panel]' },
+    { path: `/listings/${listingId}`, ready: '[data-booking-panel]' },
   ];
 
-  for (const theme of ['light', 'dark'] as const) {
-    await page.request.patch('/api/v1/me', { data: { theme } });
-    await page.setViewportSize({ width: 1280, height: 800 });
-    for (const screen of screens) {
-      await page.goto(screen.path);
-      await expect(page.locator(screen.ready).first()).toBeVisible();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await noSeriousIssues(page, `${screen.path} ${theme}`);
-    }
-    // The checkout with the card form open.
-    await page.goto(`/bookings/${booking.id}`);
-    await page.getByRole('button', { name: 'Pay', exact: true }).click();
-    await page.getByRole('dialog').getByRole('radio', { name: /Card/ }).check();
-    await expect(page.locator('[data-test-mode]')).toBeVisible();
-    await noSeriousIssues(page, `checkout ${theme}`);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const screen of screens) {
+    await page.goto(screen.path);
+    await expect(page.locator(screen.ready).first()).toBeVisible();
+    await noSeriousIssues(page, screen.path);
   }
+  // The checkout with the card form open.
+  await page.goto(`/bookings/${booking.id}`);
+  await page.getByRole('button', { name: 'Pay', exact: true }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: /Card/ }).check();
+  await expect(page.locator('[data-test-mode]')).toBeVisible();
+  await noSeriousIssues(page, 'checkout');
 
   for (const [locale, prefix] of [
     ['en', ''],

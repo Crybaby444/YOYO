@@ -1,7 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { PHONE_FIT_CAPS, phoneFit } from '@/lib/display-fit';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -25,6 +26,7 @@ export function Dialog(props: DialogProps) {
 
 function OpenDialog({ onClose, title, children, wide = false }: DialogProps) {
   const t = useTranslations('dialog');
+  const locale = useLocale();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -68,15 +70,24 @@ function OpenDialog({ onClose, title, children, wide = false }: DialogProps) {
         onClose();
       }}
       onKeyDown={onKeyDown}
+      // Fixed to the screen: placed in the page, it opened at the page's top, so a button far down threw the page
+      // back there, and one a little way down showed the dialog without its title and its cross.
       // A click on the dimmed backdrop (the dialog element itself, outside its box) closes it too.
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className={`border-ink/15 bg-surface text-ink animate-pop-in rounded-float relative m-auto w-[calc(100%-2rem)] border p-6 backdrop:bg-black/60 sm:p-8 ${wide ? 'max-w-2xl' : 'max-w-md'}`}
+      className={`bg-surface text-ink animate-pop-in rounded-float fixed m-auto w-[calc(100%-2.5rem)] border border-[light-dark(var(--ink-15),var(--ink-30))] p-5 backdrop:bg-black/60 sm:w-[calc(100%-2rem)] sm:p-8 ${wide ? 'max-w-2xl' : 'max-w-md'}`}
     >
-      <h2 id={titleId} className="type-block mb-3 pr-12 [overflow-wrap:anywhere]">
-        {title}
-      </h2>
+      {/* A listing's title may be the dialog's: on a phone its longest word fits beside the cross. */}
+      <div className="mb-3 pr-12 max-sm:@container max-sm:min-h-9">
+        <h2
+          id={titleId}
+          className={`type-block [overflow-wrap:anywhere] ${PHONE_FIT_CAPS}`}
+          style={phoneFit(title, { min: '1.125rem', max: 'var(--text-display-s)', locale })}
+        >
+          {title}
+        </h2>
+      </div>
       {children}
       {/* Last in order, so opening still focuses the dialog's first field; shown top right (owner, 2026-11-16:
           a dialog you can open must have a visible way out). */}
@@ -84,7 +95,7 @@ function OpenDialog({ onClose, title, children, wide = false }: DialogProps) {
         type="button"
         onClick={onClose}
         aria-label={t('close')}
-        className="border-ink/20 hover:bg-mist absolute top-3 right-3 inline-grid size-10 place-items-center rounded-full border transition-colors"
+        className="border-ink/20 hover:bg-ink/[0.06] absolute top-3 right-3 inline-grid size-11 place-items-center rounded-full border transition-colors sm:size-10"
       >
         <svg
           viewBox="0 0 24 24"

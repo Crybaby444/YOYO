@@ -17,7 +17,7 @@ export function toAttributeDef(attribute: CategoryAttribute): AttributeDef {
 /** An active category a listing may point at, with what the builder asks for in it. */
 export interface CategoryForListing {
   id: string;
-  /** Only a leaf (no active subcategories) takes listings that go to review. */
+  /** Only a leaf (no active subcategories) takes listings that are published. */
   leaf: boolean;
   attributes: AttributeDef[];
 }

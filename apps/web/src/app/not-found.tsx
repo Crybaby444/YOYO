@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import en from '../../messages/en.json';
-import { fontVariables } from '@/styles/fonts';
+import '@/styles/fonts';
 import './globals.css';
 import { displayFit } from '@/lib/display-fit';
 
 // For paths the locale proxy does not handle (e.g. a missing file); shown in the default language.
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en">
       <body className="bg-canvas text-ink min-h-dvh">
         <main className="page @container flex min-h-dvh flex-col items-center justify-center gap-6 py-16 text-center">
           <p

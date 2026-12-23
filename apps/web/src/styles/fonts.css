@@ -1,0 +1,27 @@
+/*
+ * The two families of fonts.ts and their stand-ins until the files arrive: Arial stretched to the same size, so
+ * nothing moves. The numbers are those next/font/google used; next/font/local would work out others and
+ * name the family in its variable wrongly (Next 16.4 with Turbopack).
+ */
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Fallback';
+  src: local('Arial');
+  ascent-override: 147.51%;
+  descent-override: 49.17%;
+  line-gap-override: 0%;
+  size-adjust: 61.01%;
+}
+
+@font-face {
+  font-family: 'Onest Fallback';
+  src: local('Arial');
+  ascent-override: 92.2%;
+  descent-override: 28.99%;
+  line-gap-override: 0%;
+  size-adjust: 105.2%;
+}
+
+:root {
+  --font-display-face: 'Sofia Sans Extra Condensed', 'Sofia Sans Extra Condensed Fallback';
+  --font-body-face: 'Onest', 'Onest Fallback';
+}

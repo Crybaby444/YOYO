@@ -14,6 +14,7 @@ import {
   sameDayIn,
   shiftMonth,
   utcDate,
+  weekdayName,
   weekStartFor,
   type Month,
 } from '@/lib/listings/calendar';
@@ -67,7 +68,6 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
     timeZone: 'UTC',
   });
   const monthHeading = monthLabel(locale);
-  const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
 
   const unavailable = (day: string) =>
@@ -131,7 +131,10 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
           <span aria-hidden="true">→</span>
         </IconButton>
       </div>
-      <div className={`grid gap-6 ${wide ? 'md:grid-cols-2' : ''}`} onPointerLeave={() => setHover(null)}>
+      <div
+        className={`grid items-start gap-6 ${wide ? 'md:grid-cols-2' : ''}`}
+        onPointerLeave={() => setHover(null)}
+      >
         {months.map((month) => {
           const captionId = `${keysId}-${monthKey(month)}`;
           return (
@@ -150,9 +153,9 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
               <thead>
                 <tr>
                   {header.map(({ date }) => (
-                    <th key={date} scope="col" className="pb-1 text-xs font-bold uppercase">
+                    <th key={date} scope="col" className="pb-1 text-center text-xs font-bold uppercase">
                       <abbr title={weekdayLong.format(utcDate(date))} className="no-underline">
-                        {weekdayShort.format(utcDate(date)).slice(0, 2)}
+                        {weekdayName(locale, date)}
                       </abbr>
                     </th>
                   ))}
@@ -180,7 +183,7 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
                       ]
                         .filter(Boolean)
                         .join(', ');
-                      // The chosen period is a flat pale-blue band behind the days (no gradients, DESIGN.md):
+                      // The chosen period is a flat soft-accent band behind the days (no gradients, DESIGN.md):
                       // full under the days between, half under the start and the end.
                       const band =
                         role === 'inside' || role === 'preview'
@@ -193,10 +196,7 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
                       return (
                         <td key={date} role="gridcell" aria-selected={chosen} className="relative p-0">
                           {band && (
-                            <span
-                              aria-hidden="true"
-                              className={`bg-accent-soft absolute inset-y-0 ${band}`}
-                            />
+                            <span aria-hidden="true" className={`bg-ink/10 absolute inset-y-0 ${band}`} />
                           )}
                           <button
                             ref={(element) => {
@@ -213,11 +213,11 @@ export function RangeCalendar({ value, onChange, today, lastDay, blocked = [], t
                             onPointerEnter={() => setHover(off ? null : date)}
                             onKeyDown={(event) => onKeyDown(event, date)}
                             onFocus={() => setFocused(date)}
-                            className={`ease-yoyo relative mx-auto grid aspect-square min-h-10 w-full max-w-11 place-items-center rounded-full border text-sm font-bold tabular-nums transition-[transform,background-color] duration-150 ${
+                            className={`ease-yoyo relative mx-auto grid aspect-square min-h-10 w-full max-w-11 place-items-center rounded-full border text-sm font-bold tabular-nums transition-[transform,background-color] duration-150 max-sm:min-h-11 ${
                               taken
                                 ? 'text-ink/60 cursor-not-allowed border-transparent line-through decoration-2'
                                 : off
-                                  ? 'text-ink/45 cursor-default border-transparent'
+                                  ? 'text-ink/60 cursor-default border-transparent'
                                   : role === 'start' || role === 'end'
                                     ? 'bg-accent text-accent-fg border-accent'
                                     : 'hover:border-ink border-transparent hover:-translate-y-0.5 active:scale-[0.92]'

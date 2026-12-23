@@ -1,8 +1,9 @@
 import { createElement, type ReactElement } from 'react';
 import { render } from 'react-email';
 import { describe, expect, it } from 'vitest';
+import { ConfirmEmailChange } from './templates/ConfirmEmailChange';
 import { DealEvent } from './templates/DealEvent';
-import { ListingApproved } from './templates/ListingApproved';
+import { EmailChangeNotice } from './templates/EmailChangeNotice';
 import { ListingRejected } from './templates/ListingRejected';
 import { PhoneCode } from './templates/PhoneCode';
 import { ResetPassword } from './templates/ResetPassword';
@@ -38,10 +39,15 @@ const TEMPLATES: Template[] = [
     element: (t, lang) => createElement(ResetPassword, { t, lang, name: 'Anna', link: LINK }),
   },
   {
-    name: 'listing approved',
-    button: (t) => t.listingApproved.button,
+    name: 'confirm email change',
+    button: (t) => t.confirmEmailChange.button,
+    element: (t, lang) => createElement(ConfirmEmailChange, { t, lang, name: 'Anna', link: LINK }),
+  },
+  {
+    name: 'email change notice',
+    button: (t) => t.emailChangeNotice.button,
     element: (t, lang) =>
-      createElement(ListingApproved, { t, lang, name: 'Anna', title: 'Drill <b>', link: LINK }),
+      createElement(EmailChangeNotice, { t, lang, name: 'Anna', newEmail: 'new@mail.lv', link: LINK }),
   },
   {
     name: 'listing rejected',

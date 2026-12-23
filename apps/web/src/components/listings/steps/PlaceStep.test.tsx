@@ -8,14 +8,6 @@ import { categoriesRoute, echoListing, ownerListing } from '@/test/listings';
 import { renderWithSession } from '@/test/render';
 import { ListingBuilder } from '../ListingBuilder';
 
-// Leaflet needs a real browser (e2e covers the map); here it is a stand-in that reports a click.
-vi.mock('./LocationMap', () => ({
-  LocationMap: ({ onPick }: { onPick(lat: number, lng: number): void }) => (
-    <button type="button" onClick={() => onPick(56.968, 23.7703)}>
-      fake map
-    </button>
-  ),
-}));
 vi.mock('@/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/i18n/navigation')>()),
   usePathname: () => '/listings/x/edit',
@@ -32,26 +24,24 @@ const riga = {
   lng: 24.105186,
 };
 
+const jurmala = { ...riga, label: 'Jomas iela 1, Jūrmala', city: 'Jūrmala', district: null };
+
 function renderPlaceWithCalls() {
   return renderPlaceInner().calls;
 }
 
-function renderPlace() {
-  const { calls } = renderPlaceInner();
+function renderPlace(found: unknown[] = [riga]) {
+  const { calls } = renderPlaceInner(found);
   return () => calls.filter((c) => c.method === 'PATCH').map((c) => c.body as Record<string, unknown>);
 }
 
-function renderPlaceInner() {
+function renderPlaceInner(found: unknown[] = [riga]) {
   const listing = ownerListing();
   const { client, calls } = fakeApi({
     ...meRoute(testUser()),
     ...categoriesRoute,
     ...echoListing(listing),
-    'GET /api/v1/geo/search': { status: 200, body: { results: [riga], attribution: GEO_ATTRIBUTION } },
-    'GET /api/v1/geo/reverse': {
-      status: 200,
-      body: { city: 'Jūrmala', district: 'Majori', country: 'LV', attribution: GEO_ATTRIBUTION },
-    },
+    'GET /api/v1/geo/search': { status: 200, body: { results: found, attribution: GEO_ATTRIBUTION } },
     'PUT /api/v1/listings/listing-1/unavailability': (body) => ({
       status: 200,
       body: { periods: (body as { periods: unknown }).periods, version: 9 },
@@ -80,29 +70,24 @@ describe('PlaceStep', () => {
         timeout: 3000,
       },
     );
-    expect(screen.getByLabelText(pl.city)).toHaveValue('Rīga');
+    // Both parts came with the address: no city or district field.
+    expect(screen.queryByLabelText(pl.city)).toBeNull();
+    expect(screen.queryByLabelText(pl.district)).toBeNull();
     const preview = screen.getAllByRole('figure', { name: en.builder.preview.label })[0]!;
     expect(within(preview).getByText('Rīga, Centrs')).toBeVisible();
     expect(preview.innerHTML).not.toMatch(/56[.,]9|24[.,]1/);
   });
 
-  it('fills the city and district from the point picked on the map', async () => {
+  it('shows only the district field when the address has no district', async () => {
     const user = userEvent.setup();
-    const patches = renderPlace();
-    await user.click(screen.getByRole('button', { name: 'fake map' }));
-    await waitFor(() => expect(screen.getByLabelText(pl.district)).toHaveValue('Majori'));
-    await waitFor(
-      () =>
-        expect(patches().at(-1)).toMatchObject({
-          lat: 56.968,
-          lng: 23.7703,
-          city: 'Jūrmala',
-          district: 'Majori',
-        }),
-      {
-        timeout: 3000,
-      },
-    );
+    const patches = renderPlace([jurmala]);
+    await user.type(screen.getByRole('combobox', { name: pl.search }), 'Jomas');
+    await user.click(await screen.findByRole('option', { name: jurmala.label }));
+    expect(screen.queryByLabelText(pl.city)).toBeNull();
+    await user.type(screen.getByLabelText(pl.district), 'Majori');
+    await waitFor(() => expect(patches().at(-1)).toMatchObject({ city: 'Jūrmala', district: 'Majori' }), {
+      timeout: 3000,
+    });
   });
 
   it('sends a date change still waiting when the person moves to another step', async () => {
@@ -117,10 +102,5 @@ describe('PlaceStep', () => {
     await waitFor(() =>
       expect(calls.some((c) => c.method === 'PUT' && c.path.endsWith('/unavailability'))).toBe(true),
     );
-  });
-
-  it('credits OpenStreetMap and says who sees the point', () => {
-    renderPlace();
-    expect(screen.getByText(pl.privacy)).toBeVisible();
   });
 });

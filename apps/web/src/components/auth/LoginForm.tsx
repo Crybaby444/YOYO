@@ -5,13 +5,13 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { INPUT_CLASS } from '@/components/ui/inputs';
+import { INPUT_CLASS, INPUT_CLASS_LG } from '@/components/ui/inputs';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useApiForm } from '@/lib/forms/use-api-form';
 import { ApiError, unwrap } from '@/lib/session/api-error';
 import { afterSignIn, safeNext } from '@/lib/session/safe-next';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
-import { AuthCard, TEXT_LINK } from './AuthCard';
+import { AuthCard, BackToCode, TEXT_LINK } from './AuthCard';
 import { FormError } from './FormError';
 import { GoogleButton } from './GoogleButton';
 import { PasswordField } from './PasswordField';
@@ -69,17 +69,25 @@ export function LoginForm({ next, oauthError }: { next: string | null; oauthErro
   return (
     <AuthCard
       title={t('login.title')}
-      subtitle={t('login.subtitle')}
+      focused={{
+        next,
+        aside: (
+          <BackToCode
+            href={withNext('/login', next)}
+            label={t('flow.backToCode')}
+            note={t('flow.codeNote')}
+          />
+        ),
+      }}
       footer={
         <p>
           {t('login.noAccount')}{' '}
-          <Link href={withNext('/register', next)} className={TEXT_LINK}>
+          <Link href={withNext('/register/password', next)} className={TEXT_LINK}>
             {t('login.register')}
           </Link>
         </p>
       }
     >
-      <GoogleButton next={next} />
       <form noValidate onSubmit={submit} className="flex flex-col gap-5">
         <FormError message={formError ?? (form.formState.submitCount === 0 ? oauthMessage : null)} />
         <RetryAfterNotice seconds={retryInSeconds} />
@@ -88,12 +96,12 @@ export function LoginForm({ next, oauthError }: { next: string | null; oauthErro
             type="email"
             autoComplete="email"
             inputMode="email"
-            className={INPUT_CLASS}
+            className={INPUT_CLASS_LG}
             {...form.register('email')}
           />
         </Field>
         <Field label={t('fields.password')} error={fieldError('password')}>
-          <PasswordField autoComplete="current-password" {...form.register('password')} />
+          <PasswordField size="lg" autoComplete="current-password" {...form.register('password')} />
         </Field>
         {needCode && (
           <div className="border-ink/15 rounded-media flex flex-col gap-3 border p-4">
@@ -114,13 +122,17 @@ export function LoginForm({ next, oauthError }: { next: string | null; oauthErro
             </Field>
           </div>
         )}
-        <Link href="/forgot-password" className={`${TEXT_LINK} -mt-2 self-start text-sm`}>
+        <Link
+          href="/forgot-password"
+          className={`${TEXT_LINK} -my-3 inline-flex min-h-11 items-center self-start text-sm sm:-mt-2 sm:mb-0 sm:min-h-0`}
+        >
           {t('login.forgot')}
         </Link>
         <Button type="submit" size="lg" loading={busy} disabled={disabled}>
           {t('login.submit')}
         </Button>
       </form>
+      <GoogleButton next={next} orFirst />
     </AuthCard>
   );
 }

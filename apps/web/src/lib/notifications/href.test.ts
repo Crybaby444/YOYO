@@ -16,7 +16,9 @@ const base: Notification = {
 describe('notificationHref for an identity decision', () => {
   it('a confirmation goes home; a refusal goes to the check in Settings', () => {
     expect(notificationHref(base)).toBe('/');
-    expect(notificationHref({ ...base, event: 'REJECTED', title: 'Blurry' })).toBe('/settings#identity');
+    expect(notificationHref({ ...base, event: 'REJECTED', title: 'Blurry' })).toBe(
+      '/settings/account#identity',
+    );
   });
 });
 

@@ -47,7 +47,12 @@ describe('GET /listings/:id/booking-terms', () => {
     const terms = (await request(t.server).get(`/api/v1/listings/${listing.id}/booking-terms`).expect(200))
       .body;
     expect(terms).toMatchObject({
-      listing: { id: listing.id, title: listing.title, ownerId: owner.user.id, ownerName: 'Andris' },
+      listing: {
+        id: listing.id,
+        title: listing.title,
+        ownerId: owner.user.id,
+        ownerName: `@${owner.user.username}`,
+      },
       pricing: { dailyCents: 1500, weeklyDiscountPercent: 10, depositCents: 5000, minDays: 1, maxDays: 14 },
       servicePercent: 10,
       timeZone: 'Europe/Riga',

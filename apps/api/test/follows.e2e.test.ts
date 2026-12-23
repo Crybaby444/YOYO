@@ -74,15 +74,18 @@ describe('following people, their feed and finding people', () => {
   it('a new item from someone you follow reaches your feed and your bell', async () => {
     await janis.post(`/users/${olga.user.id}/follow`).expect(204);
     const old = await seedListing(t, olga.user, { status: 'PUBLISHED', title: 'Old drill' });
-    const pending = await seedListing(t, olga.user, { status: 'PENDING_REVIEW', title: 'New ladder' });
-    await admin
-      .post(`/admin/listings/${pending.id}/approve`)
-      .send({ version: pending.version })
-      .expect((r) => expect([200, 201, 204]).toContain(r.status));
+    // Published by its owner at once: there is no review step (owner, 2026-12-18).
+    const pending = await seedListing(t, olga.user, { status: 'DRAFT', title: 'New ladder' });
+    await olga.post(`/listings/${pending.id}/submit`).expect(200);
     const feed = (await janis.get('/me/following/feed').expect(200)).body;
     expect(feed.total).toBe(2);
     expect(feed.items.map((i: { id: string }) => i.id)).toEqual(expect.arrayContaining([old.id, pending.id]));
-    expect(feed.items[0].owner).toEqual({ id: olga.user.id, name: 'Olga Kalniņa' });
+    expect(feed.items[0].owner).toEqual({
+      id: olga.user.id,
+      name: '@olga.k',
+      firstName: 'Olga',
+      username: 'olga.k',
+    });
     const bell = (await janis.get('/me/notifications').expect(200)).body.items;
     expect(bell).toEqual(
       expect.arrayContaining([
@@ -91,17 +94,56 @@ describe('following people, their feed and finding people', () => {
     );
   });
 
-  it('finds people by name, accents ignored, never staff', async () => {
+  it('finds people by username only: whole or from the start, with or without @, any case, never staff', async () => {
     await janis.post(`/users/${olga.user.id}/follow`).expect(204);
-    const found = (await request(t.server).get('/api/v1/people?q=kalnina').expect(200)).body.items;
-    expect(found.map((p: { name: string }) => p.name)).toEqual([`@${olga.user.username}`]);
-    expect((await request(t.server).get('/api/v1/people?q=ada').expect(200)).body.items).toEqual([]);
+    const names = async (q: string) =>
+      (
+        await request(t.server)
+          .get(`/api/v1/people?q=${encodeURIComponent(q)}`)
+          .expect(200)
+      ).body.items.map((p: { username: string }) => p.username);
+    expect(await names('olga.k')).toEqual(['olga.k']);
+    expect(await names('olg')).toEqual(['olga.k']);
+    expect(await names('@olga')).toEqual(['olga.k']);
+    expect(await names('@OLGA.K')).toEqual(['olga.k']);
+    expect(await names('OlG')).toEqual(['olga.k']);
+    // staff never show, even by their handle
+    expect(await names(admin.user.username ?? 'ada')).toEqual([]);
     await request(t.server).get('/api/v1/people?q=a').expect(400);
   });
 
-  it('finds people by username first (with or without @)', async () => {
-    const byUsername = (await request(t.server).get('/api/v1/people?q=%40olga').expect(200)).body.items;
-    expect(byUsername[0]).toMatchObject({ name: '@olga.k', username: 'olga.k' });
+  it('refuses a zero byte in the query with a 400, not a 500', async () => {
+    for (const q of ['ab%00cd', '%00ab', 'ab%00', '%40ab%00']) {
+      const res = await request(t.server).get(`/api/v1/people?q=${q}`);
+      expect(res.status, q).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_FAILED');
+    }
+  });
+
+  it('does not find people by first name, surname or email', async () => {
+    const email = olga.email;
+    for (const q of [
+      'Olga Kalniņa',
+      'Kalniņa',
+      'kalnina',
+      'Kalniņ',
+      'Jānis',
+      'Ozols',
+      'ozol',
+      email,
+      email.split('@')[0]!,
+    ]) {
+      const found = (
+        await request(t.server)
+          .get(`/api/v1/people?q=${encodeURIComponent(q)}`)
+          .expect(200)
+      ).body.items;
+      expect(
+        found.filter((p: { username: string }) => p.username === olga.user.username),
+        q,
+      ).toEqual([]);
+    }
+    expect((await request(t.server).get('/api/v1/people?q=ozols').expect(200)).body.items).toEqual([]);
   });
 
   it('renting and lending need the two ticks (18 or older, the data consent); given once in the profile', async () => {

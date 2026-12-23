@@ -23,7 +23,7 @@ test('the administrator moves a listing out of «Other»; it keeps its status an
   // The queue loads in the browser: wait for each page (its count, or the empty state) before looking.
   const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: title }) });
   for (let number = 1; number <= 20; number++) {
-    await page.goto(`/admin/listings?queue=other&page=${number}`);
+    await page.goto(`/admin/listings?page=${number}`);
     await expect(
       page
         .getByRole('status')
@@ -32,9 +32,9 @@ test('the administrator moves a listing out of «Other»; it keeps its status an
     ).toBeVisible();
     if (await card.count()) break;
   }
-  await expect(page.getByRole('link', { name: m.queueOther })).toHaveAttribute('aria-current', 'page');
   await expect(card).toBeVisible();
-  await expect(card.getByRole('button', { name: m.approve })).toHaveCount(0);
+  // No review step any more (owner, 2026-12-18): nothing to approve or reject here.
+  await expect(card.getByRole('button', { name: /approve|reject/i })).toHaveCount(0);
 
   await card.getByRole('button', { name: m.move.button }).click();
   const dialog = page.getByRole('dialog');

@@ -28,8 +28,13 @@ export const RATE_LIMITS = {
     { key: `login:ip-email:${ip}|${email}`, limit: 5, windowMs: MINUTE },
     { key: `login:device:${deviceId}`, limit: 5, windowMs: MINUTE },
   ],
-  /** 3 an hour per address and email, and 5 an hour per email from any address. */
+  /**
+   * 3 an hour per address and email, and 5 an hour per email from any address. 20 an hour per network address
+   * across all emails, as for codes: each made-up email is a counter in memory, and enough of them would push
+   * out the address's count of the day (accountMailDay).
+   */
   forgotPassword: (ip: string, email: string): RateRule[] => [
+    { key: `forgot-password:ip-hour:${ip}`, limit: 20, windowMs: HOUR },
     { key: `forgot-password:ip-email:${ip}|${email}`, limit: 3, windowMs: HOUR },
     { key: `forgot-password:email:${email}`, limit: 5, windowMs: HOUR },
   ],
@@ -41,17 +46,66 @@ export const RATE_LIMITS = {
     { key: `password-check:user:${userId}`, limit: 5, windowMs: MINUTE },
     { key: `password-check:user-hour:${userId}`, limit: 20, windowMs: HOUR },
   ],
-  /** One phone code a minute per user. */
+  /**
+   * Session renewals: 20 a minute per account, all its browsers together. A browser renews every 15
+   * minutes: once, or a few times in a row when many tabs wake up together (fetch-with-refresh.ts). Renewals of
+   * one account wait for each other in the database, and many at once make everybody else wait too.
+   */
+  refresh: (userId: string): RateRule[] => [{ key: `refresh:user:${userId}`, limit: 20, windowMs: MINUTE }],
   /** Guessing a two-step code while setting it up or turning it off: 10 tries per 15 minutes. */
   twoFactorCode: (userId: string): RateRule[] => [
     { key: `two-factor:user:${userId}`, limit: 10, windowMs: 15 * MINUTE },
   ],
+  /** One phone code a minute per user. */
   phoneCode: (userId: string): RateRule[] => [
     { key: `phone-code:user:${userId}`, limit: 1, windowMs: MINUTE },
   ],
   /** At most 5 confirmation emails per account a day, the one sent at registration included. */
   verificationMail: (userId: string): RateRule[] => [
     { key: `verification-mail:user-day:${userId}`, limit: 5, windowMs: 24 * HOUR },
+  ],
+  /** Links to a new address, first ones and resends together: 5 a day per account (they reach strangers). */
+  emailChange: (userId: string): RateRule[] => [
+    { key: `email-change:user-day:${userId}`, limit: 5, windowMs: 24 * HOUR },
+  ],
+  /** A resend is also held to one a minute. */
+  emailChangeResend: (userId: string): RateRule[] => [
+    { key: `email-change-resend:user:${userId}`, limit: 1, windowMs: MINUTE },
+    { key: `email-change:user-day:${userId}`, limit: 5, windowMs: 24 * HOUR },
+  ],
+  /**
+   * Sign-in codes by email: one a minute and 5 an hour per address, and 20 an hour per network address
+   * across all emails. The same for addresses with and without an account.
+   */
+  emailCodeSend: (ip: string, email: string): RateRule[] => [
+    { key: `email-code:email-minute:${email}`, limit: 1, windowMs: MINUTE },
+    { key: `email-code:email-hour:${email}`, limit: 5, windowMs: HOUR },
+    { key: `email-code:ip-hour:${ip}`, limit: 20, windowMs: HOUR },
+  ],
+  /**
+   * The same for a browser with a valid device cookie of the account, counted apart per account (not per cookie:
+   * whoever signs in often has many), so strangers asking for codes do not use up the person's own.
+   */
+  emailCodeSendFromDevice: (userId: string): RateRule[] => [
+    { key: `email-code:device-minute:${userId}`, limit: 1, windowMs: MINUTE },
+    { key: `email-code:device-hour:${userId}`, limit: 5, windowMs: HOUR },
+  ],
+  /**
+   * Emails that anybody can have sent to any address (AccountMailLimit): 40 a day together per network address,
+   * under half of the day's mail. `scarce`: deals and price offers have used up their four fifths of it; of the
+   * rest, kept for these emails, one address gets 5, so that it cannot take both.
+   */
+  accountMailDay: (ip: string, scarce: boolean): RateRule[] => [
+    { key: `account-mail:ip-day:${ip}`, limit: 40, windowMs: 24 * HOUR },
+    ...(scarce ? [{ key: `account-mail:ip-scarce:${ip}`, limit: 5, windowMs: 24 * HOUR }] : []),
+  ],
+  /** 10 password resets a day per email, from any address. Over it: 429 MAIL_DAY_LIMIT. */
+  forgotPasswordDay: (email: string): RateRule[] => [
+    { key: `forgot-password:email-day:${email}`, limit: 10, windowMs: 24 * HOUR },
+  ],
+  /** Code guesses: 30 a 15 minutes per network address across all emails (each code also dies after 5). */
+  emailCodeVerify: (ip: string): RateRule[] => [
+    { key: `email-code-verify:ip:${ip}`, limit: 30, windowMs: 15 * MINUTE },
   ],
   /** 30 new listings an hour per user: drafts are cheap, but not free. */
   createListing: (userId: string): RateRule[] => [

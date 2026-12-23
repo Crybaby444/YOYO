@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { usePathname } from '@/i18n/navigation';
 
 /**
- * The capsule's row of items with one light under them: a small glow that slides to the item under the
+ * The capsule's row of items with one dot under them (the accent, ink): it slides to the item under the
  * pointer (or keyboard focus) and rests under the page you are on — the yo-yo running along its string.
  */
 export function NavPills({ children, activeHref }: { children: ReactNode; activeHref: string | null }) {

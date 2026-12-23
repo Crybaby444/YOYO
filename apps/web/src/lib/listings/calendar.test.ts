@@ -8,6 +8,7 @@ import {
   toggleDay,
   toggleRange,
   weekStartFor,
+  weekdayName,
 } from './calendar';
 
 describe('calendar days', () => {
@@ -21,6 +22,14 @@ describe('calendar days', () => {
 
   it('starts the week on Monday in all three languages', () => {
     expect([weekStartFor('en'), weekStartFor('lv'), weekStartFor('ru')]).toEqual([1, 1, 1]);
+  });
+
+  it.each([
+    ['en', ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']],
+    ['lv', ['Pr', 'Ot', 'Tr', 'Ce', 'Pk', 'Se', 'Sv']], // cut to two letters, Monday and Friday were both "Pi"
+    ['ru', ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']],
+  ])('names the seven days of a week with seven different names in %s', (locale, names) => {
+    expect(monthGrid(2026, 12, 1)[0]!.map(({ date }) => weekdayName(locale, date))).toEqual(names);
   });
 
   it('can start the week on Sunday', () => {

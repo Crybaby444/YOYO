@@ -15,7 +15,7 @@ import { AuthCard, TEXT_LINK } from './AuthCard';
 import { FormError } from './FormError';
 import { PasswordField } from './PasswordField';
 import { RetryAfterNotice } from './RetryAfterNotice';
-import { linkProblemOf, type LinkProblem } from './VerifyEmailView';
+import { linkProblemOf, type LinkProblem } from './use-email-link';
 
 /** The new password twice; the second must match (checked here, the API only sees one). */
 const NewPasswordSchema = z
@@ -86,7 +86,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   if (changed) {
     return (
       <AuthCard title={t('reset.changed.title')} subtitle={t('reset.changed.body')} focusTitle>
-        <Button href="/login" size="lg">
+        <Button href="/login/password" size="lg">
           {t('reset.signIn')}
         </Button>
       </AuthCard>
@@ -98,7 +98,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
       title={t('reset.title')}
       subtitle={t('reset.subtitle')}
       footer={
-        <Link href="/login" className={TEXT_LINK}>
+        <Link href="/login/password" className={TEXT_LINK}>
           {t('forgot.back')}
         </Link>
       }

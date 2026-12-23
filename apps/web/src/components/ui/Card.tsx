@@ -8,11 +8,11 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   /** Tilts toward a mouse pointer (at most 4°, like peeling a sticker) and lifts on hover. */
   interactive?: boolean;
-  /** Background and text classes; paper white by default, a sticker colour for accent cards. */
+  /** Background and text classes; the page's one ground by default. */
   fill?: string;
 };
 
-/** Paper card: 20px radius, 1px ink outline, never a shadow (DESIGN.md). */
+/** Card on the page's ground: 20px radius, 1px ink outline, never a shadow (DESIGN.md). */
 export function Card({
   children,
   interactive = false,

@@ -10,10 +10,11 @@ import { Button } from '@/components/ui/Button';
 import { formatEuros } from '@/lib/listings/money';
 
 /**
- * The booking side of the item page (spec §4.2): the price a day, the weekly discount, the deposit and
- * how long it can be rented, then the deal screens' booking panel (plan 8b: the calendar, the price from
- * the domain rules with a new account's free first month, the request with an Idempotency-Key). On a phone a bar at the
- * bottom of the screen («from €15 a day · Choose dates») leads to it until the panel itself is in view.
+ * The item page's booking box: the price a day with the weekly discount (and "Offers welcome"
+ * where offers are taken), then the deal screens' booking panel in its `stacked` form (From / Until that open
+ * the calendar, the price as rows from the domain's own quote, the request with an Idempotency-Key, the line
+ * about when money moves), then "Message the owner". On a phone a bar at the bottom of the screen
+ * («€15 / day · Request») leads to it, and opens the calendar, until the box itself is in view.
  */
 export function BookingPanel({ item, similarPath }: { item: AvailableItem; similarPath?: string }) {
   const t = useTranslations('item.booking');
@@ -22,6 +23,7 @@ export function BookingPanel({ item, similarPath }: { item: AvailableItem; simil
   const daily = listing.dailyCents ?? 0;
   const panel = useRef<HTMLElement>(null);
   const panelInView = useInView(panel);
+  const perDay = t('perDay', { price: formatEuros(daily, locale) });
 
   return (
     <>
@@ -29,55 +31,56 @@ export function BookingPanel({ item, similarPath }: { item: AvailableItem; simil
         ref={panel}
         id="booking"
         aria-label={t('title')}
-        className="sheet border-ink rounded-media flex scroll-mt-24 flex-col gap-4 border-2 p-5 sm:p-6"
+        className="sheet border-ink rounded-media flex scroll-mt-24 flex-col gap-5 border-2 p-5 sm:p-6"
       >
-        <div className="flex flex-col gap-2">
-          <p className="type-section tabular-nums">{t('perDay', { price: formatEuros(daily, locale) })}</p>
-          <ul className="flex flex-wrap gap-2 text-xs font-bold">
-            {listing.weeklyDiscountPercent > 0 && (
-              <li className="bg-ink text-canvas rounded-pill inline-flex items-center gap-1.5 px-2.5 py-1 before:size-1.5 before:rounded-full before:bg-[var(--glow)] before:content-['']">
-                {t('weekly', { percent: listing.weeklyDiscountPercent })}
-              </li>
-            )}
-            <li className="border-ink rounded-pill border px-2.5 py-0.5">
-              {listing.depositCents > 0
-                ? t('deposit', { amount: formatEuros(listing.depositCents, locale) })
-                : t('noDeposit')}
-            </li>
-            <li className="border-ink rounded-pill border px-2.5 py-0.5">
-              {listing.minDays === listing.maxDays
-                ? t('exactDays', { days: listing.minDays })
-                : t('days', { min: listing.minDays, max: listing.maxDays })}
-            </li>
-            {takesOffers(daily) && (
-              <li className="border-ink rounded-pill border px-2.5 py-0.5">{t('offers')}</li>
-            )}
-          </ul>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="type-section tabular-nums">{perDay}</p>
+          {(listing.weeklyDiscountPercent > 0 || takesOffers(daily)) && (
+            <ul className="flex flex-wrap gap-2 text-xs font-bold">
+              {listing.weeklyDiscountPercent > 0 && (
+                <li className="border-ink rounded-pill border px-2.5 py-1">
+                  {t('weekly', { percent: listing.weeklyDiscountPercent })}
+                </li>
+              )}
+              {takesOffers(daily) && (
+                <li className="border-ink/25 rounded-pill border px-2.5 py-1">{t('offers')}</li>
+              )}
+            </ul>
+          )}
         </div>
         <DealBookingPanel listingId={listing.id} layout="stacked" similarPath={similarPath} />
         <MessageOwnerButton ownerId={item.owner.id} about={{ id: listing.id, title: listing.title ?? '' }} />
       </section>
 
-      {/* Phones: the way to the panel stays at hand while the photos and the description scroll by. It floats
-          just above the tab bar, which never moves (owner, 2026-11-26). */}
+      {/* Phones: the way to the box stays at hand while the photos and the description scroll by. In the
+          installed app it floats just above the tab bar. */}
       <div
         aria-hidden={panelInView || undefined}
         data-book-bar={panelInView ? 'away' : 'shown'}
-        className={`border-ink bg-surface ease-yoyo rounded-float fixed inset-x-4 bottom-[calc(max(10px,env(safe-area-inset-bottom))+80px)] z-30 flex items-center justify-between gap-3 border py-2 pr-2 pl-4 shadow-[0_18px_40px_-18px_rgba(10,11,14,0.45)] transition-[translate,opacity] duration-300 motion-reduce:transition-none lg:hidden ${
+        className={`border-ink bg-canvas ease-yoyo rounded-float fixed inset-x-5 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border py-2 pr-2 pl-5 transition-[translate,opacity] duration-300 motion-reduce:transition-none lg:hidden [@media(display-mode:standalone)]:bottom-[calc(max(10px,env(safe-area-inset-bottom))+80px)] ${
           panelInView ? 'pointer-events-none translate-y-3 opacity-0' : ''
         }`}
       >
-        <p className="min-w-0 font-bold tabular-nums">{t('from', { price: formatEuros(daily, locale) })}</p>
+        <p className="font-display min-w-0 text-2xl leading-none font-black uppercase tabular-nums">
+          {perDay}
+        </p>
         <Button
           tabIndex={panelInView ? -1 : undefined}
           onClick={() => {
-            panel.current?.scrollIntoView({ block: 'start' });
-            panel.current
-              ?.querySelector<HTMLButtonElement>('[role="grid"] button[tabindex="0"]')
-              ?.focus({ preventScroll: true });
+            const box = panel.current;
+            if (!box) return;
+            box.scrollIntoView({ block: 'start' });
+            const from = box.querySelector<HTMLButtonElement>('[data-open-calendar="from"]');
+            if (from?.getAttribute('aria-expanded') === 'false') from.click();
+            // The calendar renders on the next frame: then the focus goes to its day.
+            requestAnimationFrame(() =>
+              (box.querySelector<HTMLButtonElement>('[role="grid"] button[tabindex="0"]') ?? from)?.focus({
+                preventScroll: true,
+              }),
+            );
           }}
         >
-          {t('choose')}
+          {t('request')}
         </Button>
       </div>
     </>

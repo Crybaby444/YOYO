@@ -1,61 +1,51 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { MouseEvent } from 'react';
-import { IconButton } from '@/components/ui/IconButton';
+import { ThemeIcon } from './ThemeIcon';
 import { useThemeChoice } from './use-theme-choice';
 
-const ICON = 'col-start-1 row-start-1 size-5 transition-[transform,opacity] duration-[450ms] ease-yoyo';
+/**
+ * The one theme control (owner, 2026-12-15): a button that flips the theme on screen. A person who has not
+ * chosen sees the OS theme, so the first press always changes something; from then on the stored choice
+ * (cookie, and the profile when signed in) wins over the OS.
+ *
+ * Its name says what a press does ("Switch to dark theme" while light is on) and the icon matches it
+ * (moon / sun). No `aria-pressed`: a name that changes with the state and a pressed state together would
+ * be read twice. The new theme grows out of the button as a circle (none with reduced motion).
+ */
+/** The bordered round button of the phone menu and Settings (44px target, flat: an `ink/15` edge, no fill). */
+export const THEME_TOGGLE_ROUND =
+  'border-ink/15 hover:border-ink/50 text-ink rounded-pill ease-yoyo focus-visible:outline-accent inline-grid size-11 shrink-0 place-items-center border transition-[border-color,transform] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.94]';
 
-/** Circular light/dark switch; the new theme grows out of the button as a circle. */
 export function ThemeToggle({
   className = '',
-  tone = 'quiet',
+  iconClassName,
+  'aria-describedby': describedBy,
 }: {
   className?: string;
-  tone?: 'quiet' | 'bare';
+  iconClassName?: string;
+  'aria-describedby'?: string;
 }) {
   const t = useTranslations('theme');
   const { resolved, choose } = useThemeChoice();
-  const dark = resolved === 'dark';
-
-  function onClick(event: MouseEvent<HTMLButtonElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    choose(dark ? 'light' : 'dark', { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-  }
+  const next = resolved === 'dark' ? 'light' : 'dark';
+  const name = next === 'dark' ? t('toDark') : t('toLight');
 
   return (
-    <IconButton
-      tone={tone}
-      label={t('toggle')}
-      title={dark ? t('light') : t('dark')}
-      onClick={onClick}
+    <button
+      type="button"
+      aria-label={name}
+      aria-describedby={describedBy}
+      title={name}
+      data-theme-toggle=""
+      data-shows={resolved}
+      onClick={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        choose(next, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+      }}
       className={className}
     >
-      {/* Sun (light) and moon (dark) swap with a quarter turn. */}
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className={`${ICON} ${dark ? 'scale-50 rotate-90 opacity-0' : 'scale-100 rotate-0 opacity-100'}`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      >
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-      </svg>
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className={`${ICON} ${dark ? 'scale-100 rotate-0 opacity-100' : 'scale-50 -rotate-90 opacity-0'}`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      >
-        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-      </svg>
-    </IconButton>
+      <ThemeIcon className={iconClassName} />
+    </button>
   );
 }

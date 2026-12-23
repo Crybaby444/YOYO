@@ -26,7 +26,6 @@ export type AdminActivity = z.infer<typeof AdminActivitySchema>;
 export const AdminOverviewSchema = z.object({
   users: z.object({ total: z.number().int(), new7d: z.number().int(), blocked: z.number().int() }),
   listings: z.object({
-    pendingReview: z.number().int(),
     published: z.number().int(),
     total: z.number().int(),
   }),

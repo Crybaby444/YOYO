@@ -7,6 +7,7 @@ import { TransitionLink } from '@/components/motion/TransitionLink';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { daysBetween, formatDay, formatPeriod } from '@/lib/deals/dates';
+import { PHONE_FIT_CAPS, phoneFit } from '@/lib/display-fit';
 import { useDeadline } from '@/lib/deals/deadline';
 import { useMoney } from '@/lib/deals/money';
 import { isOpen, useMyOffers, useOfferStep, type OfferRole } from '@/lib/deals/offers';
@@ -104,11 +105,12 @@ function OfferCard({ offer, role, flat = false }: { offer: OfferView; role: Offe
           booking={{ id: offer.id, listing: { ...offer.listing, city: null, district: null } }}
           size="card"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 max-sm:@container">
           <TransitionLink
             href={`/listings/${offer.listing.id}`}
             data-cursor-text
-            className="font-display text-2xl leading-[0.95] font-black [overflow-wrap:anywhere] uppercase hover:underline sm:text-3xl"
+            className={`font-display text-2xl leading-[0.95] font-black [overflow-wrap:anywhere] uppercase hover:underline sm:text-3xl ${PHONE_FIT_CAPS}`}
+            style={phoneFit(offer.listing.title, { min: '1rem', max: '1.5rem', locale })}
           >
             {offer.listing.title}
           </TransitionLink>

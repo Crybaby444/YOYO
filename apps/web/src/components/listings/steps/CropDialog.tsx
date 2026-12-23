@@ -205,7 +205,7 @@ export function CropDialog({ file, name, onDone, onCancel, onUnreadable }: Props
               step={0.05}
               value={zoom}
               onChange={(event) => setCrop(zoomCrop(crop, size, rotation, Number(event.target.value)))}
-              className="accent-ink min-h-10 flex-1"
+              className="accent-ink min-h-11 flex-1 sm:min-h-10"
             />
           </label>
         </div>

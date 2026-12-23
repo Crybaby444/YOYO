@@ -16,6 +16,10 @@ afterAll(async () => {
   // The database is shared with the browser tests in CI: do not leave a changed fee behind.
   await prisma.setting.deleteMany({ where: { key: { startsWith: 'fees.' } } });
   await runSeed(prisma);
+  // The seed writes the free first month (fees.welcomeDays 30); the API and browser tests take it from the
+  // environment (FEE_WELCOME_DAYS=0), as test/support/test-app.ts says. Left here, every new account the
+  // browser tests register would pay no fee (e2e/deals.spec.ts expects the regular one).
+  await prisma.setting.deleteMany({ where: { key: 'fees.welcomeDays' } });
   await prisma.$disconnect();
 });
 

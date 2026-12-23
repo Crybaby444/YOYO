@@ -14,7 +14,8 @@ describe('itemJsonLd', () => {
       name: 'Cordless drill',
       url: 'https://yoyo.rent/lv/listings/cm1abcdefg-x',
       itemCondition: 'https://schema.org/NewCondition',
-      image: ['/f1', '/f2', '/f3'],
+      // S6: Google needs absolute image addresses.
+      image: ['https://yoyo.rent/f1', 'https://yoyo.rent/f2', 'https://yoyo.rent/f3'],
       offers: {
         '@type': 'Offer',
         price: '15.00',
@@ -24,5 +25,24 @@ describe('itemJsonLd', () => {
       },
     });
     expect(JSON.stringify(data)).not.toMatch(/Centrs|"lat"|"lng"/);
+  });
+
+  it('keeps an image that is already absolute (a CDN) and names the item’s own country', () => {
+    const item = availableItem({ country: 'EE', city: 'Tartu' });
+    item.listing.photos[0]!.urls.full = 'https://res.cloudinary.com/x/f1.jpg';
+    const data = itemJsonLd(item, 'https://yoyo.rent', '/listings/cm1abcdefg-x') as {
+      image: string[];
+      offers: { availableAtOrFrom: { address: Record<string, string> } };
+    };
+    expect(data.image).toEqual([
+      'https://res.cloudinary.com/x/f1.jpg',
+      'https://yoyo.rent/f2',
+      'https://yoyo.rent/f3',
+    ]);
+    expect(data.offers.availableAtOrFrom.address).toEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Tartu',
+      addressCountry: 'EE',
+    });
   });
 });

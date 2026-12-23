@@ -25,7 +25,7 @@ export async function PeopleResults({ found }: { found: Promise<Loaded<PeopleRes
       <h2 id="people-results" className="type-label text-ink/70 text-center">
         {t('searchTitle')}
       </h2>
-      <ul className="-mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] justify-center-safe gap-2.5 self-stretch overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-5 flex snap-x scroll-px-5 [scrollbar-width:none] justify-center-safe gap-2.5 self-stretch overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {people.slice(0, SHOWN).map((person) => {
           const handle =
             person.username && person.name !== `@${person.username}` ? `@${person.username}` : null;
@@ -39,7 +39,7 @@ export async function PeopleResults({ found }: { found: Promise<Loaded<PeopleRes
               >
                 <span
                   aria-hidden="true"
-                  className="bg-accent-soft text-accent font-display grid size-10 shrink-0 place-items-center rounded-full text-lg font-black"
+                  className="bg-canvas text-ink ring-ink font-display grid size-10 shrink-0 place-items-center rounded-full text-lg font-black ring-[1.5px]"
                 >
                   {initials(person.name)}
                 </span>

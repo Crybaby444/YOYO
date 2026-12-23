@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { registerByApi } from './support/accounts';
 
-test('Settings → Security downloads all my data as one JSON file (GDPR)', async ({ page }) => {
+test('Settings → Account downloads all my data as one JSON file (GDPR)', async ({ page }) => {
   const { email, name } = await registerByApi(page.request, { name: 'Dana Data' });
-  await page.goto('/settings/security');
+  await page.goto('/settings/account');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('link', { name: en.settings.security.data.download }).click(),
