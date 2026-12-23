@@ -12,7 +12,6 @@ import {
   type Locale,
   type ThemePreference,
 } from '@yoyo/shared';
-import { ProfileIncompleteBanner } from '@/components/auth/ProfileIncompleteBanner';
 import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -24,7 +23,6 @@ import { DropCursor } from '@/components/motion/DropCursor';
 import { freshLoadScript } from '@/components/motion/fresh-load';
 import { PageFlood } from '@/components/motion/PageFlood';
 import { KeepTitle } from '@/components/layout/KeepTitle';
-import { LanguageSuggestion } from '@/components/layout/LanguageSuggestion';
 import { Chrome } from '@/components/layout/Chrome';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -121,7 +119,6 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
                   <div lang={locale} className="contents">
                     <Chrome>
                       <SiteHeader country={await currentCountry()} />
-                      <ProfileIncompleteBanner />
                     </Chrome>
                   </div>
                   <div lang={locale} className="flex flex-1 flex-col *:w-full">
@@ -139,7 +136,6 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
                   <KeepTitle />
                   <DropCursor />
                   <PageFlood />
-                  <LanguageSuggestion />
                   <ConsentBanner gaId={validGaId(process.env.NEXT_PUBLIC_GA_ID) ?? ''} />
                   <Analytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
                 </ToastProvider>
