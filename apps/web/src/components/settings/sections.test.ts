@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   completeProfileHref,
+  profileFinished,
   oldAnchorTarget,
   publicNameOf,
   sectionsFor,
@@ -24,6 +25,23 @@ describe('settings sections', () => {
     expect(completeProfileHref({ ...done, username: null })).toBe('/settings/profile');
     expect(completeProfileHref({ ...done, adultConfirmed: false })).toBe('/settings/account#consents');
     expect(completeProfileHref({ ...done, dataConsent: false })).toBe('/settings/account#consents');
+  });
+
+  it('carry the page that asked along, before the anchor', () => {
+    const user = { username: 'anna', adultConfirmed: false, dataConsent: true };
+    const back = '/listings/x?from=2026-11-08&to=2026-11-09';
+    const next = encodeURIComponent(back);
+    expect(completeProfileHref(user, back)).toBe(`/settings/account?next=${next}#consents`);
+    expect(completeProfileHref({ ...user, username: null }, back)).toBe(`/settings/profile?next=${next}`);
+  });
+
+  it('call a profile finished with the username and both ticks, and never ask staff', () => {
+    const done = { username: 'anna', adultConfirmed: true, dataConsent: true, role: 'USER' } as const;
+    expect(profileFinished(done)).toBe(true);
+    expect(profileFinished({ ...done, username: null })).toBe(false);
+    expect(profileFinished({ ...done, adultConfirmed: false })).toBe(false);
+    expect(profileFinished({ ...done, dataConsent: false })).toBe(false);
+    expect(profileFinished({ ...done, username: null, dataConsent: false, role: 'ADMIN' })).toBe(true);
   });
 
   it('send old anchors to their new section', () => {

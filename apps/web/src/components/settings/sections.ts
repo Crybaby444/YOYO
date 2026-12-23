@@ -42,12 +42,25 @@ export function publicNameOf(user: Pick<PublicUser, 'name' | 'username'>): strin
 }
 
 /**
+ * Whether the person has given what renting and lending need: a username and the two ticks (18 or older,
+ * the data consent). The API asks the same (409 PROFILE_INCOMPLETE). Staff never rent or lend.
+ */
+export function profileFinished(
+  user: Pick<PublicUser, 'username' | 'adultConfirmed' | 'dataConsent' | 'role'>,
+): boolean {
+  return user.role === 'ADMIN' || Boolean(user.username && user.adultConfirmed && user.dataConsent);
+}
+
+/**
  * Where to finish the profile renting and lending need: the username is chosen in Settings → Profile, the
- * two ticks (18 or older, the data consent) are given in Settings → Account.
+ * two ticks (18 or older, the data consent) are given in Settings → Account. `back` is the page to come back
+ * to once it is done (useReturnToAsker).
  */
 export function completeProfileHref(
   user: Pick<PublicUser, 'username' | 'adultConfirmed' | 'dataConsent'>,
+  back?: string,
 ): string {
-  if (!user.username) return '/settings/profile';
-  return '/settings/account#consents';
+  const next = back ? `?next=${encodeURIComponent(back)}` : '';
+  if (!user.username) return `/settings/profile${next}`;
+  return `/settings/account${next}#consents`;
 }

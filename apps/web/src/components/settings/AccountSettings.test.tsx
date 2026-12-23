@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
 import lv from '../../../messages/lv.json';
 import { apiError, fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fake-api';
@@ -158,6 +158,38 @@ describe('AccountSettings', () => {
       await waitFor(() => expect(screen.queryByRole('region', { name: a.consents.title })).toBeNull());
       expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ adult: true });
       expect(screen.getByText(a.consents.saved)).toBeVisible();
+      // Nobody sent the person here: they stay in the settings.
+      expect(replace).not.toHaveBeenCalled();
+    });
+
+    describe('asked for by another page (?next=)', () => {
+      afterEach(() => window.history.replaceState(null, '', '/'));
+
+      async function giveBoth(next: string) {
+        window.history.replaceState(null, '', `/settings/account?next=${encodeURIComponent(next)}#consents`);
+        const user = userEvent.setup();
+        const google = testUser({ adultConfirmed: false, dataConsent: false });
+        const { client } = fakeApi({
+          ...meRoute(google),
+          'GET /api/v1/me/identity': { status: 200, body: none },
+          'PATCH /api/v1/me': () => ({ status: 200, body: { user: testUser() } }),
+        });
+        renderWithSession(<Live />, { client });
+        const group = await screen.findByRole('region', { name: a.consents.title });
+        for (const tick of within(group).getAllByRole('checkbox')) await user.click(tick);
+        await user.click(within(group).getByRole('button', { name: a.consents.save }));
+        expect(await screen.findByText(a.consents.saved)).toBeVisible();
+      }
+
+      it('goes back there once both are given', async () => {
+        await giveBoth('/listings/drill?from=2026-11-08&to=2026-11-09');
+        expect(replace).toHaveBeenCalledExactlyOnceWith('/listings/drill?from=2026-11-08&to=2026-11-09');
+      });
+
+      it('never leaves the site', async () => {
+        await giveBoth('https://evil.example/');
+        expect(replace).not.toHaveBeenCalled();
+      });
     });
   });
 

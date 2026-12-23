@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { BookingTerms } from '@yoyo/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import en from '../../../messages/en.json';
 import { apiError, fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fake-api';
 import { testBooking } from '@/test/deals';
 import { renderWithSession } from '@/test/render';
@@ -11,6 +12,12 @@ import { BookingPanel } from './BookingPanel';
 import { nextRange } from './DateRangePicker';
 
 const push = vi.fn();
+/** The page's query as the router knows it; the address bar may still show the page before. */
+const address = vi.hoisted(() => ({ search: '' }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useSearchParams: () => new URLSearchParams(address.search),
+}));
 vi.mock('@/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/i18n/navigation')>()),
   usePathname: () => '/listings/listing-1',
@@ -56,7 +63,10 @@ const day = (n: number) => screen.getByRole('button', { name: new RegExp(`^\\w+d
 
 const rangeStatus = () => document.querySelector('[data-range-status]');
 
-beforeEach(() => push.mockReset());
+beforeEach(() => {
+  push.mockReset();
+  address.search = '';
+});
 
 describe('priceRange', () => {
   it('prices 8 days with the domain rules, like the API', () => {
@@ -145,20 +155,18 @@ describe('BookingPanel', () => {
   });
 
   it('opens with the days a search asked for picked, when they work for this item', async () => {
-    window.history.replaceState(null, '', '/listings/listing-1?from=2026-11-08&to=2026-11-10');
+    address.search = 'from=2026-11-08&to=2026-11-10';
     setup();
     await screen.findByRole('grid');
     expect(rangeStatus()).toHaveTextContent('3 days');
     expect(within(screen.getByRole('region', { name: 'Price' })).getByText('€99.50')).toBeVisible();
-    window.history.replaceState(null, '', '/');
   });
 
   it('ignores asked days across a taken one (they would only be refused)', async () => {
-    window.history.replaceState(null, '', '/listings/listing-1?from=2026-11-19&to=2026-11-21');
+    address.search = 'from=2026-11-19&to=2026-11-21';
     setup();
     await screen.findByRole('grid');
     expect(rangeStatus()).toHaveTextContent('Pick the first day');
-    window.history.replaceState(null, '', '/');
   });
 
   it('crosses out taken days and does not let them be picked', async () => {
@@ -245,6 +253,24 @@ describe('BookingPanel', () => {
     await user.click(day(12));
     await user.click(day(12));
     expect(screen.getByRole('button', { name: 'Send request' })).toBeVisible();
+  });
+
+  it('stops a person without the two ticks before the request, and brings the picked days back', async () => {
+    const user = userEvent.setup();
+    const { calls } = setup(meRoute(testUser({ adultConfirmed: false, dataConsent: false })));
+    await screen.findByRole('grid');
+    await user.click(day(8));
+    await user.click(day(9));
+    expect(await screen.findByText(en.identityCheck.notice.profile.rent)).toBeVisible();
+    const back = encodeURIComponent('/listings/listing-1?from=2026-11-08&to=2026-11-09');
+    expect(screen.getByRole('link', { name: en.identityCheck.notice.profile.button })).toHaveAttribute(
+      'href',
+      `/settings/account?next=${back}#consents`,
+    );
+    // Neither a request nor an offer of another price can be sent from here.
+    expect(screen.queryByRole('button', { name: 'Send request' })).toBeNull();
+    expect(document.querySelector('[data-offer-open], [data-offer-form]')).toBeNull();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
   it('tells the owner it is their own item, and a visitor to sign in', async () => {

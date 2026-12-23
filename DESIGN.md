@@ -530,8 +530,9 @@ quiet sheet, the four sections as rows with chevrons), and each section starts w
   while something changed ("Unsaved changes · Discard · Save"), says "Saved" there afterwards, and leaving with
   changes asks first (our own dialog, by a link and by Back).
 - **Account**: Email and language (the address, confirmed or "Send again", Change; the language saves on change and
-  the page switches to it), Confirmations (the two ticks, only when missing), Confirm who you are (the identity
-  check), One file with everything (download your data), and the **danger zone** last: a sheet with a red edge,
+  the page switches to it), Confirmations (the two ticks, only when missing: no page
+  reminds of them, renting, lending and paying ask at that moment and saving goes back there, `?next=`), Confirm who
+  you are (the identity check), One file with everything (download your data), and the **danger zone** last: a sheet with a red edge,
   Delete account red-outlined, its dialog asking for the word.
 - **Security**: Password (or the note for a Google account), Two-step sign-in, Signed-in devices with Sign out
   everywhere: three groups, no heading repeated as a button.

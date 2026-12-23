@@ -100,6 +100,19 @@ describe('SubmitPanel', () => {
     expect(s.sent).toMatch(/live/i);
   });
 
+  it('stops a person without the two ticks before publishing, and comes back to this very draft', async () => {
+    const calls = renderSubmit(ready, meRoute(testUser({ adultConfirmed: false })));
+    expect(await screen.findByText(en.identityCheck.notice.profile.lend)).toBeVisible();
+    // The draft's own address: a new listing gets it in place, and the router still knows /listings/new.
+    const back = encodeURIComponent('/listings/listing-1/edit?step=rules');
+    expect(screen.getByRole('link', { name: en.identityCheck.notice.profile.button })).toHaveAttribute(
+      'href',
+      `/settings/account?next=${back}#consents`,
+    );
+    expect(screen.queryByRole('button', { name: s.send })).toBeNull();
+    expect(calls.some((c) => c.path.endsWith('/submit'))).toBe(false);
+  });
+
   it('turns the API’s LISTING_INCOMPLETE into links to its steps', async () => {
     const user = userEvent.setup();
     renderSubmit(ready, {
