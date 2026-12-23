@@ -10,6 +10,7 @@ import { asOwnVisitor, registerByApi } from './support/accounts';
 import { HOME_ORDER } from '../src/lib/home/order';
 import { animationsDone, fontsReady } from './support/layout';
 import { publishListing, uniqueWord, type Published } from './support/catalog';
+import { PHONE } from './support/phone';
 
 const LANGUAGES = [
   { locale: 'en', prefix: '', m: en },
@@ -208,52 +209,55 @@ test.describe('the home’s frame (owner, 2026-12-11: no stack of equal screens)
   });
 
   for (const width of [320, 375, 1440])
-    test(`at ${width}px “No photo” keeps clear of the heart and the discount badge`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await page.route('**/api/v1/media/**', (route) => route.abort());
-      // The catalog's cards on the home are the row of what this browser opened.
-      await openItem(page);
-      await page.goto('/');
-      const row = page.locator('[data-home-slide="recent"]');
-      await row.scrollIntoViewIfNeeded();
-      await expect(row.getByRole('listitem').first()).toBeVisible();
-      await expect(row.locator('article img')).toHaveCount(0);
-      // Every drawn piece of the placeholder (its words, or the mark a narrow card shows instead) against the
-      // heart and the discount badge.
-      const hits = await row.locator('li').evaluateAll(
-        (cards, words) =>
-          cards.flatMap((card) => {
-            const cover = card.querySelector('article > div')!;
-            const shown: DOMRect[] = [...cover.querySelectorAll('svg')].map((svg) =>
-              svg.getBoundingClientRect(),
-            );
-            const walk = document.createTreeWalker(cover, NodeFilter.SHOW_TEXT);
-            for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-              // Words kept for screen readers only (a 1px box) are not drawn.
-              const box = node.parentElement!.getBoundingClientRect();
-              if (node.textContent?.trim() !== words || box.width <= 1 || box.height <= 1) continue;
-              const range = document.createRange();
-              range.selectNodeContents(node);
-              shown.push(...range.getClientRects());
-            }
-            const drawn = shown.filter((r) => r.width > 1 && r.height > 1);
-            const corners = [...card.querySelectorAll('button, article > div > span.rounded-pill')].map(
-              (el) => el.getBoundingClientRect(),
-            );
-            const meet = (a: DOMRect, b: DOMRect) =>
-              a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-            return [
-              drawn.length === 0 ? 'nothing shown' : '',
-              ...drawn.flatMap((a) =>
-                corners
-                  .filter((b) => meet(a, b))
-                  .map(() => `overlap at ${Math.round(a.left)},${Math.round(a.top)}`),
-              ),
-            ].filter(Boolean);
-          }),
-        main.catalog.card.noPhoto,
-      );
-      expect(hits).toEqual([]);
+    test.describe(`${width}px`, () => {
+      if (width < 640) test.use(PHONE);
+      test(`at ${width}px “No photo” keeps clear of the heart and the discount badge`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.route('**/api/v1/media/**', (route) => route.abort());
+        // The catalog's cards on the home are the row of what this browser opened.
+        await openItem(page);
+        await page.goto('/');
+        const row = page.locator('[data-home-slide="recent"]');
+        await row.scrollIntoViewIfNeeded();
+        await expect(row.getByRole('listitem').first()).toBeVisible();
+        await expect(row.locator('article img')).toHaveCount(0);
+        // Every drawn piece of the placeholder (its words, or the mark a narrow card shows instead) against the
+        // heart and the discount badge.
+        const hits = await row.locator('li').evaluateAll(
+          (cards, words) =>
+            cards.flatMap((card) => {
+              const cover = card.querySelector('article > div')!;
+              const shown: DOMRect[] = [...cover.querySelectorAll('svg')].map((svg) =>
+                svg.getBoundingClientRect(),
+              );
+              const walk = document.createTreeWalker(cover, NodeFilter.SHOW_TEXT);
+              for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+                // Words kept for screen readers only (a 1px box) are not drawn.
+                const box = node.parentElement!.getBoundingClientRect();
+                if (node.textContent?.trim() !== words || box.width <= 1 || box.height <= 1) continue;
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                shown.push(...range.getClientRects());
+              }
+              const drawn = shown.filter((r) => r.width > 1 && r.height > 1);
+              const corners = [...card.querySelectorAll('button, article > div > span.rounded-pill')].map(
+                (el) => el.getBoundingClientRect(),
+              );
+              const meet = (a: DOMRect, b: DOMRect) =>
+                a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+              return [
+                drawn.length === 0 ? 'nothing shown' : '',
+                ...drawn.flatMap((a) =>
+                  corners
+                    .filter((b) => meet(a, b))
+                    .map(() => `overlap at ${Math.round(a.left)},${Math.round(a.top)}`),
+                ),
+              ].filter(Boolean);
+            }),
+          main.catalog.card.noPhoto,
+        );
+        expect(hits).toEqual([]);
+      });
     });
 
   test('covers that load stay: the big one, the rows and the cards of what this browser opened', async ({

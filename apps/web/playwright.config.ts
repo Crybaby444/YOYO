@@ -52,6 +52,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 1 : 0,
+  // One cause can fail a hundred tests, each with its retry and its trace: ten say enough, and the report comes soon.
+  maxFailures: process.env['CI'] ? 10 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: webUrl,
@@ -59,7 +61,12 @@ export default defineConfig({
     storageState: ANSWERED_LANGUAGE,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // On Linux without a screen Chromium rounds every letter to whole pixels, so a long word is some pixels wider
+    // than on any phone, Mac or Windows. With hinting off the letters have their own width on every system.
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--font-render-hinting=none'] } },
+    },
     // The language switch is checked on an iPhone too (WebKit), where it once looked crooked.
     {
       name: 'webkit-iphone',

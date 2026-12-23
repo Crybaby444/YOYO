@@ -6,8 +6,11 @@ import { BUILDER_STEPS, stepOf, type BuilderStep } from '@/lib/listings/listing-
 import { capsEm } from '@/lib/display-fit';
 import { useBuilder } from './BuilderContext';
 
-/** The room a step's name has in the 210px column, between its number and its tick, and the names' full size. */
-const NAME_PX = 136;
+/**
+ * The room a step's name has in the 210px column, between its number and its tick (136px, less a little: not
+ * every system draws a letter at the same width), and the names' full size.
+ */
+const NAME_PX = 132;
 const FULL_PX = 30;
 
 /**
@@ -77,7 +80,7 @@ export function StepNav({ current, onSelect }: { current: BuilderStep; onSelect(
                 {/* Read out on a phone (the dots carry no names); the display face only where it shows, from lg up. */}
                 <span
                   style={size ? { fontSize: size } : undefined}
-                  className="lg:font-display transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-lg:sr-only lg:text-3xl lg:leading-none lg:font-black lg:uppercase lg:group-hover:translate-x-1.5"
+                  className="lg:font-display transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] [text-rendering:geometricPrecision] max-lg:sr-only lg:text-3xl lg:leading-none lg:font-black lg:uppercase lg:group-hover:translate-x-1.5"
                 >
                   {t(step)}
                 </span>

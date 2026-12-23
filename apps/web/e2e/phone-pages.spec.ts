@@ -5,7 +5,7 @@ import { asOwnVisitor } from './support/accounts';
 import { publishListing, uniqueWord } from './support/catalog';
 import { rigaDay } from './support/deals';
 import { serveBlankMapTiles } from './support/listings';
-import { LANGUAGES, PHONES, problems } from './support/phone';
+import { LANGUAGES, PHONE, PHONES, problems } from './support/phone';
 import {
   contentShown,
   LAYER,
@@ -23,7 +23,7 @@ import {
  * long Latvian and Russian names, a conversation, a wallet's history), follow the rules of the home and the
  * profile (phone-layout.spec.ts): one left edge, 44px targets, no empty band, nothing cut, broken or overlapping.
  */
-test.use({ contextOptions: { reducedMotion: 'reduce' }, hasTouch: true, actionTimeout: 20_000 });
+test.use({ contextOptions: { reducedMotion: 'reduce' }, ...PHONE, actionTimeout: 20_000 });
 // 23 screens at five widths, each with axe: under a minute alone, several on a busy machine.
 test.setTimeout(900_000);
 
@@ -272,6 +272,8 @@ test.describe('what stands where on a phone', () => {
         });
         expect.soft(row, `${prefix || '/en'} at ${width}`).toEqual({ name: 0, amount: 0, lines: 1 });
       }
+    // The page may be asking for the deal again as the test ends.
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 
   test('an offer names its item in whole words; a place keeps its count beside it', async ({

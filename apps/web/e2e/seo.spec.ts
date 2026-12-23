@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import en from '../messages/site/en.json' with { type: 'json' };
 import lv from '../messages/site/lv.json' with { type: 'json' };
 import ru from '../messages/site/ru.json' with { type: 'json' };
+import { publishListing, uniqueWord } from './support/catalog';
 
 const SITE = 'https://yoyo.rent';
 const LANGUAGES = [
@@ -130,7 +131,9 @@ test('a category page gives search engines its breadcrumb trail', async ({ page 
 
 test('a category page: a search title for the whole Baltics, and a description that fits a result', async ({
   page,
+  browser,
 }) => {
+  await publishListing(browser, { title: `Drill ${uniqueWord('seo')}` });
   const site = (await import('../messages/site/en.json', { with: { type: 'json' } })).default;
   await page.goto('/c/tools');
   await expect(page).toHaveTitle('Tool rental in the Baltics · Yoyo');

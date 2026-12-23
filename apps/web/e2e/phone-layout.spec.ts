@@ -4,14 +4,14 @@ import en from '../messages/en.json' with { type: 'json' };
 import { asOwnVisitor, registerByApi } from './support/accounts';
 import { publishListing, uniqueWord } from './support/catalog';
 import { fontsReady, overflows } from './support/layout';
-import { BAND, EDGE, LANGUAGES, PHONES, problems, TARGET } from './support/phone';
+import { BAND, EDGE, LANGUAGES, PHONE, PHONES, problems, TARGET } from './support/phone';
 
 /**
  * The phone version of the approved design: on every phone width, in both themes and three languages, the
  * pages of the redesign stand on ONE left edge 20px from the screen's side, scroll only down, leave no empty band
  * over 96px, break no word inside, and everything to tap is at least 44 × 44px.
  */
-test.use({ contextOptions: { reducedMotion: 'reduce' } });
+test.use({ ...PHONE, contextOptions: { reducedMotion: 'reduce' } });
 
 let ownerId = '';
 test.beforeAll(async ({ browser }) => {
@@ -41,7 +41,7 @@ for (const scheme of ['light', 'dark'] as const)
   for (const { locale, prefix, m } of LANGUAGES)
     for (const [width, height] of PHONES)
       test.describe(`${locale} ${scheme} at ${width}px`, () => {
-        test.use({ viewport: { width, height }, colorScheme: scheme, hasTouch: true });
+        test.use({ viewport: { width, height }, colorScheme: scheme });
         test.beforeEach(async ({ context }) => asOwnVisitor(context));
 
         const check = (page: Page, screen: string) =>
@@ -124,7 +124,7 @@ test.describe('the keyboard in the sign-in flow', () => {
     [320, 548, 253],
   ] as const) {
     test.describe(`${width}×${height}, a keyboard of ${keyboard}px`, () => {
-      test.use({ viewport: { width, height }, hasTouch: true });
+      test.use({ viewport: { width, height } });
       const visible = height - keyboard;
 
       /** The active field and the main button, in the part of the screen the keyboard leaves. */
@@ -272,7 +272,7 @@ for (const scheme of ['light', 'dark'] as const)
 
 /** Pages of others that share the phone's gutter and 44px controls: their rows must still hold together. */
 test.describe('rows of the neighbouring pages at 320px', () => {
-  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
+  test.use({ viewport: { width: 320, height: 640 } });
   test.beforeEach(async ({ context }) => asOwnVisitor(context));
 
   const middles = async (locators: Locator[]) =>

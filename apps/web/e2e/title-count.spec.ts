@@ -22,7 +22,13 @@ async function measure(page: Page) {
       const style = getComputedStyle(element);
       // Measured at 1000px: canvas may round the metrics of small text.
       const font = `${style.fontWeight} 1000px ${style.fontFamily}`;
-      const faces = await document.fonts.load(font, text);
+      // Family by family: the stand-in with Arial's shape cannot load where there is no Arial (Linux).
+      const loads = await Promise.allSettled(
+        style.fontFamily
+          .split(',')
+          .map((family) => document.fonts.load(`${style.fontWeight} 1000px ${family}`, text)),
+      );
+      const faces = loads.flatMap((load) => (load.status === 'fulfilled' ? load.value : []));
       if (faces.length === 0) throw new Error(`No web font is loaded for "${text}"`);
       const context = document.createElement('canvas').getContext('2d');
       if (!context) throw new Error('No canvas');

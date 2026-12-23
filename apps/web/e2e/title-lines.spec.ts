@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { asOwnVisitor } from './support/accounts';
 import { person, publishedListing, rigaDay } from './support/deals';
 
@@ -12,6 +12,59 @@ import { person, publishedListing, rigaDay } from './support/deals';
 const MARKS = { lv: { below: 'ĢĶĻŅ', above: 'ĀĒĪŪ' }, ru: { below: 'ДЦЩ', above: 'ЙЁ' } };
 const PATHS = ['', '/faq', '/how-it-works', '/terms', '/login', '/c'];
 
+type Font = { weight: string; family: string };
+type Marks = { below: string; above: string };
+const measured = new Map<string, number>();
+
+/**
+ * How tall the marks below one line and above the next are together, in em. They are painted at 1000px and the
+ * painted rows are counted: `measureText` answers in coarse steps on Linux, up to 2% more than it paints.
+ */
+async function marksHeight(page: Page, font: Font, marks: Marks): Promise<number> {
+  const key = JSON.stringify([font, marks]);
+  const known = measured.get(key);
+  if (known !== undefined) return known;
+  const height = await page.evaluate(
+    async ({ font, marks }) => {
+      const SIZE = 1000;
+      const all = marks.below + marks.above;
+      // Family by family: the stand-in with Arial's shape cannot load where there is no Arial (Linux).
+      const loads = await Promise.allSettled(
+        font.family
+          .split(',')
+          .map((family) => document.fonts.load(`${font.weight} ${SIZE}px ${family}`, all)),
+      );
+      if (!loads.some((load) => load.status === 'fulfilled' && load.value.length > 0))
+        throw new Error(`No web font is loaded for "${all}"`);
+      const canvas = document.createElement('canvas');
+      canvas.width = 4 * SIZE;
+      canvas.height = 2 * SIZE;
+      const pen = canvas.getContext('2d', { willReadFrequently: true })!;
+      const baseline = 1.4 * SIZE;
+      /** The first and the last painted row of a text. */
+      const rows = (text: string) => {
+        pen.clearRect(0, 0, canvas.width, canvas.height);
+        pen.font = `${font.weight} ${SIZE}px ${font.family}`;
+        pen.fillText(text, 0.2 * SIZE, baseline);
+        const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
+        const painted: number[] = [];
+        for (let y = 0; y < canvas.height; y++)
+          for (let x = 0; x < canvas.width; x++)
+            if (data[(y * canvas.width + x) * 4 + 3]! > 127) {
+              painted.push(y);
+              break;
+            }
+        if (painted.length === 0) throw new Error(`Nothing is painted for "${text}"`);
+        return { top: painted[0]!, bottom: painted.at(-1)! + 1 };
+      };
+      return (rows(marks.below).bottom - baseline + (baseline - rows(marks.above).top)) / SIZE;
+    },
+    { font, marks },
+  );
+  measured.set(key, height);
+  return height;
+}
+
 for (const [lang, marks] of Object.entries(MARKS))
   for (const path of PATHS.map((rest) => `/${lang}${rest}`))
     for (const width of [390, 1024, 1440])
@@ -20,35 +73,35 @@ for (const [lang, marks] of Object.entries(MARKS))
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
-        const { seen, touching } = await page.evaluate(
-          ({ lang, marks }) => {
-            const pen = document.createElement('canvas').getContext('2d')!;
-            const titles = [
+        const titles = await page.evaluate(
+          (lang) =>
+            [
               ...document.querySelectorAll<HTMLElement>(
                 '.type-title, .type-section, .type-block, h1.font-display, h2.font-display, h3.font-display',
               ),
-            ].filter(
-              (title) =>
-                title.matches(`:lang(${lang})`) && title.checkVisibility() && title.innerText.trim() !== '',
-            );
-            const touching: string[] = [];
-            for (const title of titles) {
-              const style = getComputedStyle(title);
-              pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-              const needs =
-                pen.measureText(marks.below).actualBoundingBoxDescent +
-                pen.measureText(marks.above).actualBoundingBoxAscent;
-              const has = parseFloat(style.lineHeight);
-              if (has < needs)
-                touching.push(
-                  `"${title.innerText}": lines ${has.toFixed(1)}px apart, marks need ${needs.toFixed(1)}px`,
-                );
-            }
-            return { seen: titles.length, touching };
-          },
-          { lang, marks },
+            ]
+              .filter(
+                (title) =>
+                  title.matches(`:lang(${lang})`) && title.checkVisibility() && title.innerText.trim() !== '',
+              )
+              .map((title) => {
+                const { fontWeight, fontFamily, fontSize, lineHeight } = getComputedStyle(title);
+                return {
+                  text: title.innerText,
+                  font: { weight: fontWeight, family: fontFamily },
+                  size: parseFloat(fontSize),
+                  has: parseFloat(lineHeight),
+                };
+              }),
+          lang,
         );
-        expect(seen).toBeGreaterThan(0);
+        const touching: string[] = [];
+        for (const { text, font, size, has } of titles) {
+          const needs = (await marksHeight(page, font, marks)) * size;
+          if (has < needs)
+            touching.push(`"${text}": lines ${has.toFixed(1)}px apart, marks need ${needs.toFixed(1)}px`);
+        }
+        expect(titles.length).toBeGreaterThan(0);
         expect(touching).toEqual([]);
       });
 
@@ -100,18 +153,16 @@ for (const [title, marks] of [
         await page.goto(path);
         const heading = page.getByRole('heading', { name: title });
         await expect(heading).toBeVisible();
-        const [has, needs] = await heading.evaluate((el, marks) => {
+        const { font, size, has } = await heading.evaluate((el) => {
           // The lines are as far apart as the innermost block that holds the words says.
-          const block = el.querySelector('.text-display-fit') ?? el;
-          const style = getComputedStyle(block);
-          const pen = document.createElement('canvas').getContext('2d')!;
-          pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-          return [
-            parseFloat(style.lineHeight),
-            pen.measureText(marks.below).actualBoundingBoxDescent +
-              pen.measureText(marks.above).actualBoundingBoxAscent,
-          ] as const;
-        }, marks);
+          const style = getComputedStyle(el.querySelector('.text-display-fit') ?? el);
+          return {
+            font: { weight: style.fontWeight, family: style.fontFamily },
+            size: parseFloat(style.fontSize),
+            has: parseFloat(style.lineHeight),
+          };
+        });
+        const needs = (await marksHeight(page, font, marks)) * size;
         expect.soft(has, `${path} at ${width}px`).toBeGreaterThanOrEqual(needs - 0.05);
       }
     await owner.page.context().close();

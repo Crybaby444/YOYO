@@ -176,14 +176,15 @@ test.describe('motion on', () => {
       await page.goto('/');
       await page.waitForLoadState('load');
       await page.evaluate(() => {
-        const w = window as unknown as { __flood: string[] };
+        const w = window as unknown as { __flood: string[]; __waves: Set<Element>[]; __asked: number };
         w.__flood = [];
-        (w as unknown as { __canvases: Set<Element> }).__canvases = new Set();
+        w.__waves = [];
+        w.__asked = 0;
         setInterval(() => {
           const c = document.querySelector<HTMLCanvasElement>('canvas[data-dot-flood]');
           const g = c?.getContext('2d');
           if (!c || !g) return;
-          (w as unknown as { __canvases: Set<Element> }).__canvases.add(c);
+          w.__waves.at(-1)?.add(c);
           const px = g.getImageData(0, 0, c.width, c.height).data;
           for (let i = 0; i < px.length; i += 4 * 7)
             if (px[i + 3] === 255) {
@@ -199,9 +200,17 @@ test.describe('motion on', () => {
         .poll(
           () =>
             page.evaluate(() => {
-              const w = window as unknown as { __flood: string[] };
-              if (w.__flood.length === 0 && !document.querySelector('canvas[data-dot-flood]'))
-                document.querySelector<HTMLAnchorElement>('a[href="/c"]')!.click();
+              const w = window as unknown as { __flood: string[]; __waves: Set<Element>[]; __asked: number };
+              // A busy machine sees a whole wave in a sample or two: then change the page again, each wave
+              // counted on its own.
+              const over =
+                !document.querySelector('canvas[data-dot-flood]') && performance.now() - w.__asked > 1500;
+              if (w.__flood.length <= 5 && over) {
+                w.__asked = performance.now();
+                w.__waves.push(new Set());
+                const link = location.pathname === '/c' ? 'a[href="/"]' : 'a[href="/c"]';
+                document.querySelector<HTMLAnchorElement>(link)!.click();
+              }
               return w.__flood.length;
             }),
           { timeout: 20_000 },
@@ -209,9 +218,10 @@ test.describe('motion on', () => {
         .toBeGreaterThan(5);
       // One wave per page change: cover and reveal share one canvas, and it is gone when the run ends.
       await expect(page.locator('canvas[data-dot-flood]')).toHaveCount(0, { timeout: 5000 });
-      expect(
-        await page.evaluate(() => (window as unknown as { __canvases: Set<Element> }).__canvases.size),
-      ).toBe(1);
+      const waves = await page.evaluate(() =>
+        (window as unknown as { __waves: Set<Element>[] }).__waves.map((canvases) => canvases.size),
+      );
+      expect(Math.max(...waves), `canvases of each wave: ${waves}`).toBe(1);
       return page.evaluate(() => (window as unknown as { __flood: string[] }).__flood);
     };
     const near = (hex: string, want: string) =>

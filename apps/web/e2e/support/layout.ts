@@ -18,10 +18,12 @@ export async function fontsReady(page: Page): Promise<void> {
 /** Every horizontal overflow on the page: the page itself, any h1, any display-face text. */
 export async function overflows(page: Page): Promise<Overflow[]> {
   await fontsReady(page);
-  return page.evaluate(() => {
+  // The screen's own width: a phone zooms out over a page that is too wide, and `innerWidth` grows with it.
+  const screen = page.viewportSize()!.width;
+  return page.evaluate((screen) => {
     const found: { what: string; scrollWidth: number; clientWidth: number }[] = [];
     const root = document.documentElement;
-    if (root.scrollWidth > window.innerWidth) {
+    if (root.scrollWidth > screen) {
       // Name the innermost elements that stick out past the right edge, so a failure says what to fix.
       const clipped = (el: HTMLElement) => {
         for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
@@ -30,7 +32,7 @@ export async function overflows(page: Page): Promise<Overflow[]> {
         return false;
       };
       const out = [...document.body.querySelectorAll<HTMLElement>('*')].filter(
-        (el) => el.getBoundingClientRect().right > window.innerWidth + 0.5 && !clipped(el),
+        (el) => el.getBoundingClientRect().right > screen + 0.5 && !clipped(el),
       );
       const culprits = out
         .filter((el) => !out.some((other) => other !== el && el.contains(other)))
@@ -42,7 +44,7 @@ export async function overflows(page: Page): Promise<Overflow[]> {
       found.push({
         what: `page (sticking out: ${culprits.join(', ')})`,
         scrollWidth: root.scrollWidth,
-        clientWidth: window.innerWidth,
+        clientWidth: screen,
       });
     }
     // Text kept for screen readers only (a 1px clipped box, `sr-only`) cannot stick out of anything.
@@ -69,7 +71,7 @@ export async function overflows(page: Page): Promise<Overflow[]> {
       }
     }
     return found;
-  });
+  }, screen);
 }
 
 /**

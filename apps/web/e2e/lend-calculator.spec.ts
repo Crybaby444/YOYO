@@ -5,6 +5,7 @@ import lv from '../messages/lv.json' with { type: 'json' };
 import ru from '../messages/ru.json' with { type: 'json' };
 import { asOwnVisitor, registerByApi, signInWithForm } from './support/accounts';
 import { animationsDone } from './support/layout';
+import { PHONE } from './support/phone';
 
 /**
  * The home's calculator (owner, 2026-12-11, 2026-12-14 and
@@ -12,6 +13,7 @@ import { animationsDone } from './support/layout';
  * days the thing is out (two weekends chosen on arrival); the month, the year at this pace, and the way to lend.
  * No row of example things and no named paces.
  */
+
 const LANGUAGES = [
   { locale: 'en', prefix: '', t: en.market.lend },
   { locale: 'lv', prefix: '/lv', t: lv.market.lend },
@@ -217,7 +219,7 @@ test.describe('the lend calculator', () => {
    */
   for (const theme of ['light', 'dark'] as const)
     test.describe(`in the ${theme} theme`, () => {
-      test.use({ colorScheme: theme });
+      test.use({ ...PHONE, colorScheme: theme });
       for (const { locale, prefix } of LANGUAGES)
         for (const width of [320, 360, 390])
           test(`in ${locale} at ${width}px every control, each day of the month included, is at least 44 × 44, and nothing scrolls sideways`, async ({

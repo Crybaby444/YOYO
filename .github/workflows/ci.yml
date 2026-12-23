@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, typecheck, test, build, e2e
+    name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
 
     services:
       postgres:
@@ -104,18 +104,88 @@ jobs:
       - name: Deploy wizard works end to end
         run: bash scripts/tests/setup-deploy.test.sh
 
+  # The browser suite in four parts at once: one after another it took longer than all the rest together.
+  e2e:
+    name: Browser tests ${{ matrix.shard }} of 4 (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      # One red part does not stop the others: each says what it found.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: yoyo
+          POSTGRES_PASSWORD: yoyo
+          POSTGRES_DB: yoyo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U yoyo -d yoyo_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      # Catches the mail the API sends (SMTP 1025, HTTP API 8025), as Mailpit does locally.
+      mailpit:
+        image: axllent/mailpit:v1.33.0
+        ports:
+          - 1025:1025
+          - 8025:8025
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://yoyo:yoyo@localhost:5432/yoyo_test
+      WEB_ORIGIN: http://localhost:3000
+      # CI-only signing key (not a secret: it signs nothing outside this job).
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else
+      SMTP_URL: smtp://localhost:1025
+      # Web build (NEXT_PUBLIC_* are baked in at build time)
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_SHOW_STYLEGUIDE: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      CI: 'true'
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply database migrations
+        run: pnpm --filter @yoyo/api exec prisma migrate deploy
+
+      - name: Build the API and the site
+        run: pnpm turbo run build --filter=@yoyo/api --filter=@yoyo/web
+
       - name: Install Playwright Chromium
         run: pnpm --filter @yoyo/web exec playwright install --with-deps chromium
 
       # WebKit runs in its own job (below), in an image that already has its system libraries.
+      # The step has its own limit, shorter than the job's: too slow is a failure with a report, not a cancelled job.
       - name: End-to-end tests
-        run: pnpm --filter @yoyo/web e2e --project=chromium
+        timeout-minutes: 25
+        run: pnpm --filter @yoyo/web e2e --project=chromium --shard=${{ matrix.shard }}/4
 
       - name: Upload Playwright report
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
@@ -184,7 +254,7 @@ jobs:
         run: pnpm --filter @yoyo/web e2e --project=webkit-iphone
 
       - name: Upload Playwright report
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report-webkit

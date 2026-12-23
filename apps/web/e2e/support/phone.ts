@@ -15,6 +15,11 @@ export const PHONES = [
   [390, 844],
   [430, 932],
 ] as const;
+/**
+ * A phone as the browser knows it, for `test.use`. A phone's scroll bar lies over the page; a narrow window on Linux
+ * or Windows keeps 15px free for its own (`scrollbar-gutter` in globals.css), so it is no phone to measure.
+ */
+export const PHONE = { isMobile: true, hasTouch: true } as const;
 export const LANGUAGES = [
   { locale: 'en', prefix: '', m: en },
   { locale: 'lv', prefix: '/lv', m: lv },
@@ -26,7 +31,7 @@ export async function problems(page: Page): Promise<string[]> {
   await fontsReady(page);
   const wide = (await overflows(page)).map((o) => `overflow: ${o.what} ${o.scrollWidth} > ${o.clientWidth}`);
   const rest = await page.evaluate(
-    ({ EDGE, BAND, TARGET }) => {
+    ({ EDGE, BAND, TARGET, width }) => {
       const found: string[] = [];
       const name = (el: Element) =>
         `<${el.tagName.toLowerCase()}> "${(el.getAttribute('aria-label') ?? el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)}"`;
@@ -59,7 +64,6 @@ export async function problems(page: Page): Promise<string[]> {
           if (/auto|scroll/.test(getComputedStyle(up).overflowX) && !up.matches('dialog')) return true;
         return false;
       };
-      const width = window.innerWidth;
       // An open menu, a dialog or a filter's sheet is all there is to use: the page behind it is inert or dimmed.
       const modal =
         document.querySelector('dialog[open]') ??
@@ -395,7 +399,7 @@ export async function problems(page: Page): Promise<string[]> {
       window.scrollTo(0, 0);
       return [...new Set(found)];
     },
-    { EDGE, BAND, TARGET },
+    { EDGE, BAND, TARGET, width: page.viewportSize()!.width },
   );
   return [...wide, ...rest];
 }
