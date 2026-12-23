@@ -6,9 +6,9 @@ import { publishListing, uniqueWord } from './support/catalog';
  * The facts and links at the foot of a category page. The items stand in a town of their own, so
  * the facts of `/c/binoculars?city=<town>` are exactly this spec's, however many runs the database has seen.
  */
-const town = `Faktu ${uniqueWord('ciems')}`;
-const townSlug = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const path = `/c/binoculars?city=${townSlug}`;
+let town: string;
+let townSlug: string;
+let path: string;
 
 test.beforeEach(async ({ context }) => {
   await asOwnVisitor(context);
@@ -16,6 +16,11 @@ test.beforeEach(async ({ context }) => {
 
 test.beforeAll(async ({ browser, request }) => {
   test.setTimeout(150_000);
+  // Named here, not once for the file: with two workers Playwright splits the file, and one worker may run this
+  // for both parts. In one shared town the second run would double every count.
+  town = `Faktu ${uniqueWord('ciems')}`;
+  townSlug = town.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  path = `/c/binoculars?city=${townSlug}`;
   const place = (district: string) => ({ city: town, district });
   await publishListing(browser, {
     title: `Binoculars ${uniqueWord('far')}`,
