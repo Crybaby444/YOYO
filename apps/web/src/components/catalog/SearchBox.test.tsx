@@ -111,4 +111,28 @@ describe('SearchBox (combobox)', () => {
     await user.type(box, 'tent{Enter}');
     expect(push).toHaveBeenLastCalledWith('/search?q=tent');
   });
+
+  it('the home’s big box shows a short question on a phone while it is empty, and keeps the whole one as its placeholder', async () => {
+    const user = userEvent.setup();
+    const { client } = fakeApi({
+      ...meRoute(null),
+      'GET /api/v1/catalog/suggest': { status: 200, body: SUGGEST },
+      'GET /api/v1/people': { status: 200, body: { items: [] } },
+    });
+    renderWithSession(<SearchBox size="hero" />, { client, hasSession: false });
+    const box = screen.getByRole('combobox', { name: s.label });
+    expect(box).toHaveAttribute('placeholder', s.placeholder);
+    const short = document.querySelector('[data-short-placeholder]');
+    expect(short).toHaveTextContent(s.placeholderShort);
+    expect(short).toHaveAttribute('aria-hidden', 'true');
+    expect(short).toHaveClass('sm:hidden');
+    await user.type(box, 'te');
+    expect(document.querySelector('[data-short-placeholder]')).toBeNull();
+  });
+
+  it('other boxes have no short question', () => {
+    const { client } = fakeApi(meRoute(null));
+    renderWithSession(<SearchBox />, { client, hasSession: false });
+    expect(document.querySelector('[data-short-placeholder]')).toBeNull();
+  });
 });

@@ -1,16 +1,26 @@
 import type { CatalogQuery, Locale } from '@yoyo/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { SearchBox } from '@/components/catalog/SearchBox';
-import { HomeSlide } from '@/components/home-slides/HomeSlide';
+import { CategoriesSlide } from '@/components/home-slides/CategoriesSlide';
+import { FeeSlide } from '@/components/home-slides/FeeSlide';
+import { HomeHero } from '@/components/home-slides/HomeHero';
+import { HowSlide } from '@/components/home-slides/HowSlide';
+import { NearSlide } from '@/components/home-slides/NearSlide';
+import { QuestionsSlide } from '@/components/home-slides/QuestionsSlide';
 import { RecentSlide } from '@/components/home-slides/RecentSlide';
-import { StartSlide } from '@/components/home-slides/StartSlide';
+import { ReviewsSlide } from '@/components/home-slides/ReviewsSlide';
 import { LendCalculator } from '@/components/market/LendCalculator';
-import { TrustRow } from '@/components/market/TrustRow';
-import { LetterRise } from '@/components/motion/LetterRise';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { loadSearch } from '@/lib/catalog/server-api';
-import { displayFit } from '@/lib/display-fit';
+import {
+  loadCategories,
+  loadCategoryOverview,
+  loadListingReviews,
+  loadSearch,
+} from '@/lib/catalog/server-api';
+import { HOME_QUESTIONS, faqItems } from '@/lib/faq';
+import { PUBLIC_FEES } from '@/lib/fees';
+import { homeCategories } from '@/lib/home/categories';
+import { homeReviews } from '@/lib/home/reviews';
 import { pageMetadata } from '@/lib/seo';
 import { CONTACT_EMAIL, SITE_URL } from '@/lib/site';
 
@@ -60,61 +70,67 @@ function structuredData(description: string) {
 }
 
 /**
- * The home (owner, 2026-11-29): four slides, each a full screen, everything on the centre axis, nothing
- * that another page already holds.
+ * The home: every block answers a question a renter
+ * or a lender really has, once, with real things where it can (owner, 2026-12-18: "больше смысла во всём и убрать
+ * то, что не имеет смысла"). Every block below the first is a chapter as high as what it holds, a hairline above
+ * it on the one ground (`HomeSlide ruled`), laid out on the 12 columns from the left (`home-grid`, `HOME_COLS`):
  *
- *   1. the search — the promise, the big search box, the four guarantees at its foot;
- *   2. recently viewed — what this browser opened (what is new, before it opened anything);
- *   3. your things can earn — the calculator, on the flat night;
- *   4. start — rent or lend, two large cards.
+ *   1. the first screen — the still YOYO wordmark centred, "Find a thing" / "Lend an item" at the bottom right;
+ *   2. just listed — the newest thing big as a sentence (its price a day and its place), the next few as rows
+ *      (`NearSlide`);
+ *   3. recently viewed — only when this browser opened something;
+ *   4. what people rent — eight top categories with the newest listing's photo;
+ *   5. how a deal goes — Renting | Lending, four steps each, the texts How it works reads;
+ *   6. your things can earn — the calendar calculator: the lender's turn;
+ *   7. what the fee pays for — the settings' fee once, and what every deal has, as sentences (`FeeSlide`);
+ *   8. what people say after a deal — real public reviews, hidden with fewer than three;
+ *   9. what people ask before their first deal — six of the FAQ's questions.
  *
- * The categories are the catalog page's (the header links to it), the questions are the FAQ page's.
+ * Not here on purpose: the facts strip, What Yoyo is (a second slogan),
+ * People (drawings, not people), four promises / every deal is protected / the price (one idea told three times,
+ * now What the fee pays for) and Cities; since 2026-12-18 (owner) also the hero's promise, Near you's count
+ * heading and city pills, and the closing call. Block order: e2e/home-blocks.spec.ts (`HOME_ORDER`).
  */
 export default async function HomePage({ params }: Params) {
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
-  const [meta, t, ts] = await Promise.all([
+  const [meta, t, tFaq, newest, tree, overview] = await Promise.all([
     getTranslations('pages.home'),
     getTranslations('market'),
-    getTranslations('catalog.search'),
+    getTranslations('faq'),
+    loadSearch({ sort: 'new', page: 1 } as CatalogQuery),
+    loadCategories(),
+    loadCategoryOverview(),
   ]);
-  const newest = await loadSearch({ sort: 'new', page: 1 } as CatalogQuery);
   const fresh = newest.ok ? newest.data.items : [];
-  const lines = [t('hero.line1'), t('hero.line2')];
+  const reviews = await homeReviews(fresh, loadListingReviews);
+  const shelf = tree.ok ? homeCategories(tree.data, overview) : [];
 
   return (
     <main className="flex flex-1 flex-col" data-market-home="">
       <JsonLd data={structuredData(meta('description'))} />
 
-      <HomeSlide id="search" first labelledBy="home-title">
-        {/* One group on the centre of the slide (no band of air between the search and the guarantees). */}
-        <div className="@container flex w-full flex-col items-center gap-[clamp(2rem,5.5vh,4rem)]">
-          <h1
-            id="home-title"
-            // As large as the page allows: its longest word always fits the line, on a 320px phone too.
-            style={displayFit(lines.join(' '), { min: '2.5rem', max: 'min(13rem, 22vh)' })}
-            className="font-display text-display-fit w-full leading-[0.92] font-black tracking-[-0.01em] uppercase"
-          >
-            {lines.map((line) => (
-              <span key={line} className="block">
-                <LetterRise text={line} stagger={18} />
-              </span>
-            ))}
-          </h1>
-          <div data-card-rise="" className="w-full max-w-4xl">
-            <SearchBox size="hero" label={ts('label')} />
-          </div>
-          <div className="mt-[clamp(0.5rem,3vh,2.5rem)] w-full">
-            <TrustRow />
-          </div>
-        </div>
-      </HomeSlide>
+      <HomeHero />
 
-      <RecentSlide fresh={fresh} />
+      <NearSlide items={fresh} />
+
+      <RecentSlide />
+
+      <CategoriesSlide tiles={shelf} locale={locale} />
+
+      <HowSlide />
 
       <LendCalculator />
 
-      <StartSlide />
+      <FeeSlide fees={PUBLIC_FEES} />
+
+      <ReviewsSlide reviews={reviews} />
+
+      <QuestionsSlide
+        items={faqItems(tFaq, HOME_QUESTIONS, PUBLIC_FEES)}
+        title={t('questions.title')}
+        all={t('questions.all')}
+      />
     </main>
   );
 }

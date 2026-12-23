@@ -41,6 +41,9 @@ export function csvCell(value: unknown): string {
 const csv = (head: string[], rows: unknown[][]) =>
   [head.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n') + '\n';
 
+/** The timers run once an hour: a deadline later than this was missed by a run, not just waiting for one. */
+const OVERDUE_AFTER_MS = 75 * 60_000;
+
 /** Admin → System: health, limits and CSV exports of people, items, deals and the ledger. */
 class ServerErrorListDto extends errorsDto(ServerErrorListSchema) {}
 class AdminDemoDto extends createZodDto(AdminDemoSchema) {}
@@ -126,7 +129,7 @@ export class AdminSystemController {
     const now = this.clock.now();
     const [overdueTimers, users, listings, bookings, messages, reviews] = await Promise.all([
       this.prisma.booking.count({
-        where: { timerKind: { not: null }, timerDueAt: { lt: new Date(now.getTime() - 15 * 60_000) } },
+        where: { timerKind: { not: null }, timerDueAt: { lt: new Date(now.getTime() - OVERDUE_AFTER_MS) } },
       }),
       this.prisma.user.count({ where: { deletedAt: null } }),
       this.prisma.listing.count({ where: { status: { not: 'ARCHIVED' } } }),

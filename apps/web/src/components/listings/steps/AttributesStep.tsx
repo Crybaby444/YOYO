@@ -32,7 +32,7 @@ export function AttributesStep() {
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="grid gap-6 @md:grid-cols-2">
       {category.attributes.map((def) => (
         <AttributeField
           key={`${category.id}:${def.key}`}

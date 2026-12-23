@@ -31,7 +31,7 @@ export function DealStrip({ id }: { id: string }) {
     <section
       aria-label={tc('openDeal')}
       data-deal-strip=""
-      className="border-ink/15 bg-ink/[0.03] flex flex-col gap-3 border-b px-4 py-3"
+      className="border-ink/15 flex flex-col gap-3 border-b px-4 py-3"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
         <DealStatusBadge status={b.status} />
@@ -51,7 +51,7 @@ export function DealStrip({ id }: { id: string }) {
         </Link>
       </div>
       {myTurn && !closed && (
-        <div className="[&_[data-deal-actions]_button]:min-h-10">
+        <div className="sm:[&_[data-deal-actions]_button]:min-h-10">
           <DealActions booking={b} onError={(e) => setError(errorText(e))} />
         </div>
       )}

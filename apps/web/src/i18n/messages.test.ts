@@ -65,6 +65,13 @@ describe('site page messages', () => {
     expect(emptyValues(site[locale])).toEqual([]);
   });
 
+  it.each(LOCALES)(
+    '%s has no dead `howItWorks` namespace (How it works reads `howItWorksPage`)',
+    (locale) => {
+      expect(site[locale]).not.toHaveProperty('howItWorks');
+    },
+  );
+
   it('uses namespaces of its own, so merging never overwrites an interface text', () => {
     const shared = Object.keys(site.en).filter((namespace) => namespace in messages.en);
     expect(shared).toEqual([]);

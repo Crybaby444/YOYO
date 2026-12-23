@@ -7,7 +7,7 @@ type EmptyStateProps = {
   action?: ReactNode;
   /** The heading level in the page's outline (h2 by default). */
   headingLevel?: 2 | 3;
-  /** Its own small mark instead of the empty tray (a line icon at 24 units, drawn in the blue). */
+  /** Its own small mark instead of the empty tray (a line icon at 24 units, drawn in the accent). */
   icon?: ReactNode;
   className?: string;
 };
@@ -26,7 +26,7 @@ export function EmptyState({ title, body, action, headingLevel = 2, icon, classN
       <div className="flex flex-col items-center gap-4 text-center @2xl:flex-row @2xl:gap-5 @2xl:text-left">
         <span
           aria-hidden="true"
-          className="bg-accent-soft text-accent rounded-tile grid size-12 shrink-0 place-items-center"
+          className="bg-canvas text-ink ring-ink rounded-tile grid size-12 shrink-0 place-items-center ring-[1.5px]"
         >
           <svg
             viewBox="0 0 24 24"

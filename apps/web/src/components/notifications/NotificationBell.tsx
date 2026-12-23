@@ -50,10 +50,14 @@ export function NotificationBell() {
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={unread > 0 ? `${t('bell')}, ${t('unread', { count: unread })}` : t('bell')}
         onClick={() => setOpen((v) => !v)}
         className="border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo relative inline-grid size-10 place-items-center border transition-[transform,border-color] duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
       >
+        {/* The name is the button's own text: an aria-label over a badge that stops at "9+" would not hold what is
+            seen on it (WCAG 2.5.3). */}
+        <span className="sr-only">
+          {unread > 0 ? `${t('bell')}, ${t('unread', { count: unread })}` : t('bell')}
+        </span>
         <svg
           viewBox="0 0 24 24"
           aria-hidden="true"
@@ -80,7 +84,7 @@ export function NotificationBell() {
           <Link
             href="/notifications"
             onClick={() => setOpen(false)}
-            className="border-ink/15 hover:bg-mist border-t px-4 py-3 text-center text-sm font-bold"
+            className="border-ink/15 hover:bg-ink/[0.06] border-t px-4 py-3 text-center text-sm font-bold"
           >
             {t('seeAll')}
           </Link>

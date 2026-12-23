@@ -1,17 +1,25 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
-import { HomeSlide } from '@/components/home-slides/HomeSlide';
+import { useEffect, useRef, useState } from 'react';
+import { HOME_COLS, HomeSlide } from '@/components/home-slides/HomeSlide';
 import { useReducedMotion } from '@/components/motion/hooks';
+import { Button } from '@/components/ui/Button';
+import { Link } from '@/i18n/navigation';
+import { Stepper } from '@/components/ui/Stepper';
 import { money } from '@/lib/deals/money';
+import { PRICE, START, estimate } from '@/lib/lend/estimate';
+import { LIST_ITEM_HREF } from '@/lib/site';
+import { LendDays } from './LendDays';
 
-const PRICE = { min: 3, max: 80, start: 15 } as const;
-const DAYS = { min: 1, max: 20, start: 6 } as const;
-/** The thumb's diameter in px: the blue fill ends under its centre. */
-const THUMB = 32;
+/** How long the figure runs to its new value, and how long the calculator waits before it reads the result out. */
+const RUN_MS = 400;
+const SAY_MS = 500;
 
-/** A number that runs to its new value instead of jumping (an odometer feel); still with reduced motion. */
+/** The lending part of How it works (`section#lend`). */
+const LEND_GUIDE_HREF = '/how-it-works#lend';
+
+/** A number that runs to its new value instead of jumping (an odometer feel); at once with reduced motion. */
 function useRunning(value: number): number {
   const still = useReducedMotion() || typeof requestAnimationFrame !== 'function';
   const [shown, setShown] = useState(value);
@@ -25,7 +33,7 @@ function useRunning(value: number): number {
     const a = from.current;
     let frame = 0;
     const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / 600);
+      const k = Math.min(1, (now - start) / RUN_MS);
       const v = a + (value - a) * (1 - Math.pow(1 - k, 4));
       setShown(v);
       from.current = v;
@@ -37,139 +45,126 @@ function useRunning(value: number): number {
   return still ? value : shown;
 }
 
-const RANGE =
-  'relative z-10 h-10 w-full cursor-pointer appearance-none bg-transparent outline-none ' +
-  '[&::-webkit-slider-runnable-track]:h-10 [&::-webkit-slider-runnable-track]:bg-transparent ' +
-  '[&::-webkit-slider-thumb]:mt-1 [&::-webkit-slider-thumb]:size-8 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--ink)] [&::-webkit-slider-thumb]:shadow-[0_0_0_5px_var(--canvas)] [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-150 active:[&::-webkit-slider-thumb]:scale-110 ' +
-  'focus-visible:[&::-webkit-slider-thumb]:outline-2 focus-visible:[&::-webkit-slider-thumb]:outline-offset-4 focus-visible:[&::-webkit-slider-thumb]:outline-[var(--accent)] ' +
-  '[&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:size-8 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[var(--ink)] [&::-moz-range-thumb]:shadow-[0_0_0_5px_var(--canvas)]';
-
 /**
- * One of the calculator's two controls: the name and the value on one line, a flat track with its blue
- * fill drawn as an element (no gradient: owner, 2026-11-29), the two ends under it.
+ * The sentence a screen reader hears: the result as it stands on load (a live region does not read what it
+ * starts with), then once after each change, when the visitor has stopped changing things for a moment.
  */
-function Range({
-  label,
-  value,
-  min,
-  max,
-  valueText,
-  minText,
-  maxText,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  valueText: string;
-  minText: string;
-  maxText: string;
-  onChange(value: number): void;
-}) {
-  const id = useId();
-  const share = (value - min) / (max - min);
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="text-base font-semibold sm:text-lg">
-          {label}
-        </label>
-        <span
-          aria-hidden="true"
-          className="font-display text-4xl leading-none font-black tabular-nums sm:text-5xl"
-        >
-          {valueText}
-        </span>
-      </div>
-      <div className="relative flex h-10 items-center">
-        <span aria-hidden="true" className="bg-ink/15 absolute inset-x-0 h-1.5 rounded-full" />
-        <span
-          aria-hidden="true"
-          className="bg-accent absolute left-0 h-1.5 rounded-full"
-          style={{ width: `calc(${share * 100}% + ${(0.5 - share) * THUMB}px)` }}
-        />
-        <input
-          id={id}
-          type="range"
-          min={min}
-          max={max}
-          value={value}
-          aria-valuetext={valueText}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className={RANGE}
-        />
-      </div>
-      <div
-        aria-hidden="true"
-        className="text-ink/70 flex justify-between text-xs font-semibold tabular-nums sm:text-sm"
-      >
-        <span>{minText}</span>
-        <span>{maxText}</span>
-      </div>
-    </div>
-  );
+function useSettled(sentence: string): string {
+  const [said, setSaid] = useState(sentence);
+  useEffect(() => {
+    const timer = setTimeout(() => setSaid(sentence), SAY_MS);
+    return () => clearTimeout(timer);
+  }, [sentence]);
+  return said;
 }
 
 /**
- * Your things can earn (owner: keep it; 2026-11-29: "a beautiful calculator", a slide of its own). On the
- * flat night slide the month's rent is the one big figure on the page; the year under it; two sliders set the
- * day price and how many days a month the thing is out. The owner keeps the whole rent: the service fee is
- * the renter's. The call to lend is the next slide's, so it is not repeated here.
+ * Your things can earn (owner, 2026-12-11). One card drawn by a hairline on the page's
+ * ground: the visitor sets a price a day (it starts at €30) and taps, on a month's calendar, the days the thing
+ * would be out (owner, 2026-12-15; two weekends are chosen on arrival; no row of example things); the
+ * month's rent is the one big figure,
+ * with the year at this pace under it and the way to lend right below. The result stands on the same ground as
+ * everything else, in light and in dark, set off from the choices by a hairline; the only filled thing is the
+ * "Lend an item" button, the accent (owner, 2026-12-14/15: one ground per theme, no result block). On a laptop the choices are the left half and the result the right; on a phone the result comes
+ * first, so the number stays in view while choosing. Under the button, the quiet way to How it works' lending part.
  */
 export function LendCalculator() {
   const t = useTranslations('market.lend');
   const locale = useLocale();
-  const [price, setPrice] = useState<number>(PRICE.start);
-  const [days, setDays] = useState<number>(DAYS.start);
-  const month = useRunning(price * days);
-  const year = useRunning(price * days * 12);
+  const [price, setPrice] = useState<number>(START.price);
+  const [days, setDays] = useState<readonly number[]>(START.days);
+  const result = estimate(price, days.length);
+  const month = useRunning(result.month);
+  const year = useRunning(result.year);
   const euros = (v: number) => money(Math.round(v) * 100, locale).replace(/[.,]00(?=\D*$)/, '');
+  const said = useSettled(t('status', { month: euros(result.month), year: euros(result.year) }));
+  // The figure is set from the width of its panel and the length of the final amount, so €7,000 fits a phone.
+  const figureLength = [...euros(result.month)].length;
+  const sign = euros(PRICE.min).replace(/[\d\s.,  ]/g, '');
+  const signFirst = euros(PRICE.min).trim().startsWith(sign);
 
   return (
-    <HomeSlide id="earn" tone="night" labelledBy="home-lend">
-      <h2 id="home-lend" className="type-title max-w-[18ch] [overflow-wrap:anywhere]">
+    <HomeSlide id="earn" ruled labelledBy="home-lend">
+      <h2 id="home-lend" className={`${HOME_COLS.head} type-title m-0 max-w-[18ch] [overflow-wrap:anywhere]`}>
         {t('title')}
       </h2>
-      <div className="flex flex-col items-center gap-4">
-        <span className="text-ink/70 text-base font-semibold sm:text-lg">{t('month')}</span>
-        <output
-          data-lend-month=""
-          aria-live="polite"
-          className="font-display text-[clamp(5.5rem,min(17vw,25vh),17rem)] leading-[0.8] font-black tabular-nums"
-        >
-          {euros(month)}
-        </output>
-        <span data-lend-year="" className="text-ink/70 text-lg font-semibold tabular-nums sm:text-xl">
-          {t('year')} <span className="text-ink">{euros(year)}</span>
-        </span>
-      </div>
-      <div className="grid w-full max-w-5xl gap-10 text-left sm:grid-cols-2 sm:gap-20">
-        <Range
-          label={t('price')}
-          value={price}
-          min={PRICE.min}
-          max={PRICE.max}
-          valueText={euros(price)}
-          minText={euros(PRICE.min)}
-          maxText={euros(PRICE.max)}
-          onChange={setPrice}
-        />
-        <Range
-          label={t('days')}
-          value={days}
-          min={DAYS.min}
-          max={DAYS.max}
-          valueText={t('daysValue', { count: days })}
-          minText={t('daysValue', { count: DAYS.min })}
-          maxText={t('daysValue', { count: DAYS.max })}
-          onChange={setDays}
-        />
-      </div>
-      <p className="text-ink/70 max-w-read flex items-center gap-2 text-sm sm:text-base">
-        <span aria-hidden="true" className="bg-accent size-1.5 shrink-0 rounded-full" />
-        {t('note')}
+      {/* The one lender line (owner: no "you keep the whole rent" note). */}
+      <p
+        data-lend-lead=""
+        className={`${HOME_COLS.aside} text-ink/75 m-0 text-lg leading-relaxed font-medium`}
+      >
+        {t('lead')}
       </p>
+      {/* Below 640px the card runs to the screen's edges, a band between two hairlines, its own above and the next chapter's below (`-mb-8`; `-mx-5` takes back the
+          home's 20px phone margin), so the month's seven days are each at least 44px wide even at 320px
+          (7 × 44 = 308px). Its text keeps the 20px inset of its own panels; from 640px it is a framed card again. */}
+      <div
+        data-lend-card=""
+        className={`${HOME_COLS.full} border-ink/15 sm:rounded-media -mx-5 -mb-8 grid overflow-hidden border-t text-left sm:mx-0 sm:mb-0 sm:border lg:grid-cols-2 lg:grid-rows-[1fr_auto]`}
+      >
+        <div
+          data-lend-result=""
+          aria-hidden="true"
+          className="border-ink/15 @container flex min-w-0 flex-col justify-center gap-3 border-b px-5 pt-5 pb-6 sm:items-center sm:px-8 sm:text-center lg:col-start-2 lg:row-start-1 lg:gap-4 lg:border-b-0 lg:border-l lg:px-12 lg:pt-12 lg:pb-6"
+        >
+          <span className="text-base font-bold">{t('month')}</span>
+          <span
+            data-lend-month=""
+            style={{ fontSize: `min(var(--figure-max), calc(100cqi / ${(figureLength * 0.5).toFixed(2)}))` }}
+            className="font-display max-w-full leading-[0.8] font-black whitespace-nowrap tabular-nums [--figure-max:6.5rem] lg:[--figure-max:11rem]"
+          >
+            {euros(month)}
+          </span>
+          <span data-lend-year="" className="text-base tabular-nums opacity-90">
+            {t('year', { amount: euros(year) })}
+          </span>
+        </div>
+
+        <div
+          data-lend-inputs=""
+          className="flex min-w-0 flex-col gap-5 pt-5 pb-2 sm:gap-6 sm:px-8 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:justify-center lg:gap-8 lg:p-10 xl:p-12"
+        >
+          {/* From 640px as wide as the month under it, edge on edge (owner, 2026-12-17). On a phone the month
+              alone runs to the screen's sides, for its 44px days; the price keeps the page's 20px. */}
+          <Stepper
+            wide
+            className="px-5 sm:px-0"
+            label={t('price')}
+            value={price}
+            min={PRICE.min}
+            max={PRICE.max}
+            step={PRICE.step}
+            onChange={setPrice}
+            lessLabel={t('less')}
+            moreLabel={t('more')}
+            {...(signFirst ? { prefix: sign } : { suffix: sign })}
+            hint={t('priceRange', { min: euros(PRICE.min), max: euros(PRICE.max) })}
+          />
+          <LendDays chosen={days} onChange={setDays} />
+        </div>
+
+        <div
+          data-lend-end=""
+          className="lg:border-ink/15 flex flex-row flex-wrap items-center gap-x-4 gap-y-2 px-5 pt-4 pb-6 sm:flex-col sm:gap-3 sm:px-8 sm:text-center lg:col-start-2 lg:row-start-2 lg:border-l lg:px-12 lg:pt-2 lg:pb-12"
+        >
+          {LIST_ITEM_HREF && (
+            <Button href={LIST_ITEM_HREF} size="lg">
+              {t('cta')}
+            </Button>
+          )}
+          {/* A visitor reaches the builder through sign-in (RequireSession keeps it as `next`). */}
+          <Link
+            href={LEND_GUIDE_HREF}
+            className="text-ink/75 hover:text-ink decoration-ink/40 hover:decoration-ink inline-flex min-h-11 items-center px-2 text-sm font-bold underline decoration-1 underline-offset-4 transition-colors"
+          >
+            {t('how')}
+          </Link>
+        </div>
+
+        <p role="status" data-lend-status="" className="sr-only">
+          {said}
+        </p>
+      </div>
     </HomeSlide>
   );
 }

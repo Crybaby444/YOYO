@@ -4,7 +4,6 @@ import {
   ADMIN_LISTINGS_PAGE_SIZE,
   DEFAULT_LOCALE,
   isLocale,
-  listingSlug,
   type AdminListing,
   type ListingStatus,
   type LocalizedText,
@@ -15,24 +14,19 @@ import { keepKnownAttributes } from '../categories/ensure-categories';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
 import { ENV, type Env } from '../config/env';
-import type { Listing, Prisma, User } from '../generated/prisma/client';
-import { nextStatus } from '../listings/listing-status';
+import type { Prisma, User } from '../generated/prisma/client';
 import { serializeListing, type ListingWithRelations } from '../listings/listing.serializer';
 import { invalidStatus, ListingsService } from '../listings/listings.service';
 import { MailService } from '../mail/mail.service';
 import { NotificationsService, wantsEmail } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { SavedSearchesService } from '../saved-searches/saved-searches.service';
-import { FollowsService } from '../follows/follows.service';
 
 /** `https://site` + `/lv` (no prefix for English) + path, the site's URL scheme. */
 export function sitePath(origin: string, locale: string, path: string): string {
   const prefix = isLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : '';
   return `${origin}${prefix}${path}`;
 }
-
-type Decision = { action: 'approve' } | { action: 'reject'; reason: string };
 
 @Injectable()
 export class ModerationService {
@@ -42,15 +36,14 @@ export class ModerationService {
     private readonly categories: CategoriesService,
     private readonly mail: MailService,
     private readonly notifications: NotificationsService,
-    private readonly savedSearches: SavedSearchesService,
-    private readonly follows: FollowsService,
     private readonly audit: AuditService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Pick<Env, 'WEB_ORIGIN'>,
   ) {}
 
   /**
-   * Listings in `status` (the review queue by default), the longest waiting first. With `category` (a
+   * Listings in `status` (published by default: there is no review queue since 2026-12-18), the
+   * earliest sent first. With `category` (a
    * category key, such as `other`), the listings filed there, in any status but draft and archived
    * unless `status` names one: the «Other» queue, whose listings moderation moves to better categories.
    */
@@ -61,7 +54,7 @@ export class ModerationService {
   ): Promise<{ items: AdminListing[]; total: number }> {
     const where: Prisma.ListingWhereInput =
       category === undefined
-        ? { status: status ?? 'PENDING_REVIEW' }
+        ? { status: status ?? 'PUBLISHED' }
         : {
             category: { slug: category },
             status: status ?? { in: ['PENDING_REVIEW', 'PUBLISHED', 'HIDDEN', 'REJECTED'] },
@@ -80,56 +73,8 @@ export class ModerationService {
   }
 
   /**
-   * Approves (PUBLISHED) or rejects (REJECTED, with the reason) a listing in review and emails the
-   * owner in their language. Only PENDING_REVIEW can be decided (409 otherwise); an administrator
-   * never decides on their own listing (403). `version` is the one the administrator reviewed: a
-   * listing the owner changed since is refused (409), so nothing unseen is ever published.
-   */
-  async decide(id: string, admin: PublicUser, decision: Decision, version: number): Promise<AdminListing> {
-    const listing = await this.prisma.listing.findUnique({ where: { id }, include: { owner: true } });
-    if (!listing) throw new AppError('NOT_FOUND', 404, 'Listing not found');
-    if (listing.ownerId === admin.id)
-      throw new AppError('AUTH_FORBIDDEN', 403, 'Another administrator reviews your own listings');
-    const status = nextStatus(listing.status, decision.action);
-    if (status === null || status === 'REMOVED') throw invalidStatus(listing.status);
-    if (version !== listing.version) throw this.listings.stale(listing.version);
-
-    const now = this.clock.now();
-    await this.listings.transition(listing, status, {
-      reviewedAt: now,
-      reviewedById: admin.id,
-      ...(decision.action === 'approve'
-        ? { publishedAt: listing.publishedAt ?? now, rejectionReason: null }
-        : { rejectionReason: decision.reason }),
-    });
-    this.notify(listing, listing.owner, decision);
-    await this.audit.record(admin, {
-      action: decision.action === 'approve' ? 'LISTING_APPROVED' : 'LISTING_REJECTED',
-      targetType: 'LISTING',
-      targetId: listing.id,
-      summary: listing.title ?? '',
-      before: { status: listing.status },
-      after:
-        decision.action === 'approve'
-          ? { status: 'PUBLISHED' }
-          : { status: 'REJECTED', reason: decision.reason },
-    });
-    // Saved searches are checked before answering (it never throws), so the bell is up to date.
-    if (decision.action === 'approve') {
-      await this.savedSearches.listingPublished(listing.id);
-      await this.follows.listingPublished(listing.id);
-    }
-
-    const fresh = await this.prisma.listing.findUniqueOrThrow({
-      where: { id },
-      include: { photos: true, unavailability: true, owner: true },
-    });
-    return this.toAdmin(fresh, fresh.owner);
-  }
-
-  /**
    * Files a listing under another category (owner's decision 2026-11-06: mostly out of «Other»). Its
-   * status stays (moving is not the owner's change, so nothing goes back to review); attribute values
+   * status stays; attribute values
    * the new category does not know are dropped; the owner is emailed in their language. Only an active
    * category without subcategories takes it; not one's own listing; `version` is the one looked at.
    */
@@ -241,35 +186,6 @@ export class ModerationService {
       include: { photos: true, unavailability: true, owner: true },
     });
     return this.toAdmin(fresh, fresh.owner);
-  }
-
-  private notify(listing: Listing, owner: User, decision: Decision): void {
-    if (owner.deletedAt !== null) return;
-    const title = listing.title ?? '';
-    void this.notifications.notify([owner.id], {
-      kind: 'LISTING',
-      event: decision.action === 'approve' ? 'APPROVED' : 'REJECTED',
-      listingId: listing.id,
-      title,
-    });
-    if (!wantsEmail(owner, 'LISTINGS')) return;
-    if (decision.action === 'approve') {
-      // The item's own address: in the language it is written in (its canonical page, plan 7).
-      void this.mail.sendListingApproved(owner, {
-        title,
-        link: sitePath(
-          this.env.WEB_ORIGIN,
-          listing.contentLocale,
-          `/listings/${listing.id}-${listingSlug(listing.title)}`,
-        ),
-      });
-    } else {
-      void this.mail.sendListingRejected(owner, {
-        title,
-        reason: decision.reason,
-        link: sitePath(this.env.WEB_ORIGIN, owner.locale, `/listings/${listing.id}/edit`),
-      });
-    }
   }
 
   private toAdmin(listing: ListingWithRelations, owner: User): AdminListing {

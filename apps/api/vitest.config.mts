@@ -8,6 +8,8 @@ export default defineConfig({
     swc.vite({ module: { type: 'es6' } }),
   ],
   test: {
+    // Its own module cache (see packages/shared/vitest.config.ts).
+    fsModuleCachePath: 'node_modules/.vitest-cache',
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     globalSetup: ['test/global-setup.mts'],
     // Tests share one database, so files run one after another.

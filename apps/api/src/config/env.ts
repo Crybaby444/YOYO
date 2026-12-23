@@ -14,6 +14,8 @@ const EnvObject = z.object({
   DATABASE_URL: z.url(),
   /** Give up on a new database connection after this long instead of hanging (pg's default is "never"). */
   DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
+  /** Close a database connection that leaves one statement unanswered for this long (PrismaService). */
+  DB_QUERY_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   /**
    * The web app origin allowed to call the API with credentials (CORS); also the base of email links,
    * Google's redirect_uri and the post-login redirect. Must be https in production. Normalized to a
@@ -149,7 +151,7 @@ const EnvObject = z.object({
    */
   FEE_WELCOME_DAYS: z.preprocess(blankAsUnset, z.coerce.number().int().min(0).max(365).optional()),
   /**
-   * Protects POST /internal/timers/run, which the scheduled GitHub workflow calls every 10 minutes to
+   * Protects POST /internal/timers/run, which the scheduled GitHub workflow calls every hour to
    * fire due deal deadlines on a server that sleeps. At least 32 characters; the same value as the
    * repository's Actions secret TIMERS_SECRET. Unset: the route does not exist (deadlines still fire
    * at every start).

@@ -21,9 +21,18 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 
-  static network(): ApiError {
-    return new ApiError('NETWORK', 0, 'The API could not be reached');
+  static network(cause?: unknown): ApiError {
+    const error = new ApiError('NETWORK', 0, 'The API could not be reached');
+    error.cause = cause;
+    return error;
   }
+}
+
+/** The request ran out of time (time-limit.ts): asking again at once would double the wait. */
+export function ranOutOfTime(error: unknown): boolean {
+  return (
+    error instanceof ApiError && error.cause instanceof DOMException && error.cause.name === 'TimeoutError'
+  );
 }
 
 /** Whole seconds from a `Retry-After: 42` header; dates and junk are ignored. */
@@ -53,7 +62,7 @@ export async function unwrap<T>(
     result = await call;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw ApiError.network();
+    throw ApiError.network(error);
   }
   if (!result.response.ok) throw toApiError(result.response, result.error);
   return result.data as T;

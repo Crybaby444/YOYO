@@ -20,9 +20,19 @@ describe('sitemap.xml', () => {
 describe('sitemap-pages.xml', () => {
   it('lists every public page in every language, each with its language alternates', () => {
     const urls = pageUrls(SITE);
+    // Six pages in three languages: What is Yoyo is merged into the home and moved there for good.
     expect(urls).toHaveLength(18);
+    expect(urls.filter((url) => url.loc.includes('what-is-yoyo'))).toEqual([]);
     expect(urls.map((url) => url.loc)).toEqual(
-      expect.arrayContaining([SITE, `${SITE}/lv`, `${SITE}/ru/privacy`]),
+      expect.arrayContaining([
+        SITE,
+        `${SITE}/lv`,
+        `${SITE}/ru/privacy`,
+        // How it works is a page of its own again, no longer a redirect to What is Yoyo.
+        `${SITE}/how-it-works`,
+        `${SITE}/lv/how-it-works`,
+        `${SITE}/ru/how-it-works`,
+      ]),
     );
     expect(urls.find((url) => url.loc === `${SITE}/lv/faq`)?.alternates).toEqual({
       en: `${SITE}/faq`,

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Yoyo — nomājiet jebko no cilvēkiem tuvumā",
-    "description": "Nomājiet to, kas vajadzīgs, no cilvēkiem tuvumā, un iznomājiet to, ko lietojat reti. Sarakstieties, parakstiet līgumu un maksājiet ar aizsargātu drošības naudu Yoyo."
+    "title": "Yoyo – nomājiet lietas no cilvēkiem pa dienām",
+    "description": "Nomājiet lietas no cilvēkiem Latvijā, Lietuvā un Igaunijā pa dienām un iznomājiet to, ko lietojat reti."
   },
   "home": {
-    "tagline": "Īrējiet no cilvēkiem sev apkārt, tik ilgi, cik vajag."
+    "tagline": "Nomājiet lietas no cilvēkiem pa dienām."
   },
   "language": {
     "label": "Valoda",
@@ -14,15 +14,15 @@
     "current": "Valoda: {name}"
   },
   "theme": {
-    "toggle": "Pārslēgt tēmu",
     "light": "Gaišā",
     "dark": "Tumšā",
-    "system": "Sistēmas",
-    "label": "Tēma"
+    "current": "Tēma: {name}",
+    "toDark": "Pārslēgt uz tumšo tēmu",
+    "toLight": "Pārslēgt uz gaišo tēmu"
   },
   "notFound": {
     "title": "Šī lapa aizripoja",
-    "body": "Mēs neatradām meklēto. Iespējams, lapa ir pārvietota vai saite ir bojāta.",
+    "body": "Saite ir kļūdaina, vai lapa ir pārvietota.",
     "back": "Uz sākumlapu"
   },
   "apiStatus": {
@@ -34,14 +34,14 @@
   "status": {
     "requested": "Pieprasīts",
     "active": "Aktīvs",
-    "deposit": "Drošības nauda iesaldēta",
+    "deposit": "Drošības nauda pie Yoyo",
     "dispute": "Strīds",
     "completed": "Pabeigts",
     "cancelled": "Atcelts"
   },
   "styleguide": {
     "title": "Stila ceļvedis",
-    "intro": "Visi Yoyo dizaina elementi un komponenti vienuviet. Pārslēdziet tēmu un valodu, lai pārbaudītu abus.",
+    "intro": "Visi Yoyo dizaina elementi un komponenti vienuviet. Pārslēdziet valodu, lai pārbaudītu visas trīs.",
     "colors": "Krāsas",
     "surfaces": "Virsmas",
     "stickers": "Uzlīmju palete",
@@ -69,21 +69,21 @@
     },
     "cards": "Kartītes",
     "cardStatic": "Statiska kartīte",
-    "cardStaticBody": "Balta kā papīrs, 20 px stūri, 1 px kontūra un bez ēnas.",
+    "cardStaticBody": "Balta kā papīrs, 20 px stūri, 1 px kontūra un bez ēnas.",
     "cardInteractive": "Interaktīva kartīte",
     "cardInteractiveBody": "Pavadiet kursoru pār to: tā sasveras kā nolobīta uzlīme.",
     "fields": "Formas lauki",
     "fieldEmail": "E-pasts",
     "fieldEmailHint": "Mēs to nekad nerādām citiem.",
     "fieldPrice": "Cena dienā",
-    "fieldPriceError": "Ievadiet cenu vismaz 1 €.",
+    "fieldPriceError": "Ievadiet cenu vismaz 1 €.",
     "statuses": "Darījumu statusi",
     "stickersTitle": "Uzlīmes",
     "stickerHint": "Uzvediet kursoru, lai sašūpotu, noklikšķiniet, lai pagrieztu.",
     "marquee": "Skrejošā rinda",
-    "marqueeItem1": "Nomā PS5",
-    "marqueeItem2": "Nomā urbjmašīnu",
-    "marqueeItem3": "Nomā telti",
+    "marqueeItem1": "Nomājiet PS5",
+    "marqueeItem2": "Nomājiet urbjmašīnu",
+    "marqueeItem3": "Nomājiet telti",
     "marqueeItem4": "Drošības nauda aizsargāta",
     "language": "Valodas pārslēgs",
     "sticker": {
@@ -98,17 +98,17 @@
       "title": "Kustība",
       "intro": "Ritiniet lēnām: lapa maina krāsu pa sadaļām, vārdi piepildās, kartītes sakrājas kaudzē, uzlīmes slīd. Ja ierīcē ieslēgta samazināta kustība, šeit viss stāv uz vietas.",
       "statementTitle": "Vārds pa vārdam",
-      "statement": "Paņem urbi nedēļas nogalei, telti ceļojumam, kameru kāzām. Aizdod to, kas stāv plauktā. Viss atgriežas kā jojo.",
+      "statement": "Paņemiet urbi nedēļas nogalei, telti ceļojumam, kameru kāzām. Iznomājiet to, kas stāv plauktā. Viss atgriežas kā jojo.",
       "stepsTitle": "Kā tas darbojas",
-      "step1Title": "Atrodi tuvumā",
-      "step1Body": "Meklē to, kas vajadzīgs, netālu no vietas, kur esi.",
-      "step2Title": "Rezervē un maksā droši",
+      "step1Title": "Atrodiet",
+      "step1Body": "Meklējiet vajadzīgo un izvēlieties dienas.",
+      "step2Title": "Rezervējiet un maksājiet droši",
       "step2Body": "Drošības nauda tiek turēta, līdz lieta ir atpakaļ.",
-      "step3Title": "Atdod atpakaļ",
-      "step3Body": "Atdod laikā un saņem drošības naudu atpakaļ.",
+      "step3Title": "Atdodiet atpakaļ",
+      "step3Body": "Atdodiet laikā un saņemiet drošības naudu atpakaļ.",
       "stickersTitle": "Uzlīmes, kas slīd",
       "pill1": "Nedēļas nogalei",
-      "pill2": "Tev blakus",
+      "pill2": "Pa dienām",
       "pill3": "Atgriežas",
       "marqueeTitle": "Skrejošā josla",
       "word1": "Urbis",
@@ -122,12 +122,13 @@
       "word9": "Konsole",
       "word10": "Slēpes",
       "bentoTitle": "Bento kartītes",
-      "bentoHint": "Novieto kursoru uz kartītes: tā pieliecas pret tevi un paceļas virs savas ēnas.",
-      "statItems": "lietas īrei",
-      "statNeighbours": "kaimiņi aizdod",
-      "statDays": "īres dienas šomēnes",
+      "bentoHint": "Novietojiet kursoru uz kartītes: tā pieliecas pret jums un paceļas virs savas ēnas.",
+      "statItems": "lietas nomai",
+      "statNeighbours": "cilvēki iznomā",
+      "statDays": "nomas dienas šomēnes",
       "sampleNote": "Parauga skaitļi."
-    }
+    },
+    "trust": "Uzticības solījumi"
   },
   "marquee": {
     "pause": "Apturēt skrejošo tekstu",
@@ -135,7 +136,7 @@
   },
   "error": {
     "title": "Kaut kas nogāja greizi",
-    "body": "Mūsu pusē kaut kas salūza. Mēģiniet vēlreiz, un, ja tas atkārtojas, atgriezieties pēc minūtes.",
+    "body": "Mūsu pusē kaut kas salūza. Mēģiniet vēlreiz pēc minūtes.",
     "retry": "Mēģināt vēlreiz",
     "back": "Uz sākumlapu"
   },
@@ -149,7 +150,7 @@
     "settings": "Iestatījumi",
     "signOut": "Iziet",
     "signedOut": "Sesija ir beigta.",
-    "lendItem": "Izīrēt lietu",
+    "lendItem": "Iznomāt lietu",
     "moderation": "Administrēšana",
     "catalog": {
       "button": "Katalogs",
@@ -159,11 +160,16 @@
       "more": "Vēl {count} kategorijā {name}"
     },
     "messages": "Ziņas",
-    "messagesUnread": "Ziņas, nelasītas: {count}"
+    "messagesUnread": "Ziņas, nelasītas: {count}",
+    "menu": "Izvēlne",
+    "openMenu": "Atvērt izvēlni",
+    "openMenuNew": "Atvērt izvēlni, jaunas: {count}",
+    "closeMenu": "Aizvērt izvēlni",
+    "notificationsUnread": "Paziņojumi, nelasīti: {count}"
   },
   "banner": {
     "verifyEmail": {
-      "title": "Lūdzu, apstipriniet e-pastu: mēs jums nosūtījām saiti.",
+      "title": "Apstipriniet e-pastu: saite ir jūsu pastkastē.",
       "resend": "Sūtīt vēlreiz",
       "sent": "Vēstule nosūtīta. Pārbaudiet iesūtni."
     }
@@ -171,7 +177,7 @@
   "errors": {
     "VALIDATION_FAILED": "Dažus laukus vajag pārbaudīt vēlreiz.",
     "AUTH_INVALID_CREDENTIALS": "Nepareizs e-pasts vai parole.",
-    "AUTH_EMAIL_TAKEN": "Konts ar šo e-pastu jau pastāv. Varbūt pieteikties?",
+    "AUTH_EMAIL_TAKEN": "Konts ar šo e-pastu jau ir. Piesakieties ar to.",
     "AUTH_UNAUTHENTICATED": "Sesija ir beigusies. Piesakieties vēlreiz.",
     "AUTH_FORBIDDEN": "Jums tam nav piekļuves.",
     "AUTH_BLOCKED": "Šis konts ir bloķēts.",
@@ -179,15 +185,18 @@
     "TOKEN_EXPIRED": "Šīs saites derīgums ir beidzies.",
     "TOKEN_USED": "Šī saite jau ir izmantota.",
     "RATE_LIMITED": "Pārāk daudz mēģinājumu. Pamēģiniet nedaudz vēlāk.",
+    "MAIL_DAY_LIMIT": "Šodien pieprasīts pārāk daudz e-pasta vēstuļu. Mēģiniet vēlreiz rīt.",
+    "MAIL_UNAVAILABLE": "Pašlaik nevaram nosūtīt e-pasta vēstules. Mēģiniet vēlāk.",
+    "otherSignIn": "Joprojām varat pieteikties ar paroli vai Google.",
     "OAUTH_CANCELLED": "Pieteikšanās ar Google tika atcelta. Mēģiniet vēlreiz vai piesakieties ar e-pastu.",
     "OAUTH_STATE_INVALID": "Pieteikšanās ar Google ilga pārāk ilgi vai tika sākta citā cilnē. Sāciet no jauna.",
     "OAUTH_FAILED": "Pieteikšanās ar Google neizdevās. Mēģiniet vēlreiz vai piesakieties ar e-pastu.",
     "ORIGIN_FORBIDDEN": "Pieprasījums nāca no negaidītas lapas. Pārlādējiet to un mēģiniet vēlreiz.",
     "NOT_FOUND": "To neizdevās atrast.",
     "INTERNAL": "Pie mums kaut kas salūza. Mēģiniet vēlreiz pēc minūtes.",
-    "INVALID_STATUS": "Tikmēr kaut kas mainījās vai to pašlaik nevar izdarīt. Pārlādējiet lapu un mēģiniet vēlreiz.",
+    "INVALID_STATUS": "Tikmēr tas ir mainījies. Pārlādējiet lapu un mēģiniet vēlreiz.",
     "UNSUPPORTED_MEDIA": "Šo failu nevar izmantot kā fotoattēlu. Augšupielādējiet JPEG, PNG vai WebP.",
-    "PAYLOAD_TOO_LARGE": "Fotoattēls ir pārāk liels. Augšupielādējiet mazāku par 10 MB.",
+    "PAYLOAD_TOO_LARGE": "Fotoattēls ir pārāk liels. Augšupielādējiet mazāku par 10 MB.",
     "PHOTO_LIMIT": "Sludinājumā var būt līdz 8 fotoattēliem. Izdzēsiet kādu, lai pievienotu citu.",
     "STORAGE_DISABLED": "Fotoattēlus pašlaik nevar augšupielādēt. Mēģiniet vēlāk.",
     "LISTING_INCOMPLETE": "Sludinājums vēl nav pabeigts. Aizpildiet atzīmētos laukus.",
@@ -207,26 +216,26 @@
     "WALLET_LIMIT": "Tas pārsniedz maka limitu. Izvēlieties mazāku summu.",
     "NETWORK": "Nevaram sazināties ar Yoyo. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "fieldInvalid": "Pārbaudiet šo lauku.",
-    "retryIn": "Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc {seconds} s.",
-    "LISTING_GONE": "Šī lieta ir noņemta un vairs netiek izīrēta.",
-    "AUTH_CODE_REQUIRED": "Šim kontam ir divpakāpju ieeja: ienāciet ar e-pastu, paroli un kodu no autentifikatora lietotnes.",
+    "retryIn": "Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc {seconds} s.",
+    "LISTING_GONE": "Šī lieta ir noņemta un vairs netiek iznomāta.",
+    "AUTH_CODE_REQUIRED": "Šim kontam ir divpakāpju pieteikšanās: piesakieties ar e-pastu, paroli un kodu no autentifikatora lietotnes.",
     "AUTH_CODE_INVALID": "Kods nav pareizs vai jau izmantots. Ievadiet jaunāko kodu no lietotnes.",
     "USERNAME_TAKEN": "Šis lietotājvārds ir aizņemts. Pamēģiniet citu.",
     "UNDERAGE": "Yoyo ir cilvēkiem no 18 gadu vecuma.",
-    "PROFILE_INCOMPLETE": "Vispirms iestatījumos → Profils pievienojiet lietotājvārdu un apstipriniet, ka jums ir vismaz 18 gadu.",
-    "IDENTITY_REQUIRED": "Vispirms apstipriniet savu identitāti: Iestatījumi → Profils → Apstipriniet savu identitāti.",
+    "PROFILE_INCOMPLETE": "Vispirms sadaļā Iestatījumi → Profils pievienojiet lietotājvārdu un sadaļā Iestatījumi → Konts apstipriniet, ka jums ir vismaz 18 gadu.",
+    "IDENTITY_REQUIRED": "Vispirms apstipriniet savu identitāti: Iestatījumi → Konts → Apstipriniet savu identitāti.",
     "DEMO_LISTING": "Šis ir sludinājuma piemērs: to nevar nomāt.",
     "VERIFICATION_REQUIRED": "Šādas vērtības darījumam vajag apstiprinātu tālruni."
   },
   "validation": {
     "required": "Aizpildiet šo lauku.",
-    "tooShort": "Vismaz {min} rakstzīmes.",
-    "tooLong": "Ne vairāk kā {max} rakstzīmes.",
+    "tooShort": "Vismaz {min, plural, zero {# rakstzīmju} one {# rakstzīme} other {# rakstzīmes}}.",
+    "tooLong": "Ne vairāk kā {max, plural, zero {# rakstzīmju} one {# rakstzīme} other {# rakstzīmes}}.",
     "email": "Ievadiet e-pasta adresi, piemēram, vards@example.com.",
     "passwordMismatch": "Paroles nesakrīt.",
     "invalid": "Pārbaudiet šo lauku.",
     "fullName": "Ierakstiet vārdu un uzvārdu.",
-    "username": "3–20 simboli: a–z, 0–9, punkts un pasvītra; sākumā un beigās — burts vai cipars.",
+    "username": "3–20 rakstzīmes: a–z, 0–9, punkts un pasvītra; sākumā un beigās – burts vai cipars.",
     "usernameReserved": "Šis lietotājvārds ir rezervēts.",
     "birthDate": "Ievadiet īstu datumu: diena, mēnesis un gads.",
     "adult": "Yoyo ir paredzēts tikai personām no 18 gadu vecuma.",
@@ -254,8 +263,7 @@
     "or": "vai",
     "google": "Turpināt ar Google",
     "login": {
-      "title": "Pieteikties",
-      "subtitle": "Prieks jūs atkal redzēt Yoyo.",
+      "title": "Pieteikties ar paroli",
       "submit": "Pieteikties",
       "forgot": "Aizmirsāt paroli?",
       "noAccount": "Vēl nav konta?",
@@ -265,13 +273,12 @@
       "code": "Kods"
     },
     "register": {
-      "title": "Reģistrēties",
-      "subtitle": "Nomājiet vajadzīgo no cilvēkiem tuvumā un iznomājiet to, ko lietojat reti.",
+      "title": "Reģistrēties ar paroli",
       "passwordHint": "Vismaz 8 rakstzīmes. Labi der daži vārdi pēc kārtas.",
       "submit": "Izveidot kontu",
       "haveAccount": "Jau ir konts?",
       "signIn": "Pieteikties",
-      "fullNameHint": "Kā dokumentos: tas tiek ierakstīts nomas līgumos.",
+      "fullNameHint": "Kā jūsu dokumentā: tas būs nomas līgumos. Citi redz tikai jūsu vārdu.",
       "usernameHint": "Pēc tā jūs atrod un jums seko: @lietotājvārds."
     },
     "verify": {
@@ -283,19 +290,46 @@
       "retry": "Mēģināt vēlreiz",
       "done": {
         "title": "E-pasts apstiprināts",
-        "body": "Paldies! Jūsu Yoyo konts ir gatavs."
+        "body": "Jūsu e-pasts ir apstiprināts. Jūsu Yoyo konts ir gatavs."
       },
       "used": {
         "title": "Šī saite jau ir izmantota",
-        "body": "Katra apstiprinājuma saite darbojas vienu reizi. Ja e-pastu jau apstiprinājāt, viss ir kārtībā."
+        "body": "Katra apstiprinājuma saite darbojas vienreiz. Ja to jau atvērāt, jūsu e-pasts ir apstiprināts."
       },
       "expired": {
         "title": "Šī saite ir novecojusi",
-        "body": "Apstiprinājuma saites darbojas 24 stundas. Palūdziet jaunu un izmantojiet to drīz."
+        "body": "Apstiprinājuma saites darbojas 24 stundas. Pieprasiet jaunu."
       },
       "invalid": {
         "title": "Šī saite nedarbojas",
-        "body": "Iespējams, tā ir nogriezta. Atveriet to no vēstules vēlreiz vai palūdziet jaunu."
+        "body": "Saite ir nepilnīga. Atveriet to vēlreiz no e-pasta vai pieprasiet jaunu."
+      }
+    },
+    "changeEmail": {
+      "title": "E-pasta maiņa",
+      "checking": "Pārbaudām saiti…",
+      "settings": "Konta iestatījumi",
+      "signIn": "Pieteikties",
+      "retry": "Mēģināt vēlreiz",
+      "done": {
+        "title": "E-pasts nomainīts",
+        "body": "Turpmāk piesakieties ar {email}; uz šo adresi sūtīsim arī vēstules."
+      },
+      "used": {
+        "title": "Šī saite vairs nedarbojas",
+        "body": "Tā jau ir atvērta, vai maiņa ir atcelta. Pašreizējo e-pastu redzēsiet konta iestatījumos."
+      },
+      "expired": {
+        "title": "Šī saite ir novecojusi",
+        "body": "Šādas saites darbojas 24 stundas. Palūdziet maiņu vēlreiz konta iestatījumos."
+      },
+      "invalid": {
+        "title": "Šī saite nedarbojas",
+        "body": "Saite ir nepilnīga. Atveriet to vēlreiz no e-pasta."
+      },
+      "taken": {
+        "title": "Šo adresi nevar izmantot",
+        "body": "Jūsu e-pasts paliek tas pats. Konta iestatījumos mēģiniet citu adresi."
       }
     },
     "forgot": {
@@ -305,14 +339,14 @@
       "back": "Atpakaļ uz pieteikšanos",
       "sent": {
         "title": "Pārbaudiet e-pastu",
-        "body": "Ja adresei {email} ir Yoyo konts, saite jaunas paroles izvēlei jau ceļā. Tā darbojas 1 stundu. Nav atnākusi? Ieskatieties surogātpasta mapē."
+        "body": "Ja adresei {email} ir Yoyo konts, saite jaunas paroles izvēlei ir ceļā. Tā darbojas 1 stundu. Ja tās nav pastkastē, skatiet mēstuļu mapi."
       }
     },
     "reset": {
       "title": "Jauna parole",
       "subtitle": "Izvēlieties jaunu paroli savam Yoyo kontam. Visās citās ierīcēs sesijas tiks beigtas.",
       "submit": "Saglabāt paroli",
-      "done": "Parole nomainīta. Jūs esat pieteikušies.",
+      "done": "Parole nomainīta. Jūs esat pieteicies.",
       "requestNew": "Palūgt jaunu saiti",
       "signIn": "Pieteikties",
       "changed": {
@@ -325,51 +359,184 @@
       },
       "expired": {
         "title": "Šī saite ir novecojusi",
-        "body": "Paroles maiņas saites darbojas 1 stundu. Palūdziet jaunu un izmantojiet to drīz."
+        "body": "Paroles maiņas saites darbojas 1 stundu. Pieprasiet jaunu."
       },
       "invalid": {
         "title": "Šī saite nedarbojas",
-        "body": "Iespējams, tā ir nogriezta. Atveriet to no vēstules vēlreiz vai palūdziet jaunu."
+        "body": "Saite ir nepilnīga. Atveriet to vēlreiz no e-pasta vai pieprasiet jaunu."
       }
     },
-    "apple": "Turpināt ar Apple"
+    "apple": "Turpināt ar Apple",
+    "flow": {
+      "steps": {
+        "label": "Soļi",
+        "email": "E-pasts",
+        "code": "Kods",
+        "about": "Par jums",
+        "id": "ID",
+        "hint": {
+          "email": "Šeit sākas gan pieteikšanās, gan reģistrācija",
+          "code": "Seši cipari no e-pasta. Ja konts ir, esat iekšā",
+          "about": "Tikai jauniem kontiem: vārds līgumiem",
+          "id": "Divas fotogrāfijas, tagad vai pirms pirmā darījuma"
+        }
+      },
+      "home": "Yoyo, uz sākumlapu",
+      "close": "Aizvērt",
+      "email": {
+        "title": "Piesakieties vai izveidojiet kontu",
+        "subtitle": "Nosūtīsim uz e-pastu 6 ciparu kodu. Pirmoreiz šeit? Tas pats kods izveido kontu.",
+        "submit": "Turpināt",
+        "password": "Izmantot paroli",
+        "social": "vai turpiniet ar"
+      },
+      "code": {
+        "title": "Ievadiet kodu",
+        "subtitle": "Nosūtīts uz <b>{email}</b>",
+        "label": "6 ciparu kods",
+        "change": "Mainīt",
+        "resendIn": "Jauns kods pēc {seconds} s",
+        "resend": "Nosūtīt jaunu kodu",
+        "resent": "Jauns kods ir ceļā. Vecais vairs nedarbojas.",
+        "wrong": "Kods nav pareizs. {count, plural, zero {Atlicis # mēģinājumu} one {Atlicis # mēģinājums} other {Atlikuši # mēģinājumi}}.",
+        "expired": "Šis kods vairs nedarbojas. Nosūtiet sev jaunu.",
+        "spam": "Nav? Skatiet mēstuļu mapi",
+        "checking": "Pārbaudām kodu…"
+      },
+      "totp": {
+        "title": "Vēl viens solis",
+        "subtitle": "Ir ieslēgta divpakāpju pieteikšanās. Ievadiet 6 ciparu kodu no autentifikatora lietotnes.",
+        "label": "Autentifikatora kods",
+        "wrong": "Kods nav pareizs vai jau ir izmantots. Pagaidiet nākamo."
+      },
+      "about": {
+        "title": "Pastāstiet par sevi",
+        "subtitle": "Vārds kā jūsu dokumentā: tas būs nomas līgumos. Citi redz tikai jūsu vārdu.",
+        "firstName": "Vārds",
+        "lastName": "Uzvārds",
+        "consent": "Es piekrītu <terms>noteikumiem</terms> un savu personas datu apstrādei, kā aprakstīts <privacy>privātuma politikā</privacy>.",
+        "submit": "Izveidot kontu",
+        "expired": "Šim solim beidzās laiks. Sāciet vēlreiz ar savu e-pastu.",
+        "restart": "Sākt vēlreiz"
+      },
+      "id": {
+        "done": "Jūsu konts ir gatavs",
+        "title": "Pārbaudīt ID tagad?",
+        "body": "Pirms pirmā pieprasījuma vai sludinājuma moderators pārbauda jūsu identitāti: dokumenta foto un pašbildi.",
+        "now": "Pārbaudīt tagad",
+        "skip": "Vēlāk"
+      },
+      "backToCode": "Pieteikties ar e-pasta kodu",
+      "codeNote": "Ar kodu var pieteikties jebkurā kontā, parole nav vajadzīga"
+    }
   },
   "settings": {
     "title": "Iestatījumi",
-    "tabs": {
-      "profile": "Profils",
-      "security": "Drošība",
-      "notifications": "E-pasts"
+    "nav": {
+      "profile": {
+        "label": "Profils",
+        "description": "Vārds, lietotājvārds, pilsēta un par jums"
+      },
+      "account": {
+        "label": "Konts",
+        "description": "E-pasts, valoda, identitātes apstiprināšana un jūsu dati"
+      },
+      "security": {
+        "label": "Drošība",
+        "description": "Parole, divpakāpju pieteikšanās, ierīces"
+      },
+      "notifications": {
+        "label": "Paziņojumi",
+        "description": "Kādus e-pastus mēs jums sūtām"
+      }
+    },
+    "account": {
+      "basics": "E-pasts, valoda un tēma",
+      "email": {
+        "label": "E-pasts",
+        "confirmed": "Apstiprināts",
+        "notConfirmed": "Vēl nav apstiprināts: mēs jums nosūtījām saiti.",
+        "change": "Mainīt",
+        "changeLabel": "Mainīt e-pastu",
+        "waiting": "Gaidām adreses <mail>{email}</mail> apstiprinājumu",
+        "waitingHint": "Atveriet saiti, ko nosūtījām uz turieni. Līdz tam paliek šī adrese.",
+        "resend": "Sūtīt vēlreiz",
+        "resent": "Nosūtīts vēlreiz. Pārbaudiet tās adreses iesūtni.",
+        "cancel": "Atcelt",
+        "cancelLabel": "Atcelt e-pasta maiņu",
+        "cancelled": "Maiņa atcelta. Jūsu e-pasts paliek tas pats.",
+        "dialog": {
+          "title": "Mainīt e-pastu",
+          "body": "Uz jauno adresi nosūtīsim saiti. E-pasts mainīsies tikai pēc tam, kad to atvērsiet.",
+          "newEmail": "Jaunais e-pasts",
+          "submit": "Nosūtīt saiti",
+          "same": "Šis jau ir jūsu e-pasts.",
+          "unusable": "Šo adresi nevar izmantot. Mēģiniet citu.",
+          "wrongCode": "Kods ir nepareizs vai jau izmantots. Ievadiet nākamo."
+        },
+        "noPassword": {
+          "body": "Jūsu kontam vēl nav paroles, bet e-pasta maiņai tā ir vajadzīga. Varam nosūtīt saiti paroles iestatīšanai uz {email}.",
+          "submit": "Nosūtīt man saiti",
+          "sent": "Saite ir ceļā. Iestatiet paroli, piesakieties un atgriezieties šeit, lai mainītu e-pastu.",
+          "close": "Aizvērt"
+        }
+      },
+      "language": {
+        "label": "Valoda",
+        "hint": "Vietnei un vēstulēm, ko jums sūtām.",
+        "saved": "Saglabāts"
+      },
+      "theme": {
+        "hint": "Gaišā vai tumšā. Saglabājas jūsu kontā."
+      },
+      "consents": {
+        "title": "Apstiprinājumi",
+        "intro": "Nomāšanai un iznomāšanai vajag abus. Tos dod vienu reizi.",
+        "save": "Saglabāt",
+        "saved": "Saglabāts."
+      },
+      "data": {
+        "title": "Viens fails ar visu",
+        "description": "Jūsu profils, sludinājumi, darījumi, atsauksmes un maks, ko paturēt vai pārnest citur."
+      },
+      "danger": {
+        "title": "Bīstamā zona",
+        "leave": "Pamest Yoyo"
+      }
     },
     "profile": {
       "title": "Profils",
-      "name": "Vārds",
       "city": "Pilsēta",
-      "cityHint": "Palīdz cilvēkiem tuvumā atrast jūsu lietas.",
+      "cityHint": "Redzama jūsu profilā.",
       "about": "Par jums",
       "aboutHint": "Daži vārdi par sevi un to, ko iznomājat.",
       "language": "Valoda",
       "languageHint": "Vietnei un vēstulēm, ko jums sūtām.",
-      "save": "Saglabāt izmaiņas",
-      "saved": "Saglabāts.",
-      "appearance": "Izskats"
+      "previewTitle": "Priekšskatījums",
+      "previewIntro": "Jūsu profils tā, kā to redz citi. Tas mainās, kamēr rakstāt.",
+      "openProfile": "Atvērt manu profilu"
     },
     "security": {
       "title": "Drošība",
       "password": {
         "title": "Parole",
+        "intro": "Pēc paroles maiņas citās ierīcēs sesijas tiek beigtas.",
         "submit": "Mainīt paroli",
         "changed": "Parole nomainīta. Citās ierīcēs sesijas ir beigtas.",
         "wrongCurrent": "Šī nav jūsu pašreizējā parole.",
-        "google": "Jūs piesakāties ar Google, tāpēc kontam nav paroles, ko mainīt. To sargā jūsu Google konts."
+        "google": "Jūs piesakāties ar Google, tāpēc nav paroles, ko mainīt."
       },
       "logoutAll": {
         "title": "Iziet visās ierīcēs?",
-        "body": "Visas ierīces, kurās ir atvērts jūsu konts, arī šī, tiks izrakstītas uzreiz.",
+        "body": "Sesijas visās ierīcēs, kurās ir atvērts jūsu konts, arī šajā, tiks beigtas uzreiz.",
         "open": "Iziet visās ierīcēs",
         "submit": "Iziet visās ierīcēs",
         "done": "Visās ierīcēs sesijas ir beigtas.",
-        "intro": "Pazaudējāt tālruni vai pieteicāties svešā datorā? Beidziet visas sesijas uzreiz."
+        "intro": "Pazaudējāt tālruni vai pieteicāties svešā datorā: beidziet visas sesijas uzreiz."
+      },
+      "devices": {
+        "title": "Ierīces, kurās esat pieteicies",
+        "row": "Visas jūsu ierīces"
       },
       "delete": {
         "title": "Dzēst kontu?",
@@ -385,9 +552,19 @@
       "cancel": "Atcelt",
       "data": {
         "title": "Jūsu dati",
-        "intro": "Lejupielādējiet visu, ko Yoyo glabā par jums — profilu, sludinājumus, darījumus, atsauksmes un maku — vienā failā, ko varat paturēt vai pārnest citur.",
+        "intro": "Lejupielādējiet visu, ko Yoyo glabā par jums – profilu, sludinājumus, darījumus, atsauksmes un maku – vienā failā, ko varat paturēt vai pārnest citur.",
         "download": "Lejupielādēt manus datus"
       }
+    },
+    "saveBar": {
+      "unsaved": "Nesaglabātas izmaiņas",
+      "discard": "Atmest",
+      "save": "Saglabāt",
+      "saved": "Saglabāts",
+      "keepEditing": "Turpināt labot",
+      "leaveTitle": "Iziet bez saglabāšanas?",
+      "leaveText": "Jūsu izmaiņas nav saglabātas un tiks zaudētas.",
+      "leave": "Iziet"
     }
   },
   "listingRules": {
@@ -400,7 +577,7 @@
   },
   "listingStatus": {
     "DRAFT": "Melnraksts",
-    "PENDING_REVIEW": "Pārbaudē",
+    "PENDING_REVIEW": "Vēl nav publicēts",
     "PUBLISHED": "Publicēts",
     "REJECTED": "Noraidīts",
     "HIDDEN": "Paslēpts",
@@ -408,7 +585,7 @@
   },
   "noAccess": {
     "title": "Šī lapa ir administratoriem",
-    "body": "Jūsu kontam šeit nav piekļuves. Ja domājat, ka vajadzētu būt, sazinieties ar Yoyo komandu.",
+    "body": "Jūsu kontam nav piekļuves šai lapai. Ja tai vajadzētu būt, rakstiet Yoyo komandai.",
     "back": "Uz sākumlapu"
   },
   "listingCondition": {
@@ -418,9 +595,9 @@
     "FAIR": "Lietota"
   },
   "builder": {
-    "titleNew": "Izīrēt lietu",
+    "titleNew": "Iznomāt lietu",
     "titleEdit": "Labot sludinājumu",
-    "intro": "Aizpildiet soļus jebkurā secībā. Viss saglabājas, kamēr rakstāt.",
+    "intro": "Aizpildiet soļus jebkurā secībā.",
     "steps": {
       "label": "Sludinājuma soļi",
       "photos": "Foto",
@@ -435,10 +612,10 @@
     "stepIntro": {
       "photos": "Līdz 8 foto. Pirmais būs kartītes vāks.",
       "basics": "Kas tā ir par lietu, tās kategorija un stāvoklis.",
-      "attributes": "Detaļas, ko šīs kategorijas īrnieki meklē.",
+      "attributes": "Detaļas, ko šīs kategorijas nomnieki meklē.",
       "price": "Cik maksā diena, atlaide no nedēļas un drošības nauda.",
-      "place": "Kur lietu var saņemt un kurās dienās tā nav pieejama.",
-      "rules": "Jūsu noteikumi īrniekiem, pēc tam nosūtiet sludinājumu pārbaudei."
+      "place": "Kur lietu saņem un kurās dienās tā nav brīva.",
+      "rules": "Jūsu noteikumi nomniekiem, pēc tam publicējiet sludinājumu."
     },
     "back": "Atpakaļ",
     "next": "Tālāk",
@@ -468,21 +645,25 @@
       "noDeposit": "Bez drošības naudas",
       "weekly": "−{percent}% no 7 dienām",
       "noPlace": "Te būs rajons",
-      "privacy": "Īrnieki redz pilsētu un rajonu, nekad precīzu punktu.",
+      "privacy": "Nomnieki redz pilsētu un rajonu, nekad precīzu punktu.",
       "close": "Aizvērt priekšskatījumu"
     },
     "basics": {
       "title": "Nosaukums",
       "titleHint": "Kas tā ir, ar zīmolu un modeli: “Bosch akumulatora urbis”.",
       "description": "Apraksts",
-      "descriptionHint": "Kas ir komplektā, kā tā darbojas un kas īrniekam jāzina.",
+      "descriptionHint": "Kas ir komplektā, kā tā darbojas un kas nomniekam jāzina.",
       "condition": "Stāvoklis",
       "category": "Kategorija",
       "subcategory": "Apakškategorija",
       "attributesReset": "Iepriekšējās kategorijas detaļas notīrītas.",
       "loadingCategories": "Ielādē kategorijas…",
       "contentLocale": "Sludinājuma valoda",
-      "contentLocaleHint": "Rakstiet nosaukumu un aprakstu šajā valodā. Meklētāji sludinājumu rādīs tajā."
+      "contentLocaleHint": "Rakstiet nosaukumu un aprakstu šajā valodā. Meklētāji sludinājumu rādīs tajā.",
+      "selectPlaceholder": "Rakstiet vai izvēlieties",
+      "selectNothing": "Nekas netika atrasts. Pamēģiniet citu vārdu.",
+      "selectClear": "Notīrīt tekstu",
+      "subcategoryFirst": "Vispirms izvēlieties kategoriju."
     },
     "attributes": {
       "needCategory": "Vispirms izvēlieties apakškategoriju: detaļas ir atkarīgas no tās.",
@@ -496,12 +677,12 @@
     "counter": "{count} / {max}",
     "check": {
       "required": "Aizpildiet šo lauku.",
-      "tooShort": "Vismaz {min, plural, zero {# rakstzīmes} one {# rakstzīme} other {# rakstzīmes}}.",
-      "tooLong": "Ne vairāk kā {max, plural, zero {# rakstzīmes} one {# rakstzīme} other {# rakstzīmes}}.",
+      "tooShort": "Vismaz {min, plural, zero {# rakstzīmju} one {# rakstzīme} other {# rakstzīmes}}.",
+      "tooLong": "Ne vairāk kā {max, plural, zero {# rakstzīmju} one {# rakstzīme} other {# rakstzīmes}}.",
       "number": "Ievadiet skaitli, piemēram, 12 vai 12,50.",
-      "priceRange": "No {min} € līdz {max} € dienā.",
-      "discountRange": "No 0 līdz {max} %.",
-      "depositRange": "No 0 € līdz {max} €.",
+      "priceRange": "No {min} € līdz {max} € dienā.",
+      "discountRange": "No 0 līdz {max} %.",
+      "depositRange": "No 0 € līdz {max} €.",
       "daysRange": "No {min} līdz {max} dienām.",
       "maxBelowMin": "Ne mazāk kā minimālais termiņš.",
       "chooseSubcategory": "Izvēlieties apakškategoriju.",
@@ -511,7 +692,7 @@
     },
     "notFound": {
       "title": "Sludinājums nav atrasts",
-      "body": "Iespējams, tas ir dzēsts vai pieder citam kontam.",
+      "body": "Tas ir dzēsts vai pieder citam kontam.",
       "toMine": "Uz manām lietām"
     },
     "loadFailed": "Neizdevās ielādēt šo sludinājumu.",
@@ -525,17 +706,17 @@
       "count": "{count} no {max} foto",
       "full": "Pievienoti visi {max} foto. Noņemiet kādu, lai pievienotu citu.",
       "cover": "Vāks",
-      "storageOff": "Foto pagaidām nevar augšupielādēt: foto krātuve vēl nav pieslēgta. Aizpildiet pārējo, melnraksts saglabājas, un foto pievienojiet vēlāk.",
+      "storageOff": "Foto augšupielāde pagaidām ir izslēgta. Aizpildiet pārējo: melnraksts ir saglabāts, foto pievienosiet vēlāk.",
       "uploading": "Augšupielādē {name}",
       "waiting": "Gaida: {name}",
       "failed": "{name}: {reason}",
       "retry": "Mēģināt vēlreiz",
       "dismiss": "Aizvērt",
-      "tooBig": "Šis foto ir par lielu, lai to atvērtu. Izmantojiet failu līdz 30 MB.",
+      "tooBig": "Šis foto ir par lielu, lai to atvērtu. Izmantojiet failu līdz 30 MB.",
       "unreadable": "Šo failu neizdevās atvērt kā foto. Izmantojiet JPEG, PNG vai WebP.",
       "photoAlt": "{number}. foto no {total}",
       "grab": "Pārvietot {number}. foto",
-      "actions": "Vēl {number}. foto",
+      "actions": "Citas darbības: {number}. foto",
       "earlier": "Pārvietot uz priekšu",
       "later": "Pārvietot atpakaļ",
       "makeCover": "Padarīt par vāku",
@@ -567,20 +748,26 @@
     },
     "price": {
       "daily": "Cena dienā",
-      "dailyHint": "No 1 € līdz 10 000 €.",
+      "dailyHint": "No 1 € līdz 10 000 €.",
       "weekly": "Atlaide no 7 dienām",
-      "weeklyHint": "Procentos, 0 — bez atlaides. Ilgākas īres ar atlaidi rezervē biežāk.",
+      "weeklyHint": "Procentos, 0 – bez atlaides. Tā attiecas uz nomu no 7 dienām.",
       "deposit": "Drošības nauda",
-      "depositHint": "Iesaldēta, kamēr lieta ir prom, un pilnībā atgriezta, kad tā atgriežas, kā norunāts. 0 — bez drošības naudas.",
-      "minDays": "Īsākā īre",
-      "maxDays": "Garākā īre",
+      "depositHint": "Cik maksātu remonts vai aizstāšana. Yoyo to glabā nomas laikā. 0 – bez drošības naudas.",
+      "minDays": "Īsākā noma",
+      "maxDays": "Garākā noma",
       "daysHint": "Dienās, no 1 līdz 365.",
       "days": "dienas",
       "payout": "Jūs saņemsiet",
       "payoutFor": "Par {days, plural, zero {# dienām} one {# dienu} other {# dienām}}",
-      "payoutDiscount": "ar −{percent}%",
-      "payoutNote": "Īrnieki papildus maksā Yoyo servisa maksu; drošības nauda pēc atgriešanas tiek atdota viņiem.",
-      "payoutWaiting": "Ievadiet cenu dienā, lai redzētu, cik saņemsiet."
+      "payoutDiscount": "ar {percent}% atlaidi",
+      "payoutNote": "Jūs saņemat visu nomas maksu. Servisa maksu nomnieks maksā papildus.",
+      "payoutWaiting": "Ievadiet cenu dienā, lai redzētu, cik saņemsiet.",
+      "weeklyHintShort": "Procentos, 0, ja nav.",
+      "length": "Nomas ilgums",
+      "lengthFrom": "no",
+      "lengthTo": "līdz",
+      "lengthDays": "dienām",
+      "lengthHint": "Īsākais un garākais, no 1 līdz 365 dienām."
     },
     "rules": {
       "presets": "Gatavi noteikumi",
@@ -589,35 +776,28 @@
       "customLabel": "{number}. noteikums",
       "add": "Pievienot noteikumu",
       "remove": "Noņemt {number}. noteikumu",
-      "cancellation": {
-        "title": "Atcelšana",
-        "names": {
-          "FLEXIBLE": "Elastīga",
-          "MODERATE": "Mērena",
-          "STRICT": "Stingra"
-        },
-        "FLEXIBLE": "Nomnieks saņem visu atpakaļ, ja atceļ pirms pirmās dienas.",
-        "MODERATE": "Viss atpakaļ 5 vai vairāk dienas pirms sākuma; pēc tam puse nomas maksas. Drošības nauda vienmēr atgriežas.",
-        "STRICT": "Viss atpakaļ 14 vai vairāk dienas pirms; puse nomas maksas no 7 dienām; pēdējās 6 dienās nomas maksa netiek atgriezta. Drošības nauda vienmēr atgriežas."
-      }
+      "removeNamed": "Noņemt “{rule}”",
+      "example1": "Uzrādīt personu apliecinošu dokumentu saņemot",
+      "example2": "Atdot tīru"
     },
     "place": {
       "search": "Atrast adresi",
       "searchHint": "Iela un pilsēta, piemēram, “Brīvības iela 1, Rīga”.",
       "searching": "Meklē…",
       "noResults": "Nekas netika atrasts. Pamēģiniet citādi vai atzīmējiet punktu kartē.",
-      "results": "{count, plural, zero {Atrastas # vietas} one {Atrasta # vieta} other {Atrastas # vietas}}",
+      "results": "{count, plural, zero {Atrasts # vietu} one {Atrasta # vieta} other {Atrastas # vietas}}",
       "map": "Saņemšanas punkta karte",
       "mapHelp": "Noklikšķiniet kartē vai pavelciet piespraudi, lai iestatītu saņemšanas punktu.",
       "center": "Likt punktu kartes vidū",
       "pin": "Saņemšanas punkts",
-      "privacy": "Precīzo punktu redzat tikai jūs. Īrnieki redz pilsētu un rajonu.",
+      "privacy": "Precīzo punktu redzat tikai jūs. Nomnieki redz pilsētu un rajonu.",
       "city": "Pilsēta",
       "district": "Rajons",
       "placeHint": "Redzams sludinājumā. Aizpildās no punkta; varat to mainīt.",
       "pointSet": "Punkts iestatīts: {place}",
       "pointSetNoName": "Punkts iestatīts kartē.",
-      "outside": "Šī vieta ir ārpus Baltijas valstīm. Pagaidām Yoyo darbojas Latvijā, Lietuvā un Igaunijā; izvēlieties vietu tur."
+      "outside": "Šī vieta ir ārpus Baltijas valstīm. Pagaidām Yoyo darbojas Latvijā, Lietuvā un Igaunijā; izvēlieties vietu tur.",
+      "missingHint": "Adresē tas nav norādīts. Ierakstiet; tas būs redzams sludinājumā."
     },
     "calendar": {
       "title": "Dienas, kad lieta nav pieejama",
@@ -634,25 +814,25 @@
     },
     "status": {
       "DRAFT": "Melnraksts: to redzat tikai jūs.",
-      "PENDING_REVIEW": "Mēs pārbaudām katru sludinājumu, pirms to publicējam, parasti dienas laikā. Izmaiņas tagad to atstās rindā.",
-      "REJECTED": "Šis sludinājums netika publicēts. Mūsu komandas iemesls:",
-      "REJECTED_next": "Izlabojiet to un nosūtiet pārbaudei vēlreiz.",
-      "REJECTED_link": "Nosūtīt vēlreiz",
-      "PUBLISHED": "Redzams katalogā. Nosaukuma, apraksta, kategorijas, detaļu, stāvokļa, foto, jūsu noteikumu, pilsētas vai rajona maiņa to atkal nosūta pārbaudei. Cena, drošības nauda, īres dienas, gatavie noteikumi, punkts un datumi — nē.",
-      "HIDDEN": "Paslēpts: īrnieki to neatrod. Parādiet to atkal, kad vēlaties.",
-      "ARCHIVED": "Dzēsts. Tas tiek glabāts pagātnes darījumiem, un to nevar mainīt."
+      "PENDING_REVIEW": "Gaida publicēšanu. Jums nekas nav jādara.",
+      "REJECTED": "Šis sludinājums nav katalogā. Mūsu komandas iemesls:",
+      "REJECTED_next": "Izlabojiet to un publicējiet vēlreiz.",
+      "REJECTED_link": "Publicēt vēlreiz",
+      "PUBLISHED": "Redzams katalogā. Izmaiņas redzamas uzreiz.",
+      "HIDDEN": "Paslēpts: nomnieki to neatrod. Parādiet to atkal, kad vēlaties.",
+      "ARCHIVED": "Dzēsts. Tas tiek glabāts iepriekšējiem darījumiem, un to nevar mainīt."
     },
     "submit": {
-      "title": "Nosūtīt pārbaudei",
-      "intro": "Mūsu komanda pārbauda sludinājumu, tad tas parādās katalogā. Jebkurā gadījumā saņemsiet e-pastu.",
-      "left": "Vēl vajag",
-      "leftStep": "{step}: {count, plural, zero {# lauki} one {# lauks} other {# lauki}}",
-      "ready": "Viss pārbaudei vajadzīgais ir aizpildīts.",
-      "send": "Nosūtīt pārbaudei",
-      "sent": "Nosūtīts pārbaudei. Mēs jums uzrakstīsim."
+      "title": "Publicēt",
+      "intro": "Tas parādās katalogā, tiklīdz publicējat.",
+      "left": "Vēl jāaizpilda",
+      "leftStep": "{step}: {count, plural, zero {# lauku} one {# lauks} other {# lauki}}",
+      "ready": "Viss ir aizpildīts.",
+      "send": "Publicēt",
+      "sent": "Publicēts. Tas ir redzams katalogā."
     },
     "saveDraft": "Saglabāt melnrakstu un iziet",
-    "restored": "Atradām izmaiņas no jūsu pēdējā apmeklējuma, kas vēl nebija saglabātas, un saglabājām tās tagad."
+    "restored": "Nesaglabātās izmaiņas no jūsu pēdējās vizītes tagad ir saglabātas."
   },
   "listingActions": {
     "hide": "Paslēpt",
@@ -663,40 +843,36 @@
     "hidden": "Paslēpts no kataloga.",
     "shown": "Atkal katalogā.",
     "deleted": "Dzēsts.",
-    "archived": "Dzēsts. Tas tiek glabāts pagātnes darījumiem.",
+    "archived": "Dzēsts. Tas tiek glabāts iepriekšējiem darījumiem.",
     "deleteTitle": "Dzēst šo sludinājumu?",
     "deleteDraft": "Tas tiks dzēsts pavisam, kopā ar foto.",
-    "deleteLive": "Tas pavisam pazudīs no kataloga. Mēs to glabāsim pagātnes darījumiem, bet to vairs nevarēs īrēt.",
+    "deleteLive": "Tas pavisam pazudīs no kataloga. Mēs to glabāsim iepriekšējiem darījumiem, bet to vairs nevarēs nomāt.",
     "deleteConfirm": "Dzēst sludinājumu",
     "cancel": "Atcelt",
-    "more": "Vēl “{title}”"
+    "more": "Citas darbības: “{title}”"
   },
   "myListings": {
-    "title": "Manas lietas",
-    "lend": "Izīrēt lietu",
+    "lend": "Iznomāt lietu",
     "filter": {
       "ALL": "Visi",
       "DRAFT": "Melnraksti",
-      "PENDING_REVIEW": "Pārbaudē",
       "PUBLISHED": "Publicēti",
       "REJECTED": "Noraidīti",
       "HIDDEN": "Paslēpti",
       "ARCHIVED": "Dzēsti"
     },
-    "emptyTitle": "Vēl nav ko izīrēt",
-    "emptyBody": "Pievienojiet pirmo lietu, ko reti lietojat. Tas aizņem dažas minūtes un saglabājas pa ceļam.",
+    "emptyTitle": "Vēl nav ko iznomāt",
+    "emptyBody": "Pievienojiet pirmo lietu, ko reti lietojat. Tas aizņem dažas minūtes, un viss saglabājas darba gaitā.",
     "untitled": "Bez nosaukuma",
     "noPhoto": "Vēl nav foto",
     "perDay": "{price} dienā",
     "noPrice": "Vēl nav cenas",
-    "changed": "Mainīts {date}",
     "reason": "Kāpēc netika publicēts",
     "fix": "Izlabot",
     "edit": "Labot",
-    "view": "Skatīt",
     "loadFailed": "Neizdevās ielādēt jūsu lietas.",
     "retry": "Mēģināt vēlreiz",
-    "count": "{count, plural, zero {# lietas} one {# lieta} other {# lietas}}",
+    "count": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
     "activity": {
       "requests": "{count, plural, zero {# pieprasījumu gaida} one {# pieprasījums gaida} other {# pieprasījumi gaida}}",
       "offers": "{count, plural, zero {# cenas piedāvājumu} one {# cenas piedāvājums} other {# cenas piedāvājumi}}",
@@ -706,24 +882,22 @@
     "more": "Citas darbības: {title}",
     "deleted": {
       "show": "Rādīt dzēstās lietas",
-      "hide": "Paslēpt dzēstās lietas",
       "loading": "Ielādē…",
       "none": "Nav dzēstu lietu."
-    }
+    },
+    "filterLabel": "Rādīt manas lietas",
+    "copyLink": "Kopēt saiti"
   },
   "moderation": {
     "title": "Moderācija",
-    "intro": "Sludinājumi, kas gaida pārbaudi, vecākie pirmie. Katrs lēmums attiecas uz šeit redzamo versiju.",
     "showing": "Rāda {from}–{to} no {total}",
     "previous": "Iepriekšējā lapa",
     "next": "Nākamā lapa",
     "pages": "Lapas",
-    "emptyTitle": "Rinda ir tukša",
-    "emptyBody": "Nekas negaida pārbaudi. Jauni sludinājumi parādās šeit, kad īpašnieki tos nosūta.",
     "loadFailed": "Neizdevās ielādēt rindu.",
     "retry": "Mēģināt vēlreiz",
     "owner": "Īpašnieks",
-    "waiting": "Pārbaudē kopš {date}",
+    "waiting": "Publicēts {date}",
     "category": "Kategorija",
     "condition": "Stāvoklis",
     "description": "Apraksts",
@@ -743,29 +917,11 @@
     "photo": "{number}. foto no {total}",
     "openPhoto": "Atvērt {number}. foto no {total}",
     "close": "Aizvērt",
-    "approve": "Apstiprināt",
-    "reject": "Noraidīt",
-    "approved": "Publicēts. Īpašnieks saņems e-pastu.",
-    "rejected": "Noraidīts. Īpašnieks saņems iemeslu e-pastā.",
     "changed": "Īpašnieks mainīja šo sludinājumu, kamēr jūs to skatījāt. Rindā tagad redzama jaunākā versija.",
-    "rejectTitle": "Kāpēc tas netiek publicēts?",
-    "reason": "Iemesls īpašniekam",
-    "reasonHint": "Īpašnieks to redz un saņem e-pastā. 10–500 rakstzīmes.",
-    "suggestions": "Biežākie iemesli",
-    "suggestion": {
-      "photos": "Foto nerāda lietu.",
-      "category": "Apraksts neatbilst kategorijai.",
-      "forbidden": "Šo lietu Yoyo nevar izīrēt.",
-      "contact": "Lūdzu, izņemiet no teksta kontaktinformāciju."
-    },
-    "send": "Noraidīt sludinājumu",
     "cancel": "Atcelt",
-    "queues": "Rindas",
-    "queueReview": "Pārbaudei",
-    "queueOther": "Citi",
-    "otherIntro": "Sludinājumi kategorijā «Citi», vecākie vispirms. Pārvietojiet katru uz tam atbilstošo kategoriju; īpašnieks saņem e-pastu.",
-    "otherEmptyTitle": "Kategorijā «Citi» nekā nav",
-    "otherEmptyBody": "Katram sludinājumam ir sava kategorija. Tie, kas iesniegti kategorijā «Citi», parādās šeit.",
+    "otherIntro": "Sludinājumi kategorijā “Citi”, vecākie vispirms. Pārvietojiet katru uz tam atbilstošo kategoriju; īpašnieks saņem e-pastu.",
+    "otherEmptyTitle": "Kategorijā “Citi” nekā nav",
+    "otherEmptyBody": "Katram sludinājumam ir sava kategorija. Tie, kas iesniegti kategorijā “Citi”, parādās šeit.",
     "move": {
       "button": "Pārvietot uz citu kategoriju",
       "title": "Pārvietot “{title}”",
@@ -794,28 +950,31 @@
       "titleLength": "Nosaukumam vajag 5–80 rakstzīmes.",
       "descriptionLength": "Aprakstam vajag vismaz 30 rakstzīmes.",
       "price": "Cenas ir summas eiro."
-    },
-    "bulk": {
-      "select": "Atzīmēt",
-      "all": "Atzīmēt visus {count}",
-      "clear": "Noņemt atzīmes",
-      "bar": "Atzīmētie sludinājumi",
-      "picked": "{count, plural, zero {Atzīmēti # sludinājumi} one {Atzīmēts # sludinājums} other {Atzīmēti # sludinājumi}}",
-      "approve": "Apstiprināt {count}",
-      "reject": "Noraidīt ar vienu iemeslu",
-      "approved": "{count, plural, zero {Apstiprināti # sludinājumi} one {Apstiprināts # sludinājums} other {Apstiprināti # sludinājumi}}",
-      "rejected": "{count, plural, zero {Noraidīti # sludinājumi} one {Noraidīts # sludinājums} other {Noraidīti # sludinājumi}}",
-      "partly": "Izdarīti: {done}; {failed} pa to laiku mainījās vai neizdevās un paliek rindā."
     }
   },
   "catalog": {
+    "facts": {
+      "label": "Fakti: {category} – {place}",
+      "heading": "{category} – {place}",
+      "sentence": "{category} – {place}: {count, plural, zero {# lietu} one {# lieta} other {# lietas}} nomai, no {price} dienā.",
+      "sentenceNoDeposit": "{count, plural, zero {# lietām} one {# lietai} other {# lietām}} nav vajadzīga drošības nauda.",
+      "table": "Skaitļos",
+      "items": "Lietas",
+      "itemsValue": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
+      "lowest": "Zemākā cena dienā",
+      "noDeposit": "Bez drošības naudas",
+      "districts": "Rajoni ar lietām",
+      "districtsValue": "{count, plural, zero {# rajonu} one {# rajons} other {# rajoni}}",
+      "byDistrict": "Pa rajoniem",
+      "districtLink": "{district}, {count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
+      "other": "Citas kategorijas – {place}"
+    },
     "allTitle": "Katalogs",
-    "allDescription": "Nomājiet instrumentus, elektroniku, sporta un kempinga piederumus un daudz ko citu no cilvēkiem.",
-    "categoryTitle": "{name} nomai tuvumā",
-    "categoryDescription": "Nomājiet {name} no cilvēkiem tuvumā: dienas cenas, drošības naudas un brīvie datumi.",
+    "allDescription": "Instrumenti, kameras, kempinga, sporta, bērnu un svētku lietas: nomājiet no cilvēkiem Latvijā, Lietuvā un Igaunijā pa dienām.",
+    "categoryDescription": "{country, select, LV {Latvijā} LT {Lietuvā} EE {Igaunijā} other {Baltijā}} nomai {count, plural, zero {# lietu} one {# lieta} other {# lietas}} no cilvēkiem, sākot no {price} dienā.",
     "searchTitle": "Meklēšana",
     "searchTitleFor": "“{q}”",
-    "found": "{count, plural, =0 {Nekas nav atrasts} zero {# lietas} one {# lieta} other {# lietas}}",
+    "found": "{count, plural, =0 {Nekas nav atrasts} zero {# lietu} one {# lieta} other {# lietas}}",
     "related": "Saistītās kategorijas",
     "breadcrumbs": {
       "label": "Navigācijas ceļš",
@@ -831,14 +990,17 @@
       "noDeposit": "Bez drošības naudas",
       "unavailable": "Pašlaik netiek iznomāts",
       "forDays": "{amount} par {days, plural, zero {# dienām} one {# dienu} other {# dienām}}",
-      "demo": "Piemērs"
+      "demo": "Piemērs",
+      "idChecked": "ID pārbaudīts",
+      "photos": "{count, plural, zero {# foto} one {# foto} other {# foto}}"
     },
     "search": {
       "label": "Meklēt katalogā",
       "placeholder": "Ko jūs meklējat?",
+      "placeholderShort": "Ko meklējat?",
       "clear": "Notīrīt meklēšanu",
       "submit": "Meklēt",
-      "count": "{count, plural, =0 {Nav ieteikumu} zero {# ieteikumi} one {# ieteikums} other {# ieteikumi}}",
+      "count": "{count, plural, =0 {Nav ieteikumu} zero {# ieteikumu} one {# ieteikums} other {# ieteikumi}}",
       "none": "Nav ieteikumu. Nospiediet Enter, lai tomēr meklētu.",
       "categories": "Kategorijas",
       "items": "Lietas",
@@ -847,28 +1009,29 @@
     "filters": {
       "title": "Filtri",
       "button": "Filtri",
-      "show": "{count, plural, =0 {Nav ko rādīt} zero {Rādīt # lietas} one {Rādīt # lietu} other {Rādīt # lietas}}",
+      "show": "{count, plural, =0 {Nav ko rādīt} zero {Rādīt # lietu} one {Rādīt # lietu} other {Rādīt # lietas}}",
       "price": "Cena dienā",
       "priceFrom": "No",
       "priceTo": "Līdz",
       "priceWhole": "Ievadiet veselus eiro, piemēram, 15.",
       "priceOrder": "“Līdz” nedrīkst būt mazāks par “No”.",
-      "dates": "Brīvs šajās dienās",
-      "datesHint": "Izvēlieties pirmo un pēdējo dienu.",
+      "dates": "Brīva šajās dienās",
       "clearDates": "Notīrīt datumus",
-      "district": "Apkaime",
+      "district": "Rajons",
       "city": "Pilsēta",
       "short": {
         "price": "Cena",
         "dates": "Datumi"
-      }
+      },
+      "category": "Kategorija",
+      "allCategories": "Visas kategorijas"
     },
     "active": {
       "label": "Aktīvie filtri",
-      "priceBetween": "{min}–{max} € dienā",
-      "priceFrom": "No {min} € dienā",
-      "priceTo": "Līdz {max} € dienā",
-      "dates": "Brīvs {dates}",
+      "priceBetween": "{min}–{max} € dienā",
+      "priceFrom": "No {min} € dienā",
+      "priceTo": "Līdz {max} € dienā",
+      "dates": "Brīva {dates}",
       "remove": "Noņemt filtru: {filter}",
       "resetAll": "Atiestatīt visu"
     },
@@ -880,8 +1043,8 @@
       "price_desc": "Dārgākās vispirms"
     },
     "empty": {
-      "title": "Šeit vēl nekā nav",
-      "body": "Pamēģiniet meklēt plašāk:",
+      "title": "Nekas neatbilst meklētajam",
+      "body": "Pamēģiniet:",
       "tipDates": "izvēlieties citus datumus vai notīriet tos",
       "tipPrice": "paplašiniet cenu robežas",
       "tipText": "lietojiet īsāku vai vispārīgāku vārdu",
@@ -891,7 +1054,7 @@
     },
     "error": {
       "title": "Katalogs neielādējās",
-      "body": "Mūsu serveris laikus neatbildēja. Iespējams, tas tikai mostas; pamēģiniet vēlreiz pēc brīža.",
+      "body": "Serveris neatbildēja. Mēģiniet vēlreiz pēc brīža.",
       "retry": "Mēģināt vēlreiz"
     },
     "pagination": {
@@ -913,7 +1076,26 @@
       "saved": "Saglabāts: paziņosim par jaunām lietām",
       "saveShort": "Paziņot man",
       "savedShort": "Paziņosim"
-    }
+    },
+    "map": {
+      "label": "Lietu karte",
+      "open": "Karte",
+      "close": "Saraksts",
+      "skip": "Izlaist karti",
+      "things": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
+      "pinName": "{count, plural, zero {# lietu šeit, no {price} dienā} =1 {# lieta šeit, {price} dienā} one {# lieta šeit, no {price} dienā} other {# lietas šeit, no {price} dienā}}",
+      "picked": "{count, plural, zero {# lietu šajā vietā} one {# lieta šajā vietā} other {# lietas šajā vietā}}",
+      "pickedSome": "{shown} lētākās no {count} šajā vietā",
+      "showAll": "Rādīt visas",
+      "truncated": "Kartē redzamas pirmās 500 lietas. Sašauriniet meklēšanu, lai redzētu pārējās.",
+      "zoomIn": "Tuvināt",
+      "zoomOut": "Tālināt",
+      "groupName": "{count, plural, zero {# lietu šajā apkārtnē, no {price} dienā; tuvināt} =1 {# lieta šajā apkārtnē, {price} dienā; tuvināt} one {# lieta šajā apkārtnē, no {price} dienā; tuvināt} other {# lietas šajā apkārtnē, no {price} dienā; tuvināt}}"
+    },
+    "allMetaTitle": "Lietu noma Baltijā: visas kategorijas",
+    "categoryDescriptionCity": "{city}: nomai {count, plural, zero {# lietu} one {# lieta} other {# lietas}} no cilvēkiem, sākot no {price} dienā.",
+    "categorySubDescription": "{name} no cilvēkiem pa dienām: katrai lietai redzama cena, drošības nauda un brīvās dienas.",
+    "searchDescription": "Meklējiet Yoyo lietas, ko Baltijā iznomā cilvēki."
   },
   "rangeCalendar": {
     "keys": "Bultiņas pārvieto pa dienai vai nedēļai, Page Up un Page Down pa mēnesim. Enter izvēlas dienu.",
@@ -921,12 +1103,12 @@
     "next": "Nākamais mēnesis",
     "pickStart": "Izvēlieties pirmo dienu",
     "pickEnd": "Tagad izvēlieties pēdējo dienu",
-    "taken": "aizņemts",
+    "taken": "aizņemta",
     "past": "pagātnē",
     "tooFar": "pārāk tālu nākotnē",
     "start": "pirmā diena",
     "end": "pēdējā diena",
-    "selected": "izvēlēts"
+    "selected": "izvēlēta"
   },
   "favorites": {
     "add": "Pievienot “{title}” izlasei",
@@ -938,9 +1120,9 @@
   },
   "item": {
     "untitled": "Lieta bez nosaukuma",
-    "metaDescription": "Nomājiet “{title}” Yoyo: dienas cena, drošības nauda un brīvie datumi.",
+    "metaDescription": "{title}: {price} dienā, {deposit}. Vieta: {place}.",
     "inCategory": "Kategorija: <b>{name}</b>",
-    "about": "Par lietu",
+    "about": "Īpašnieka vārdiem",
     "similar": "Līdzīgas lietas",
     "gallery": {
       "noPhotos": "Vēl nav foto",
@@ -953,6 +1135,11 @@
       "next": "Nākamais foto",
       "close": "Aizvērt"
     },
+    "top": {
+      "photos": "Foto",
+      "map": "Karte",
+      "condition": "{condition} lieta"
+    },
     "booking": {
       "title": "Rezervēt šo lietu",
       "perDay": "{price} / dienā",
@@ -961,9 +1148,10 @@
       "deposit": "Drošības nauda {amount}",
       "noDeposit": "Bez drošības naudas",
       "days": "{min}–{max} dienas",
-      "exactDays": "{days, plural, zero {# dienas} one {# diena} other {# dienas}}",
+      "exactDays": "{days, plural, zero {# dienu} one {# diena} other {# dienas}}",
       "offers": "Var piedāvāt savu cenu",
-      "choose": "Izvēlēties datumus"
+      "choose": "Izvēlēties datumus",
+      "request": "Pieprasīt"
     },
     "facts": {
       "details": "Informācija",
@@ -972,7 +1160,9 @@
       "no": "Nē",
       "rules": "Noteikumi",
       "place": "Kur",
-      "placeNote": "Precīzu adresi īpašnieks atsūta pēc rezervācijas."
+      "placeNote": "Publisks ir tikai rajons. Precīzo vietu ar īpašnieku norunājat sarakstē.",
+      "pickup": "Saņemšana",
+      "ownRules": "Īpašnieka noteikumi"
     },
     "owner": {
       "label": "Iznomā",
@@ -980,10 +1170,10 @@
       "sinceIn": "{city} · Yoyo kopš {since}",
       "emailVerified": "E-pasts apstiprināts",
       "phoneVerified": "Tālrunis apstiprināts",
-      "deals": "{count, plural, =0 {Vēl nav darījumu} zero {# darījumi} one {# darījums} other {# darījumi}}",
-      "items": "{count, plural, zero {# lietas} one {# lieta} other {# lietas}}",
+      "deals": "{count, plural, =0 {Vēl nav darījumu} zero {# darījumu} one {# darījums} other {# darījumi}}",
+      "items": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
       "noReviews": "Vēl nav atsauksmju.",
-      "profile": "Vairāk no {name}",
+      "profile": "Citas lietas: {name}",
       "answers": {
         "hour": "Parasti atbild stundas laikā",
         "hours": "Parasti atbild dažu stundu laikā",
@@ -992,14 +1182,14 @@
       "identityVerified": "Identitāte apstiprināta"
     },
     "away": {
-      "badge": "Uz laiku nav pieejams",
-      "body": "Īpašnieks uz laiku izņēmis šo lietu no kataloga. Apskatiet līdzīgas.",
+      "badge": "Uz laiku nav pieejama",
+      "body": "Īpašnieks pagaidām izņēma šo lietu no kataloga. Līdzīgas ir katalogā.",
       "category": "Vairāk kategorijā {name}",
       "catalog": "Atvērt katalogu"
     },
     "gone": {
       "title": "Šīs lietas vairs nav",
-      "body": "Īpašnieks to izņēma, tāpēc tā vairs netiek iznomāta. Daudz kas cits gan.",
+      "body": "Īpašnieks to noņēma, tāpēc tā vairs nav nomai.",
       "catalog": "Atvērt katalogu",
       "search": "Meklēt"
     },
@@ -1012,50 +1202,88 @@
     "metaTitleNoPlace": "{title} nomai",
     "demo": {
       "title": "Sludinājuma piemērs",
-      "body": "Tā izskatās sludinājums Yoyo. To nevar nomāt: īstās lietas ir katalogā, un jūsējā tur var būt pēc dažām minūtēm.",
+      "body": "Tas ir sludinājuma piemērs. Šo lietu nevar nomāt.",
       "browse": "Skatīt īstās lietas",
       "lend": "Iznomāt savu lietu"
     },
-    "cancellation": {
-      "title": "Atcelšana",
-      "FLEXIBLE": "Nomnieks saņem visu atpakaļ, ja atceļ pirms pirmās dienas.",
-      "MODERATE": "Viss atpakaļ 5 vai vairāk dienas pirms sākuma; pēc tam puse nomas maksas. Drošības nauda vienmēr atgriežas.",
-      "STRICT": "Viss atpakaļ 14 vai vairāk dienas pirms; puse nomas maksas no 7 dienām; pēdējās 6 dienās nomas maksa netiek atgriezta. Drošības nauda vienmēr atgriežas.",
-      "names": {
-        "FLEXIBLE": "Elastīga",
-        "MODERATE": "Mērena",
-        "STRICT": "Stingra"
+    "sections": {
+      "label": "Sludinājuma sadaļas",
+      "about": "Apraksts",
+      "details": "Informācija",
+      "rules": "Noteikumi",
+      "price": "Cena",
+      "cancellation": "Atcelšana",
+      "owner": "Īpašnieks",
+      "how": "Kā nomāt",
+      "availability": "Pieejamība",
+      "reviews": "Atsauksmes"
+    },
+    "price": {
+      "example": "Piemēram, {days, plural, zero {# dienu} one {# diena} other {# dienas}}"
+    },
+    "availability": {
+      "lead": "Pārsvītrotās dienas ir aizņemtas.",
+      "free": "brīva"
+    },
+    "how": {
+      "more": "Vairāk par to, kā tas darbojas"
+    },
+    "metaDescriptionNoPlace": "{title}: {price} dienā, {deposit}.",
+    "metaDeposit": "drošības nauda {amount}",
+    "metaNoDeposit": "bez drošības naudas"
+  },
+  "cancellation": {
+    "title": "Atcelšana",
+    "FLEXIBLE": "Nomnieks saņem visu atpakaļ, ja atceļ pirms pirmās dienas.",
+    "MODERATE": "Viss atpakaļ 5 vai vairāk dienas pirms sākuma; pēc tam puse nomas maksas. Drošības nauda vienmēr atgriežas.",
+    "STRICT": "Viss atpakaļ 14 vai vairāk dienas pirms sākuma; puse nomas maksas no 7 dienām; pēdējās 6 dienās nomas maksa netiek atgriezta. Drošības nauda vienmēr atgriežas.",
+    "names": {
+      "FLEXIBLE": "Elastīga",
+      "MODERATE": "Mērena",
+      "STRICT": "Stingra"
+    },
+    "segments": {
+      "untilStart": "Līdz pirmajai dienai",
+      "orMore": "{days, plural, zero {# dienu} one {# dienu} other {# dienas}} vai vairāk pirms sākuma",
+      "range": "{from}–{to} dienas pirms sākuma",
+      "last": "{days, plural, zero {Pēdējās # dienas pirms sākuma} =1 {Pēdējā diena pirms sākuma} one {Pēdējās # dienas pirms sākuma} other {Pēdējās # dienas pirms sākuma}}",
+      "started": "No pirmās dienas",
+      "startedText": "Noma ir sākusies, un to vairs nevar atcelt",
+      "refund": {
+        "100": "Visa nomas maksa atpakaļ",
+        "50": "Puse nomas maksas atpakaļ",
+        "0": "Nomas maksa netiek atmaksāta"
       }
-    }
+    },
+    "note": "Skaita pilnās dienās līdz pirmajai nomas dienai. Drošības nauda un servisa maksa vienmēr tiek atgrieztas; ja atceļ īpašnieks, tiek atgriezts viss."
   },
   "profile": {
     "title": "{name}",
-    "description": "{name} Yoyo: {count, plural, =0 {vēl nav lietu nomai} zero {# lietas nomai} one {# lieta nomai} other {# lietas nomai}}.",
+    "description": "{name} iznomā Yoyo {count, plural, =0 {vēl neko} zero {# lietu} one {# lietu} other {# lietas}}.",
     "about": "Par sevi",
     "tabs": "{name}: lietas, veikali un atsauksmes",
-    "items": "{count, plural, zero {# lietas} one {# lieta} other {# lietas}}",
+    "items": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
     "reviews": "Atsauksmes",
     "noItems": "{name} pašlaik neko neiznomā.",
     "noReviewsTitle": "Vēl nav atsauksmju",
     "noReviewsBody": "Atsauksmes parādās šeit pēc pabeigtiem darījumiem.",
     "shops": "Veikali",
-    "noShops": "{name} vēl nav veikalu",
+    "showMore": "Rādīt vairāk",
+    "shownOf": "{shown} no {count}",
+    "newestOf": "Šeit redzamas jaunākās lietas: {shown} no {count}.",
     "edit": "Rediģēt profilu",
     "manage": "Pārvaldīt manas lietas",
-    "followersOf": "Kas seko {name}",
-    "followingOf": "Kam seko {name}",
+    "followersOf": "Sekotāji: {name}",
     "loading": "Ielādē…",
-    "noFollowers": "{name} vēl neviens neseko.",
-    "noFollowing": "{name} vēl nevienam neseko.",
-    "favorites": "Izlase",
+    "noFollowers": "{name}: sekotāju vēl nav.",
     "deals": "{count, plural, zero {darījumu} one {darījums} other {darījumi}}",
     "hero": {
-      "cover": "{name} profils",
+      "cover": "Profils: {name}",
       "rating": "Vērtējums",
-      "memberSince": "Yoyo kopš {since}"
+      "memberSince": "Yoyo kopš {since}",
+      "verified": "Identitāte apstiprināta"
     },
     "myItems": "Manas lietas",
-    "following": "Sekoju",
     "shortcuts": {
       "label": "Mans konts",
       "deals": "Mani darījumi",
@@ -1063,25 +1291,39 @@
       "messages": "Ziņas",
       "notifications": "Paziņojumi"
     },
-    "addAbout": "Pievienojiet dažus vārdus par sevi",
     "itemsTab": "Lietas",
-    "noFavoritesTitle": "Vēl nekas nav saglabāts",
-    "noFavoritesBody": "Nospiediet sirsniņu uz lietas, lai to paturētu šeit.",
-    "browse": "Atvērt katalogu"
+    "browse": "Atvērt katalogu",
+    "stats": {
+      "items": "{count, plural, zero {lietu} one {lieta} other {lietas}}"
+    },
+    "share": "Dalīties",
+    "message": "Rakstīt",
+    "more": "Vairāk darbību",
+    "aboutMore": "Vairāk",
+    "aboutLess": "Mazāk",
+    "followersFailed": "Sarakstu neizdevās ielādēt.",
+    "retry": "Mēģināt vēlreiz",
+    "metaTitle": "{name} (@{username}): lietas nomai Yoyo",
+    "metaTitleNoHandle": "{name}: lietas nomai Yoyo",
+    "descriptionCity": "{name} iznomā Yoyo {count, plural, =0 {vēl neko} zero {# lietu} one {# lietu} other {# lietas}} ({city}).",
+    "descriptionItems": "{count, plural, =1 {{lead}: {items}.} other {{lead}. Tostarp: {items}.}}"
   },
   "consent": {
     "label": "Sīkdatņu izvēle",
-    "text": "Vai drīkstam skaitīt apmeklējumus, lai uzlabotu Yoyo? Google Analytics, tikai ar jūsu piekrišanu.",
+    "text": "Yoyo skaita apmeklējumus ar Google Analytics, tikai ja jūs to atļaujat.",
     "accept": "Piekrītu",
     "decline": "Nepiekrītu",
     "policy": "Sīkdatņu politika",
     "settings": "Sīkdatņu iestatījumi"
   },
   "twoFactor": {
-    "title": "Divpakāpju ieeja",
-    "intro": "Pēc paroles — 6 ciparu kods no lietotnes jūsu tālrunī. Pat ja kāds uzzinās paroli, iekļūt viņš nevarēs.",
-    "offIntro": "Izslēgta. Vajadzīga autentifikatora lietotne: Google Authenticator, Microsoft Authenticator, 1Password vai cita.",
+    "title": "Divpakāpju pieteikšanās",
+    "intro": "Pēc paroles – 6 ciparu kods no lietotnes jūsu tālrunī. Pat ja kāds uzzinās paroli, iekļūt viņš nevarēs.",
+    "appTitle": "Autentifikatora lietotne",
+    "offTitle": "Izslēgta",
+    "offHint": "Vajadzīga autentifikatora lietotne: Google Authenticator, Microsoft Authenticator, 1Password vai cita.",
     "turnOn": "Ieslēgt",
+    "setupHint": "Trīs soļi, un tā ir ieslēgta.",
     "step1": "Atveriet autentifikatora lietotni un pievienojiet kontu.",
     "step2": "Noskenējiet šo QR kodu vai ievadiet atslēgu ar roku.",
     "step3": "Ievadiet 6 ciparu kodu, ko rāda lietotne.",
@@ -1090,26 +1332,28 @@
     "codeToTurnOn": "Kods no lietotnes",
     "confirm": "Ieslēgt",
     "cancel": "Atcelt",
-    "on": "Ieslēgta: ieejot tiek prasīts kods no lietotnes.",
+    "onTitle": "Ieslēgta",
+    "onHint": "Piesakoties tiek prasīts kods no lietotnes.",
     "codeToTurnOff": "Kods no lietotnes, lai izslēgtu",
     "turnOff": "Izslēgt",
-    "turnedOn": "Divpakāpju ieeja ieslēgta",
-    "turnedOff": "Divpakāpju ieeja izslēgta",
-    "needPassword": "Jūsu konts ienāk ar Google. Vispirms iestatiet paroli (“Aizmirsi paroli?” ieejas lapā), tad ieslēdziet šo."
+    "turnedOn": "Divpakāpju pieteikšanās ieslēgta",
+    "turnedOff": "Divpakāpju pieteikšanās izslēgta",
+    "needEmail": "Vispirms apstipriniet savu e-pastu: atveriet saiti, ko jums nosūtījām, un tad ieslēdziet šo.",
+    "needPassword": "Jūs piesakāties ar Google. Vispirms iestatiet paroli (“Aizmirsāt paroli?” pieteikšanās lapā), tad ieslēdziet šo.",
+    "retry": "Mēģināt vēlreiz"
   },
   "people": {
     "follow": "Sekot",
     "following": "Sekoju",
     "followName": "Sekot: {name}",
-    "unfollowName": "Pārtraukt sekot: {name}",
+    "followingName": "Sekoju: {name}",
     "followers": "{count, plural, zero {sekotāju} one {sekotājs} other {sekotāji}}",
-    "followingCount": "{count, plural, zero {seko} one {seko} other {seko}}",
     "reviews": "{count, plural, zero {atsauksmju} one {atsauksme} other {atsauksmes}}",
     "itemsCount": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
     "searchTitle": "Cilvēki",
     "feedTitle": "Sekoju",
     "nobody": "Jūs vēl nevienam nesekojat",
-    "nobodyHint": "Atveriet kāda profilu no lietas vai atrodiet viņu pēc vārda meklēšanā augšā un nospiediet “Sekot”.",
+    "nobodyHint": "Atveriet kāda profilu no lietas vai atrodiet viņu pēc @lietotājvārda meklēšanā augšā un nospiediet “Sekot”.",
     "browse": "Skatīt katalogu",
     "newItems": "Jaunākais no viņiem",
     "noNewItems": "Pagaidām nekā jauna.",
@@ -1120,7 +1364,7 @@
     "year": "Gads",
     "usernameFree": "@{username} ir brīvs",
     "usernameTaken": "Šis lietotājvārds ir aizņemts",
-    "complete": "Pabeidziet profilu, lai nomātu un iznomātu: apstipriniet, ka jums ir 18+, un piekrītiet datu apstrādei.",
+    "complete": "Pabeidziet profilu, lai nomātu un iznomātu: apstipriniet, ka jums ir vismaz 18 gadu, un piekrītiet datu apstrādei.",
     "completeLink": "Pabeigt",
     "adult": "Man ir 18 gadi vai vairāk",
     "dataConsent": "Piekrītu savu personas datu apstrādei, kā aprakstīts",
@@ -1131,11 +1375,11 @@
   "shops": {
     "itemCount": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",
     "write": "Rakstīt ziņu",
-    "notFound": "Šī veikala nav",
+    "notFound": "Šāda veikala nav",
     "emptyShop": "Šajā veikalā pašlaik nav lietu",
     "pageTitle": "Veikals",
     "mineTitle": "Mani veikali",
-    "mineIntro": "Sagrupējiet savas lietas veikalos — piemēram, “Darbnīca” vai “Kempings” — kādā kategorijā. Visi tos redz jūsu profilā.",
+    "mineIntro": "Sagrupējiet savas lietas veikalos – piemēram, “Darbnīca” vai “Kempings” – kādā kategorijā. Visi tos redz jūsu profilā.",
     "seeProfile": "Mans profils",
     "create": "Jauns veikals",
     "noShops": "Veikalu vēl nav",
@@ -1160,11 +1404,10 @@
     "save": "Saglabāt"
   },
   "nav": {
-    "whatIsYoyo": "Kas ir Yoyo",
     "catalog": "Katalogs",
     "home": "Sākums",
     "homeLabel": "Yoyo, sākumlapa",
-    "main": "Galvenā",
+    "main": "Galvenā izvēlne",
     "you": "Jūs",
     "tabs": "Ātrās cilnes",
     "search": "Meklēt Yoyo",
@@ -1173,61 +1416,96 @@
   },
   "market": {
     "hero": {
-      "title": "Nomājiet tuvumā. Tas atgriežas.",
-      "browse": "Skatīt katalogu",
-      "lend": "Iznomāt savu lietu",
-      "line1": "Nomājiet tuvumā.",
-      "line2": "Tas atgriežas."
+      "title": "Lietu noma no cilvēkiem pa dienām",
+      "find": "Atrast lietu"
     },
     "search": {
       "where": "Kur",
       "anywhere": "Jebkura pilsēta",
-      "cityCount": "{count, plural, zero {# lietas} one {# lieta} other {# lietas}}"
+      "cityCount": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}"
     },
-    "fresh": {
+    "near": {
       "title": "Tikko pievienots",
+      "where": "{price} dienā, {place}",
+      "price": "{price} dienā",
       "all": "Skatīt visus jaunumus"
     },
     "lend": {
-      "title": "Jūsu lietas var pelnīt",
+      "title": "Saskaitiet, ko nopelna jūsu lietas",
       "price": "Cena dienā",
-      "days": "Nomas dienas mēnesī",
-      "daysValue": "{count, plural, zero {# dienu} one {# diena} other {# dienas}}",
-      "month": "Mēnesī varētu nopelnīt",
-      "note": "Jūs paturat visu nomas maksu; servisa maksu maksā nomnieks.",
-      "year": "Gadā"
+      "priceRange": "No {min} līdz {max}, veselos eiro",
+      "less": "Par vienu eiro mazāk",
+      "more": "Par vienu eiro vairāk",
+      "days": "Dienas, kad tā ir iznomāta",
+      "daysCount": "{count, plural, =0 {Nav izvēlētu dienu} zero {# dienu mēnesī} one {# diena mēnesī} other {# dienas mēnesī}}",
+      "clear": "Notīrīt dienas",
+      "weekday": "{weekday, select, 0 {Pirmdiena} 1 {Otrdiena} 2 {Trešdiena} 3 {Ceturtdiena} 4 {Piektdiena} 5 {Sestdiena} 6 {Svētdiena} other {}}",
+      "weekdayShort": "{weekday, select, 0 {Pr} 1 {Ot} 2 {Tr} 3 {Ce} 4 {Pk} 5 {Se} 6 {Sv} other {}}",
+      "day": "{weekday}, {day}.",
+      "dayChosen": "{weekday}, {day}., izvēlēta",
+      "month": "Mēnesī",
+      "year": "{amount} gadā šādā tempā",
+      "status": "{month} mēnesī, {year} gadā šādā tempā.",
+      "cta": "Iznomāt lietu",
+      "lead": "Publicēt ir bez maksas.",
+      "how": "Iznomāšana sīkāk"
     },
-    "trust": {
-      "label": "Kāpēc tas ir droši",
-      "contract": {
-        "title": "Līgums pirms maksājuma",
-        "body": "Abas puses paraksta tiešsaistē."
-      },
-      "deposit": {
-        "title": "Depozīts atgriežas",
-        "body": "Kad atgriešana pārbaudīta."
-      },
-      "checked": {
-        "title": "Pārbauda cilvēks",
-        "body": "Katru sludinājumu pirms publicēšanas."
-      },
-      "reviews": {
-        "title": "Īstas atsauksmes",
-        "body": "Tikai no pabeigtiem darījumiem."
-      }
+    "categories": {
+      "title": "Ko cilvēki nomā",
+      "noPhoto": "Vēl nav foto"
     },
-    "start": {
-      "label": "Kā sākt",
+    "questions": {
+      "title": "Pirms pirmā darījuma",
+      "all": "Visi jautājumi"
+    },
+    "steps": {
+      "title": "Kā notiek darījums",
+      "rentLink": "Noma sīkāk",
       "rent": {
-        "title": "Īrēt",
-        "body": "Vajadzīgā lieta tuvumā — uz dienu vai nedēļu",
-        "cta": "Atvērt katalogu"
+        "request": {
+          "title": "Nosūtiet pieprasījumu",
+          "body": "Izvēlieties dienas. Nekas netiek iekasēts, līdz īpašnieks piekrīt – {requestHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā."
+        },
+        "pay": {
+          "title": "Parakstiet un samaksājiet",
+          "body": "Vispirms parakstāt jūs, tad īpašnieks. {paymentHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā samaksājiet nomu, servisa maksu un drošības naudu."
+        },
+        "handover": {
+          "title": "Saņemiet",
+          "body": "Satiecieties sarakstē norunātā laikā un vietā. Abi apstiprināt nodošanu Yoyo."
+        },
+        "return": {
+          "title": "Atdodiet",
+          "body": "Atdodiet līdz pēdējai dienai. Pēc īpašnieka pārbaudes drošības nauda atgriežas tādā pašā veidā, kā maksājāt."
+        }
       },
       "lend": {
-        "title": "Izīrēt",
-        "body": "Jūsu cena, jūsu brīvās dienas",
-        "cta": "Izīrēt lietu"
+        "list": {
+          "title": "Ievietojiet",
+          "body": "Fotogrāfijas, cena dienā un drošības nauda. Sludinājums ir redzams uzreiz pēc publicēšanas."
+        },
+        "answer": {
+          "title": "Atbildiet",
+          "body": "Pieņemiet vai noraidiet {requestHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā. Jūs parakstāt pēc nomnieka."
+        },
+        "handover": {
+          "title": "Nododiet",
+          "body": "Nomnieks samaksā pirms tikšanās. Nomas maksa nonāk jūsu Yoyo makā, kad nodošana apstiprināta."
+        },
+        "return": {
+          "title": "Pārbaudiet",
+          "body": "Pēc atdošanas jums ir {checkHours, plural, zero {# stundu} one {# stunda} other {# stundas}}, lai nospiestu “Viss kārtībā” vai ziņotu par bojājumu ar fotogrāfijām."
+        }
       }
+    },
+    "reviews": {
+      "title": "Ko saka pēc darījuma"
+    },
+    "fee": {
+      "title": "Ko sedz servisa maksa",
+      "titleFree": "Katrā darījumā ir",
+      "who": "Nomnieks maksā {percent}% papildus nomas maksai.",
+      "link": "Kā tas darbojas"
     }
   },
   "mySpace": {
@@ -1243,10 +1521,10 @@
   },
   "identityCheck": {
     "title": "Apstipriniet savu identitāti",
-    "intro": "Iznomāt un nomāt Yoyo var, kad moderators ir apstiprinājis jūsu identitāti. To var izdarīt tagad vai vēlāk sadaļā Iestatījumi → Profils.",
+    "intro": "Divi foto: jūsu dokuments un pašbilde. Moderators tos pārbauda vienu reizi.",
     "skip": "Izlaist pagaidām",
     "facts": {
-      "why": "Tas vajadzīgs, lai iznomātu, nomātu un parakstītu darījuma līgumu ar savu īsto vārdu.",
+      "why": "Vajadzīga, lai nosūtītu pieprasījumu, publicētu sludinājumu un parakstītu līgumu savā vārdā.",
       "who": "Fotoattēlus redz tikai Yoyo moderators, un katra apskate tiek reģistrēta.",
       "erase": "Fotoattēli tiek dzēsti, tiklīdz moderators pieņem lēmumu; saglabājas tikai rezultāts."
     },
@@ -1258,7 +1536,7 @@
     },
     "document": {
       "label": "Dokumenta foto",
-      "hint": "Lapa ar jūsu foto un vārdu, ass un pilnībā redzama. Personas kodu drīkst aizklāt."
+      "hint": "Lapa ar jūsu foto un vārdu, ass un vesels attēls. Personas kodu varat aizklāt."
     },
     "selfie": {
       "label": "Jūsu pašbilde",
@@ -1266,32 +1544,32 @@
     },
     "consent": "Piekrītu, ka Yoyo apstrādā šos fotoattēlus manas identitātes apstiprināšanai, kā aprakstīts iepriekš un privātuma politikā.",
     "submit": "Nosūtīt pārbaudei",
-    "pending": "Nosūtīts {date}. Moderators to izskatīs; rezultāts parādīsies šeit.",
+    "pending": "Nosūtīts {date}. Moderators to pārbauda, un rezultāts parādās šeit.",
     "verified": "Jūsu identitāte ir apstiprināta ({date}). Varat iznomāt, nomāt un parakstīt līgumus.",
-    "rejected": "Pēdējā pārbaude netika pieņemta: {reason}. Lūdzu, nosūtiet jaunus fotoattēlus.",
+    "rejected": "Pēdējā pārbaude netika pieņemta: {reason}. Nosūtiet jaunus foto.",
     "loadFailed": "Neizdevās ielādēt pārbaudi. Mēģiniet vēlreiz",
     "errors": {
       "documentType": "Izvēlieties dokumentu.",
       "document": "Pievienojiet dokumenta foto.",
       "selfie": "Pievienojiet pašbildi.",
       "consent": "Lai nosūtītu fotoattēlus, nepieciešama jūsu piekrišana.",
-      "photo": "Vienu no fotoattēliem neizdevās nolasīt. Izmantojiet JPEG, PNG vai WebP līdz 10 MB.",
+      "photo": "Vienu no fotoattēliem neizdevās nolasīt. Izmantojiet JPEG, PNG vai WebP līdz 10 MB.",
       "send": "Fotoattēli netika nosūtīti. Mēģiniet vēlreiz."
     },
     "notice": {
       "profile": {
-        "lend": "Pirms iznomājat: apstipriniet, ka jums ir 18 gadi vai vairāk, un piekrītiet datu apstrādei.",
-        "rent": "Pirms nomājat: apstipriniet, ka jums ir 18 gadi vai vairāk, un piekrītiet datu apstrādei.",
-        "button": "Atvērt profilu"
+        "lend": "Pirms iznomājat: apstipriniet, ka jums ir vismaz 18 gadu, un piekrītiet datu apstrādei.",
+        "rent": "Pirms nomājat: apstipriniet, ka jums ir vismaz 18 gadu, un piekrītiet datu apstrādei.",
+        "button": "Atvērt iestatījumus"
       },
       "identity": {
-        "lend": "Lai nosūtītu lietas pārbaudei, vispirms apstipriniet savu identitāti. Moderators pārbauda dokumenta foto un pašbildi.",
-        "rent": "Lai nomātu, vispirms apstipriniet savu identitāti. Moderators pārbauda dokumenta foto un pašbildi.",
+        "lend": "Apstipriniet identitāti, lai publicētu.",
+        "rent": "Apstipriniet identitāti, lai sūtītu pieprasījumus.",
         "button": "Apstiprināt identitāti",
-        "expensive": "Šādas vērtības darījumam vispirms apstipriniet savu identitāti. Moderators pārbaudīs dokumenta foto un pašbildi — pēc tam varēsiet nosūtīt pieprasījumu."
+        "expensive": "Šādas vērtības darījumam vispirms apstipriniet identitāti."
       },
       "pending": {
-        "lend": "Jūsu identitātes pārbaude ir pie moderatora. Lietas pārbaudei varēsiet nosūtīt, kad tā būs apstiprināta.",
+        "lend": "Jūsu identitātes pārbaude ir pie moderatora. Lietas iznomāt varēsiet, kad tā būs apstiprināta.",
         "rent": "Jūsu identitātes pārbaude ir pie moderatora. Nomāt varēsiet, kad tā būs apstiprināta.",
         "expensive": "Jūsu identitātes pārbaude ir pie moderatora. Pieprasījumu šai lietai varēsiet nosūtīt pēc apstiprināšanas."
       }
@@ -1301,7 +1579,7 @@
     "title": "Pirmie soļi",
     "progress": "Izdarīti {done} no {total}",
     "done": "Izdarīts",
-    "welcome": "Jūsu pirmajā mēnesī Yoyo servisa maksa nav jāmaksā.",
+    "welcome": "{days, plural, zero {Pirmajās # dienās} =1 {Pirmajā dienā} one {Pirmajās # dienās} other {Pirmajās # dienās}} servisa maksa nav jāmaksā.",
     "steps": {
       "account": {
         "title": "Konts izveidots",
@@ -1313,7 +1591,7 @@
       },
       "identity": {
         "title": "Apstipriniet identitāti",
-        "hint": "Moderators to pārbauda vienreiz; tad varat īrēt un izīrēt."
+        "hint": "Moderators to pārbauda vienreiz; tad varat nomāt un iznomāt."
       },
       "about": {
         "title": "Pastāstiet par sevi",
@@ -1321,8 +1599,57 @@
       },
       "first": {
         "title": "Jūsu pirmā lieta",
-        "hint": "Atrodiet, ko nomāt, vai izīrējiet kādu savu."
+        "hint": "Atrodiet, ko nomāt, vai iznomājiet kādu savu lietu."
       }
+    },
+    "next": "Tālāk: {step}"
+  },
+  "saved": {
+    "title": "Saglabātais",
+    "tabs": "Saglabātās lietas un cilvēki",
+    "items": "Lietas",
+    "people": "Cilvēki",
+    "noItemsTitle": "Vēl nekas nav saglabāts",
+    "noItemsBody": "Nospiediet sirsniņu uz lietas, lai to saglabātu šeit.",
+    "browse": "Atvērt katalogu",
+    "loadFailed": "Neizdevās ielādēt saglabātās lietas.",
+    "retry": "Mēģināt vēlreiz"
+  },
+  "trust": {
+    "label": "Ko Yoyo apsola",
+    "promises": {
+      "deposit": {
+        "title": "Drošības naudu glabā Yoyo",
+        "body": "Nevis īpašnieks. Pēc atdošanas tā atgriežas, ja vien jūs neatzīstat bojājumu vai to neapstiprina Yoyo administrators."
+      },
+      "payAfterAccept": {
+        "title": "Nekas netiek iekasēts pirms piekrišanas",
+        "body": "Jūs maksājat tikai tad, kad īpašnieks piekrīt un jūs abi esat parakstījuši."
+      },
+      "contract": {
+        "title": "Līgums katram darījumam",
+        "body": "Jūs abi to parakstāt Yoyo pirms jebkāda maksājuma. PDF kopija paliek pie darījuma."
+      },
+      "idChecked": {
+        "title": "Īsti cilvēki ar pārbaudītu identitāti",
+        "body": "Neviens nevar nosūtīt pieprasījumu vai publicēt sludinājumu, pirms moderators nav redzējis viņa personas dokumentu."
+      },
+      "reports": {
+        "title": "Ziņojiet par jebko aizdomīgu",
+        "body": "Yoyo moderators izskata katru ziņojumu un var izņemt sludinājumu no kataloga."
+      },
+      "disputes": {
+        "title": "Strīdus izšķir Yoyo administrators",
+        "body": "Ja nevienojaties par nodošanu, atdošanu vai bojājumu, administrators uzklausa abas puses un izlemj."
+      }
+    },
+    "owner": {
+      "title": "Īpašnieka identitāte pārbaudīta",
+      "body": "{name}: Yoyo moderators ir pārbaudījis personu apliecinošu dokumentu."
+    },
+    "line": {
+      "text": "Yoyo glabā katru drošības naudu, līdz lieta ir atpakaļ.",
+      "link": "Kā tas darbojas"
     }
   }
 }

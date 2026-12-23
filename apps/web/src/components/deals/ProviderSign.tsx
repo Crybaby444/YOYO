@@ -69,7 +69,10 @@ export function ProviderSign({ booking, onClose }: { booking: BookingView; onClo
       <div className="flex flex-col gap-4">
         <p>{t('lead')}</p>
         {problem ? (
-          <div role="alert" className="bg-mist rounded-media flex flex-col items-start gap-3 p-4">
+          <div
+            role="alert"
+            className="border-ink/15 rounded-media flex flex-col items-start gap-3 border p-4"
+          >
             <p className="font-bold">{problem}</p>
             <Button
               variant="ghost"
@@ -86,7 +89,7 @@ export function ProviderSign({ booking, onClose }: { booking: BookingView; onClo
             <iframe
               src={url}
               title={t('frame')}
-              className="border-ink/15 rounded-media h-[70dvh] min-h-96 w-full border bg-white"
+              className="border-ink/15 rounded-media h-[70dvh] min-h-96 w-full border bg-[var(--canvas)]"
               allow="publickey-credentials-get *"
             />
             <p role="status" className="text-ink/65 text-sm">
@@ -97,7 +100,7 @@ export function ProviderSign({ booking, onClose }: { booking: BookingView; onClo
             </p>
           </>
         ) : (
-          <div aria-busy="true" className="bg-mist rounded-media h-96 animate-pulse" />
+          <div aria-busy="true" className="bg-ink/10 rounded-media h-96 animate-pulse" />
         )}
       </div>
     </Dialog>

@@ -14,9 +14,11 @@ describe('llms.txt', () => {
   });
 
   it('links the pages that explain the platform, in every language, and the catalog by category', () => {
-    for (const path of ['/what-is-yoyo', '/faq', '/terms', '/lv/what-is-yoyo', '/ru/faq']) {
+    for (const path of ['/how-it-works', '/faq', '/terms', '/lv/how-it-works', '/ru/faq']) {
       expect(text).toContain(`(https://yoyo.rent${path})`);
     }
+    // What is Yoyo is merged into the home: its old address is not offered.
+    expect(text).not.toContain('what-is-yoyo');
     expect(text).toContain('- [Tools](https://yoyo.rent/c/tools)');
     expect(text).toContain('- [Camping](https://yoyo.rent/c/camping)');
   });
@@ -25,5 +27,11 @@ describe('llms.txt', () => {
     expect(text).toMatch(/contract/i);
     expect(text).toMatch(/deposit/i);
     expect(text).toContain('48 hours');
+  });
+
+  it('says listings go live at once and moderators act on reports, not that a person checks each one first (T-109)', () => {
+    expect(text).not.toMatch(/checked by a person before|before (it|they) goes? live|reviewed before/i);
+    expect(text).toMatch(/go live at once/i);
+    expect(text).toMatch(/moderators? .*reports?/i);
   });
 });

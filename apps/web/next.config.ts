@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { resolveApiUrl } from './src/lib/api-url';
 import { legacyHostRedirects } from './src/lib/legacy-redirects';
+import { pageRedirects } from './src/lib/page-redirects';
 
 // Fail a production build early and clearly when the API address is missing.
 resolveApiUrl(process.env.NEXT_PUBLIC_API_URL, process.env.NODE_ENV);
@@ -51,7 +52,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return legacyHostRedirects(process.env.SITE_ORIGIN, process.env.LEGACY_HOSTS);
+    return [...legacyHostRedirects(process.env.SITE_ORIGIN, process.env.LEGACY_HOSTS), ...pageRedirects()];
   },
 };
 

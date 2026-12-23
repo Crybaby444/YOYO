@@ -19,6 +19,8 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   TOKEN_EXPIRED: 'This link or code has expired',
   TOKEN_USED: 'This link or code has already been used',
   RATE_LIMITED: 'Too many attempts, try again later',
+  MAIL_DAY_LIMIT: 'Too many emails were asked for today; try again tomorrow',
+  MAIL_UNAVAILABLE: 'Emails cannot be sent right now; try again later',
   OAUTH_CANCELLED: 'Google sign-in was cancelled',
   OAUTH_STATE_INVALID: 'This Google sign-in expired or was started elsewhere; start it again',
   OAUTH_FAILED: 'Google sign-in failed',
@@ -69,3 +71,8 @@ export class RateLimitedError extends AppError {
     this.name = 'RateLimitedError';
   }
 }
+
+/** 429: this address (email or network) had its account emails of the day. No countdown: the wait is hours. */
+export const mailDayLimit = () => new AppError('MAIL_DAY_LIMIT', 429);
+/** 503: the day's mail is used up, so an email the person would wait for cannot go out. */
+export const mailUnavailable = () => new AppError('MAIL_UNAVAILABLE', 503);

@@ -59,7 +59,7 @@ export class ShopsService {
     const ids = shop.items.map((i) => i.listingId);
     const listings = await this.prisma.listing.findMany({
       where: { ...CATALOG_VISIBLE_WHERE, id: { in: ids } },
-      include: { photos: true },
+      include: { photos: true, owner: { select: { identityVerifiedAt: true } } },
     });
     const byId = new Map(listings.map((l) => [l.id, l]));
     const ordered = ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));

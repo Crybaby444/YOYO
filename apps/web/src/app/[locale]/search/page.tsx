@@ -18,6 +18,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const query = parseCatalogParams(await searchParams);
   return {
     title: `${query.q ? t('searchTitleFor', { q: query.q }) : t('searchTitle')} · Yoyo`,
+    // Not indexed, but a shared link previews with its own line, not the home page's promise (S10).
+    description: t('searchDescription'),
     ...seoMetadata(searchSeo(locale, query)),
   };
 }
@@ -28,7 +30,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('catalog');
   const query = parseCatalogParams(await searchParams);
-  // People by name or @username too (owner, 2026-11-28: the profile's "find people" moved into the search).
+  // People by @username too (owner, 2026-11-28: the profile's "find people" moved into the search).
   // Asked now and awaited where it is drawn, so it runs beside the catalog's own requests.
   const words = query.q?.trim().replace(/^@/, '') ?? '';
   const people = words.length >= 2 ? loadPeople(query.q!.trim()) : null;

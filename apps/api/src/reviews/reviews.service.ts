@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ActivityService } from '../activity/activity.service';
 import { publicName } from '../common/public-name';
 import { canReview, reviewDeadline, reviewIsPublic, type BookingSnapshot } from '@yoyo/domain';
-import type { DealReviews, PublicReview, ReviewPage, ReviewRequest } from '@yoyo/shared';
+import type { DealReviews, PublicReview, ReviewPage, ReviewRequest, StarBreakdown } from '@yoyo/shared';
 import { BookingRulesService } from '../bookings/booking-rules.service';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
@@ -25,6 +25,13 @@ const NO_RATING: Rating = { rating: null, reviewCount: 0 };
 
 /** One decimal, as the site shows it. */
 const oneDecimal = (n: number) => Math.round(n * 10) / 10;
+
+/** How many of the given stars are 1, 2, 3, 4 and 5. */
+function starBreakdown(stars: readonly number[]): StarBreakdown {
+  const out: StarBreakdown = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const s of stars) if (s === 1 || s === 2 || s === 3 || s === 4 || s === 5) out[s] += 1;
+  return out;
+}
 
 function toPublic(row: ReviewRow): PublicReview {
   return {
@@ -167,6 +174,7 @@ export class ReviewsService {
       page,
       pageSize: PAGE_SIZE,
       average: scored.length ? oneDecimal(scored.reduce((a, b) => a + b, 0) / scored.length) : 0,
+      breakdown: starBreakdown(scored),
     };
   }
 

@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import admin from '../../../../messages/admin/en.json';
 import { fakeApi, meRoute, testUser } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
@@ -49,5 +49,21 @@ describe('AdminShell and staff roles', () => {
     const nav = await screen.findByRole('navigation', { name: t.navLabel });
     expect(await within(nav).findByRole('link', { name: t.nav.staff })).toBeInTheDocument();
     expect(screen.getByText('page body')).toBeInTheDocument();
+  });
+});
+
+describe('AdminShell on a low screen', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('scrolls the list of sections to the open one', async () => {
+    const box = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 200 }) as DOMRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.getAttribute('aria-current') === 'page') return box(700, 744);
+      return this.tagName === 'NAV' ? box(130, 720) : box(0, 0);
+    });
+    shell(null, '/admin/money');
+    const nav = await screen.findByRole('navigation', { name: t.navLabel });
+    await within(nav).findByRole('link', { name: t.nav.money });
+    expect(nav.scrollTop).toBe(48);
   });
 });

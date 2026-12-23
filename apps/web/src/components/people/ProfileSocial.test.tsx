@@ -1,102 +1,109 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
+import deals from '../../../messages/deals/en.json';
 import { fakeApi, meRoute, testUser } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
-import { ProfileSocial } from './ProfileSocial';
+import { ProfileActions } from './ProfileSocial';
 
+const push = vi.hoisted(() => vi.fn());
 vi.mock('@/i18n/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/i18n/navigation')>()),
-  usePathname: () => '/u/me-1',
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/u/u-2',
+  useRouter: () => ({ replace: vi.fn(), push, refresh: vi.fn() }),
 }));
+beforeEach(() => push.mockReset());
 
-const figures = () => document.querySelector('[data-profile-figures]') as HTMLElement | null;
+const BACK = `/login?next=${encodeURIComponent('/u/u-2')}`;
+const asGuest = () =>
+  renderWithSession(<ProfileActions userId="u-2" name="@janis" />, {
+    client: fakeApi(meRoute(null)).client,
+    hasSession: false,
+  });
 
-describe('ProfileSocial (the figures and the actions of a profile)', () => {
-  it('on your own profile, leads to editing it and repeats none of the places the header and the account menu hold', async () => {
-    const me = testUser({ id: 'me-1' });
-    renderWithSession(
-      <ProfileSocial
-        userId="me-1"
-        name="Me"
-        followers={0}
-        following={0}
-        reviews={0}
-        deals={0}
-        rating={null}
-      />,
-      { client: fakeApi(meRoute(me)).client },
+describe('ProfileActions', () => {
+  it('on your own profile: Edit profile and a round Share in the row others see, nothing the menus hold', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share }));
+    renderWithSession(<ProfileActions userId="me-1" name="@me" />, {
+      client: fakeApi(meRoute(testUser({ id: 'me-1' }))).client,
+    });
+    expect(await screen.findByRole('link', { name: en.profile.edit })).toHaveAttribute(
+      'href',
+      '/settings/profile',
     );
-    expect(await screen.findByRole('link', { name: en.profile.edit })).toHaveAttribute('href', '/settings');
+    for (const name of [en.people.follow, en.profile.message, en.profile.more])
+      expect(screen.queryByRole('button', { name })).toBeNull();
     for (const href of ['/bookings', '/wallet', '/messages', '/notifications'])
       expect(document.querySelector(`a[href="${href}"]`)).toBeNull();
+    const shareButton = screen.getByRole('button', { name: en.profile.share });
+    // The same row as someone else's: one main button, then the round one where "⋯" stands.
+    const row = document.querySelector('[data-profile-actions="own"]');
+    expect(row?.lastElementChild).toBe(shareButton);
+    expect(shareButton).toHaveClass('size-11', 'rounded-full');
+    expect(screen.getAllByRole('link').concat(screen.getAllByRole('button'))).toHaveLength(2);
+    await userEvent.click(shareButton);
+    expect(share).toHaveBeenCalledWith({ title: '@me', url: expect.any(String) });
+    vi.unstubAllGlobals();
   });
 
-  it('counts only what has happened, and the rating is one of the figures', () => {
-    renderWithSession(
-      <ProfileSocial
-        userId="u-2"
-        name="Jānis"
-        followers={0}
-        following={0}
-        reviews={2}
-        deals={3}
-        rating={4.8}
-      />,
-      {
-        client: fakeApi(meRoute(null)).client,
-        hasSession: false,
-      },
-    );
-    const row = figures()!;
-    expect(within(row).getByText('3')).toBeInTheDocument();
-    expect(within(row).getByText(/4\.8/)).toBeInTheDocument();
-    expect(within(row).getByText(en.profile.hero.rating)).toBeInTheDocument();
-    expect(row.textContent).not.toMatch(/follow/i);
+  it('never offers Follow before it is known whose profile this is', () => {
+    renderWithSession(<ProfileActions userId="me-1" name="@me" />, {
+      client: fakeApi(meRoute(testUser({ id: 'me-1' }))).client,
+    });
+    expect(screen.queryByText(en.people.follow)).toBeNull();
   });
 
-  it('shows no row of zeros for someone new', () => {
-    renderWithSession(
-      <ProfileSocial
-        userId="u-3"
-        name="Ilze"
-        followers={0}
-        following={0}
-        reviews={0}
-        deals={0}
-        rating={null}
-      />,
-      {
-        client: fakeApi(meRoute(null)).client,
-        hasSession: false,
-      },
-    );
-    expect(figures()).toBeNull();
+  it('sends a guest who follows or writes to sign in and back here', async () => {
+    asGuest();
+    expect(await screen.findByRole('link', { name: en.people.follow })).toHaveAttribute('href', BACK);
+    expect(screen.getByRole('link', { name: en.profile.message })).toHaveAttribute('href', BACK);
   });
 
-  it('keeps an odd last figure on the centre axis on a phone (two to a line)', () => {
-    renderWithSession(
-      <ProfileSocial
-        userId="u-4"
-        name="Jānis"
-        followers={0}
-        following={0}
-        reviews={2}
-        deals={3}
-        rating={4.8}
-      />,
-      {
-        client: fakeApi(meRoute(null)).client,
-        hasSession: false,
-      },
-    );
-    const row = figures()!;
-    expect(row).toHaveClass('flex', 'flex-wrap', 'justify-center');
-    for (const item of row.querySelectorAll('li')) {
-      expect(item).toHaveClass('w-1/2');
-      // Two to a line at every width: the figures sit in the profile's narrow card on a computer too.
-      expect(item.className).not.toMatch(/sm:w-auto/);
-    }
+  it('keeps the row for someone signed in as it is for a guest: two equal buttons, nothing around them', async () => {
+    renderWithSession(<ProfileActions userId="u-2" name="@janis" />, {
+      client: fakeApi({
+        ...meRoute(testUser({ id: 'me-1' })),
+        'GET /api/v1/me/following/ids': { status: 200, body: { ids: ['u-2'] } },
+      }).client,
+    });
+    const following = await screen.findByRole('button', {
+      name: en.people.followingName.replace('{name}', '@janis'),
+    });
+    const message = screen.getByRole('button', { name: en.profile.message });
+    expect(message.parentElement).toBe(following.parentElement);
+    expect(message).toHaveClass('min-h-11', 'flex-1', '@lg:px-6');
+    expect(message.className).toBe(following.className);
+  });
+
+  it('keeps Report inside the "⋯" menu, and a guest signs in first', async () => {
+    asGuest();
+    const more = await screen.findByRole('button', { name: en.profile.more });
+    expect(screen.queryByText(deals.report.user)).toBeNull();
+    await userEvent.click(more);
+    const menu = screen.getByRole('menu');
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((i) => i.textContent),
+    ).toEqual([en.profile.share, deals.report.user]);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: deals.report.user }));
+    expect(push).toHaveBeenCalledWith(BACK);
+  });
+
+  it('opens the report dialog from the menu for someone signed in, and gives the focus back', async () => {
+    renderWithSession(<ProfileActions userId="u-2" name="@janis" />, {
+      client: fakeApi({
+        ...meRoute(testUser({ id: 'me-1' })),
+        'GET /api/v1/me/following/ids': { status: 200, body: { ids: [] } },
+      }).client,
+    });
+    const more = await screen.findByRole('button', { name: en.profile.more });
+    await userEvent.click(more);
+    await userEvent.click(screen.getByRole('menuitem', { name: deals.report.user }));
+    const dialog = await screen.findByRole('dialog', { name: deals.report.title });
+    await userEvent.click(within(dialog).getByRole('button', { name: deals.report.cancel }));
+    await waitFor(() => expect(more).toHaveFocus());
   });
 });

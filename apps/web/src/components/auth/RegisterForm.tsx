@@ -4,16 +4,15 @@ import { z } from 'zod';
 import { RegisterRequestSchema } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useTheme } from '@/components/theme/ThemeProvider';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { INPUT_CLASS } from '@/components/ui/inputs';
+import { INPUT_CLASS_LG as INPUT_CLASS } from '@/components/ui/inputs';
 import { Link } from '@/i18n/navigation';
 import { useApiForm } from '@/lib/forms/use-api-form';
 import { unwrap } from '@/lib/session/api-error';
 import { safeNext } from '@/lib/session/safe-next';
 import { useApiClient, useSession } from '@/lib/session/SessionProvider';
-import { AuthCard, TEXT_LINK } from './AuthCard';
+import { AuthCard, BackToCode, TEXT_LINK } from './AuthCard';
 import { FormError } from './FormError';
 import { GoogleButton } from './GoogleButton';
 import { ConsentTicks, UsernameStatus } from './IdentityFields';
@@ -43,11 +42,11 @@ export function passwordStrength(password: string): PasswordStrength {
 }
 
 const LEVEL = { 1: 'weak', 2: 'fair', 3: 'strong' } as const;
-// v16: weak is the warning red, fair is half ink, strong is ink with the blue light.
+// Weak is the warning red, fair is half ink, strong is full ink (one light theme, no blue: owner, 2026-12-10).
 const BAR_COLOUR = {
   1: 'bg-[var(--sticker-ember)]',
   2: 'bg-ink/50',
-  3: 'bg-ink shadow-[0_0_0_1px_var(--glow)]',
+  3: 'bg-ink',
 } as const;
 
 function StrengthMeter({ password }: { password: string }) {
@@ -76,7 +75,6 @@ export function RegisterForm({ next }: { next: string | null }) {
   const locale = useLocale();
   const client = useApiClient();
   const { setUser } = useSession();
-  const { preference: theme } = useTheme();
   // After signing up: confirm who you are, or skip it (owner, 2026-11-16). The signed-in redirect
   // below takes the person there, so it never races a second redirect to `next`.
   const [after, setAfter] = useState<string | null>(next);
@@ -93,16 +91,7 @@ export function RegisterForm({ next }: { next: string | null }) {
           dataConsent: true as const,
           locale: locale as 'en' | 'lv' | 'ru',
         };
-        let { user } = await unwrap(client.POST('/api/v1/auth/register', { body }));
-        // A light or dark theme chosen before signing up becomes the new profile's, rather than the
-        // profile's "system" replacing it on screen (SyncThemeWithProfile).
-        if (theme !== 'system' && user.theme !== theme) {
-          try {
-            ({ user } = await unwrap(client.PATCH('/api/v1/me', { body: { theme } })));
-          } catch {
-            user = { ...user, theme }; // the account exists; the theme can be saved from the settings
-          }
-        }
+        const { user } = await unwrap(client.POST('/api/v1/auth/register', { body }));
         setAfter(`/verify-identity?next=${encodeURIComponent(safeNext(next))}`);
         setUser(user);
       },
@@ -114,17 +103,25 @@ export function RegisterForm({ next }: { next: string | null }) {
   return (
     <AuthCard
       title={t('register.title')}
-      subtitle={t('register.subtitle')}
+      focused={{
+        next,
+        aside: (
+          <BackToCode
+            href={withNext('/login', next)}
+            label={t('flow.backToCode')}
+            note={t('flow.codeNote')}
+          />
+        ),
+      }}
       footer={
         <p>
           {t('register.haveAccount')}{' '}
-          <Link href={withNext('/login', next)} className={TEXT_LINK}>
+          <Link href={withNext('/login/password', next)} className={TEXT_LINK}>
             {t('register.signIn')}
           </Link>
         </p>
       }
     >
-      <GoogleButton next={next} />
       <form noValidate onSubmit={submit} className="flex flex-col gap-5">
         <FormError message={formError} />
         <RetryAfterNotice seconds={retryInSeconds} />
@@ -160,7 +157,7 @@ export function RegisterForm({ next }: { next: string | null }) {
           />
         </Field>
         <Field label={t('fields.password')} hint={t('register.passwordHint')} error={fieldError('password')}>
-          <PasswordField autoComplete="new-password" {...form.register('password')} />
+          <PasswordField size="lg" autoComplete="new-password" {...form.register('password')} />
         </Field>
         <StrengthMeter password={password} />
         <ConsentTicks
@@ -171,6 +168,7 @@ export function RegisterForm({ next }: { next: string | null }) {
           {t('register.submit')}
         </Button>
       </form>
+      <GoogleButton next={next} orFirst />
     </AuthCard>
   );
 }

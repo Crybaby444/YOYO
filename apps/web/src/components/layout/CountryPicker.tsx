@@ -25,10 +25,14 @@ import { saveCountry } from '@/lib/country/country';
 export function CountryPicker({
   country,
   grouped = false,
+  variant = 'pill',
 }: {
   country: Country;
   /** Inside the header's group of preferences: no outline of its own from lg. */ grouped?: boolean;
+  /** `menu`: the phone menu's row, the country by its full name, no outline (owner, Claude Design menu). */
+  variant?: 'pill' | 'menu';
 }) {
+  const inMenu = variant === 'menu';
   const t = useTranslations('country');
   const locale = useLocale();
   const router = useRouter();
@@ -69,7 +73,11 @@ export function CountryPicker({
         data-country-picker=""
         onClick={() => (open ? closeMenu({ refocus: false }) : openMenu('current'))}
         onKeyDown={onButtonKeyDown}
-        className={`${MENU_PILL} ${grouped ? MENU_PILL_GROUPED : ''}`}
+        className={
+          inMenu
+            ? 'group text-ink inline-flex min-h-11 items-center gap-1.5 text-base font-bold'
+            : `${MENU_PILL} ${grouped ? MENU_PILL_GROUPED : ''}`
+        }
       >
         <svg
           viewBox="0 0 24 24"
@@ -86,11 +94,15 @@ export function CountryPicker({
         </svg>
         {/* The name read out holds the visible code too (WCAG 2.5.3, label in name). */}
         <span className="sr-only">{t('button', { name: countryName(country, locale) })} </span>
-        <span className="tabular-nums">{country}</span>
+        {inMenu ? (
+          <span aria-hidden="true">{countryName(country, locale)}</span>
+        ) : (
+          <span className="tabular-nums">{country}</span>
+        )}
         <svg
           viewBox="0 0 12 12"
           aria-hidden="true"
-          className="ease-yoyo hidden size-3 transition-transform duration-[250ms] group-aria-expanded:rotate-180 sm:block"
+          className={`ease-yoyo size-3 transition-transform duration-[250ms] group-aria-expanded:rotate-180 ${inMenu ? 'block' : 'hidden sm:block'}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.6"

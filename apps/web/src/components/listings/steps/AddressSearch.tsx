@@ -25,16 +25,19 @@ type State =
 export function AddressSearch({
   onSelect,
   disabled,
+  initialText = '',
 }: {
   onSelect(place: GeoPlace): void;
   disabled: boolean;
+  /** What the field shows before a new search, e.g. the saved district and city. */
+  initialText?: string;
 }) {
   const t = useTranslations('builder.place');
   const locale = useLocale();
   const client = useApiClient();
   const errorText = useErrorText();
   const listId = useId();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [active, setActive] = useState(-1);
@@ -136,7 +139,7 @@ export function AddressSearch({
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => choose(place)}
               className={`rounded-pill ease-yoyo cursor-pointer px-4 py-2.5 text-sm font-bold transition-colors duration-150 ${
-                index === active ? 'bg-cta text-cta-fg' : 'hover:bg-mist'
+                index === active ? 'bg-cta text-cta-fg' : 'hover:bg-ink/[0.06]'
               }`}
             >
               {place.label}

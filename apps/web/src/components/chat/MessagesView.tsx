@@ -6,6 +6,7 @@ import { MESSAGE_TEXT } from '@yoyo/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -13,6 +14,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react';
+import { PHONE_FIT_CAPS, phoneFit } from '@/lib/display-fit';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Link } from '@/i18n/navigation';
@@ -97,13 +99,16 @@ export function MessagesView({ activeId }: { activeId?: string }) {
           ref={frame}
           data-thread-open={activeId ? '' : undefined}
           style={fit ? ({ '--frame-h': `${fit}px` } as CSSProperties) : undefined}
-          className={`sheet border-ink/15 rounded-media grid h-[max(26rem,calc(100svh-17rem))] grid-cols-[minmax(0,1fr)] overflow-hidden border lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] ${activeId && fit ? 'max-lg:h-[var(--frame-h)]' : ''}`}
+          className={`sheet border-ink/15 rounded-media mb-10 grid grid-cols-[minmax(0,1fr)] overflow-hidden border max-lg:grid-rows-[minmax(0,1fr)] max-sm:mb-0 lg:h-[max(26rem,calc(100svh-17rem))] ${conversations.data.length > 0 ? 'lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]' : ''} ${activeId ? 'max-lg:max-h-[var(--frame-h,max(26rem,calc(100svh-17rem)))]' : ''}`}
         >
-          <div
-            className={`border-ink/15 min-h-0 overflow-y-auto lg:border-r ${activeId ? 'max-lg:hidden' : ''}`}
-          >
-            <ConversationList items={conversations.data} activeId={activeId} />
-          </div>
+          {/* A deal's chat is not in the list; with no other conversation there is no list to stand beside it. */}
+          {conversations.data.length > 0 && (
+            <div
+              className={`border-ink/15 min-h-0 overflow-y-auto lg:border-r ${activeId ? 'max-lg:hidden' : ''}`}
+            >
+              <ConversationList items={conversations.data} activeId={activeId} />
+            </div>
+          )}
           <div className={`flex min-h-0 min-w-0 flex-col ${activeId ? '' : 'max-lg:hidden'}`}>
             {activeId ? (
               <Thread key={activeId} id={activeId} />
@@ -176,26 +181,25 @@ function ConversationList({ items, activeId }: { items: ConversationSummary[]; a
 }
 
 /**
- * On a phone an open conversation fills the screen from where it starts down to the tab bar, which never
- * moves (owner, 2026-11-26), so the box to write in is always above it, whatever sits over the frame (the
- * email banner, for one). Measured, as that top is not known in CSS; null on wider screens.
+ * On a phone an open conversation fills the screen from where it starts down to the bottom of the screen
+ * (the website has no tab bar now), so the box to write in is always on screen, whatever sits over the frame (the
+ * email banner, for one). Measured, as that top is not known in CSS, and before the first paint. Null on wider
+ * screens. Until it is known the frame has a height of its own: one as long as the whole conversation has nothing
+ * to scroll, and the log then forgets where it stood.
  */
 function useFitAboveTabBar(ref: RefObject<HTMLDivElement | null>, open: boolean): number | null {
   const [height, setHeight] = useState<number | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const measure = () => {
       const el = ref.current;
       if (!el || window.innerWidth >= 1024) return setHeight(null);
       const top = el.getBoundingClientRect().top + window.scrollY;
-      setHeight(Math.max(320, Math.round(window.innerHeight - top - 104)));
+      setHeight(Math.max(320, Math.round(window.innerHeight - top - 24)));
     };
-    const frame = requestAnimationFrame(measure);
+    measure();
     window.addEventListener('resize', measure);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('resize', measure);
-    };
+    return () => window.removeEventListener('resize', measure);
   }, [ref, open]);
   return open ? height : null;
 }
@@ -206,7 +210,7 @@ function Initials({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="bg-accent-soft text-accent font-display grid size-12 shrink-0 place-items-center rounded-full text-xl font-black"
+      className="bg-canvas text-ink ring-ink font-display grid size-12 shrink-0 place-items-center rounded-full text-xl font-black ring-[1.5px]"
     >
       {letters}
     </span>
@@ -264,17 +268,43 @@ export function Thread({ id, inDeal = false }: { id: string; inDeal?: boolean })
   return <ThreadBody data={thread.data} inDeal={inDeal} />;
 }
 
+/** So near its end, in px, the log still counts as standing there: a finger seldom stops on the last pixel. */
+const AT_THE_END = 8;
+
+/**
+ * The log opens on its newest line, goes there with every new one, and stays there while its box changes its size:
+ * a phone's frame gets its height after the lines have come, and a long draft takes room from them. Who has
+ * scrolled up to read is left alone.
+ */
+function useNewestInView(ref: RefObject<HTMLDivElement | null>, count: number) {
+  useLayoutEffect(() => {
+    const log = ref.current;
+    if (!log) return;
+    let end = 0;
+    const toEnd = () => {
+      log.scrollTop = log.scrollHeight;
+      end = log.scrollHeight - log.clientHeight;
+    };
+    toEnd();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (log.scrollTop >= end - AT_THE_END) toEnd();
+      else end = log.scrollHeight - log.clientHeight;
+    });
+    observer.observe(log);
+    return () => observer.disconnect();
+  }, [ref, count]);
+}
+
 function ThreadBody({ data, inDeal }: { data: ConversationThread; inDeal: boolean }) {
   const t = useTranslations('chat');
+  const locale = useLocale();
   const text = useLineText();
   const { time, day } = useFormats();
   const logRef = useRef<HTMLDivElement>(null);
   const count = data.messages.length;
 
-  useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [count]);
+  useNewestInView(logRef, count);
 
   const lastMine = [...data.messages].reverse().find((m) => m.mine && m.kind === 'TEXT');
   const seen = lastMine && data.otherReadAt !== null && data.otherReadAt >= lastMine.createdAt;
@@ -285,17 +315,21 @@ function ThreadBody({ data, inDeal }: { data: ConversationThread; inDeal: boolea
         {!inDeal && (
           <Link
             href="/messages"
-            className="rounded-pill hover:bg-ink/[0.06] -ml-1 inline-grid size-10 place-items-center lg:hidden"
+            className="rounded-pill hover:bg-ink/[0.06] -ml-1 inline-grid size-11 place-items-center lg:hidden"
           >
             <span aria-hidden="true">←</span>
             <span className="sr-only">{t('back')}</span>
           </Link>
         )}
-        {data.listing ? <Thumb url={data.listing.photoUrl} /> : <Initials name={data.other.name} />}
-        <span className="min-w-0 flex-1">
+        {/* On the narrowest phones the name takes the picture's room and stays whole. */}
+        <span className="contents max-[359px]:hidden">
+          {data.listing ? <Thumb url={data.listing.photoUrl} /> : <Initials name={data.other.name} />}
+        </span>
+        <span className="min-w-0 flex-1 max-sm:@container">
           <Link
             href={`/u/${data.other.id}`}
-            className="font-display block text-3xl leading-none font-black [overflow-wrap:anywhere] uppercase hover:underline"
+            className={`font-display block text-3xl leading-none font-black [overflow-wrap:anywhere] uppercase hover:underline max-sm:-my-1 max-sm:min-h-11 max-sm:py-3 ${PHONE_FIT_CAPS}`}
+            style={phoneFit(data.other.name, { min: '1.125rem', max: '1.875rem', locale })}
           >
             {data.other.name}
           </Link>
@@ -322,7 +356,7 @@ function ThreadBody({ data, inDeal }: { data: ConversationThread; inDeal: boolea
         tabIndex={0}
         aria-live="polite"
         aria-label={data.other.name}
-        className="min-h-0 flex-1 overflow-y-auto px-4 py-5"
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-5 max-[359px]:px-2.5"
       >
         <ol className="flex min-h-full flex-col gap-1.5">
           {count === 0 && (
@@ -346,7 +380,7 @@ function ThreadBody({ data, inDeal }: { data: ConversationThread; inDeal: boolea
                   </span>
                 ) : (
                   <span
-                    className={`rounded-float max-w-[min(80%,34rem)] px-4 py-2.5 break-words whitespace-pre-wrap ${
+                    className={`rounded-float max-w-[min(80%,34rem)] px-4 py-2.5 break-words whitespace-pre-wrap max-[359px]:max-w-full max-[359px]:px-3 max-sm:max-w-[88%] ${
                       m.mine
                         ? 'bg-ink text-canvas self-end rounded-br-[6px]'
                         : 'border-ink/15 bg-surface self-start rounded-bl-[6px] border'
@@ -417,10 +451,23 @@ function Composer({ id, aboutItem }: { id: string; aboutItem: boolean }) {
           rows={1}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
-          className="border-ink bg-surface text-ink placeholder:text-ink/60 rounded-float field-sizing-content max-h-40 min-h-11 flex-1 resize-none border px-4 py-2.5 text-base"
+          className="border-ink bg-surface text-ink placeholder:text-ink/60 rounded-float field-sizing-content max-h-40 min-h-11 flex-1 resize-none border px-4 py-2.5 text-base max-[359px]:placeholder:text-sm/6"
         />
-        <Button type="submit" disabled={!ready} aria-busy={send.isPending}>
-          {send.isPending ? t('sending') : t('send')}
+        {/* On a phone the words leave the row to the text: the button is an arrow with the same name. */}
+        <Button
+          type="submit"
+          disabled={!ready}
+          aria-busy={send.isPending}
+          className="shrink-0 max-sm:size-11 max-sm:px-0!"
+        >
+          <span className="max-sm:sr-only">{send.isPending ? t('sending') : t('send')}</span>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-5 fill-none stroke-current [stroke-width:2] [stroke-linecap:round] [stroke-linejoin:round] sm:hidden"
+          >
+            <path d="M12 19V5m0 0-6 6m6-6 6 6" />
+          </svg>
         </Button>
       </div>
       {aboutItem && <p className="text-ink/70 px-2 text-xs">{t('hint')}</p>}

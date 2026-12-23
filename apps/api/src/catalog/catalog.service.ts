@@ -1,6 +1,6 @@
 import { Prisma } from '../generated/prisma/client';
 import { CityDirectory } from './city-directory';
-import { publicName } from '../common/public-name';
+import { firstName, publicName } from '../common/public-name';
 import { Inject, Injectable } from '@nestjs/common';
 import { addDays, compareDates, localDateIn, type LocalDate } from '@yoyo/domain';
 import {
@@ -339,6 +339,7 @@ export class CatalogService {
     return {
       id: user.id,
       name: publicName(user),
+      firstName: firstName(user),
       username: user.username,
       city: user.city,
       memberSince: user.createdAt.toISOString(),
@@ -455,7 +456,7 @@ export class CatalogService {
     if (ids.length === 0) return [];
     const rows = await this.prisma.listing.findMany({
       where: { id: { in: ids }, ...CATALOG_VISIBLE_WHERE },
-      include: { photos: true },
+      include: { photos: true, owner: { select: { identityVerifiedAt: true } } },
     });
     const byId = new Map(rows.map((row) => [row.id, row]));
     const ratings = await this.reviews.ratingsOfListings(rows.map((row) => row.id));

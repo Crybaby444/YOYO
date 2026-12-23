@@ -7,7 +7,7 @@
   "dealStatus": {
     "REQUESTED": "Requested",
     "ACCEPTED": "Awaiting payment",
-    "PAID": "Deposit frozen",
+    "PAID": "Deposit held",
     "ACTIVE": "Rented out",
     "RETURNED": "Being checked",
     "DAMAGE_CLAIMED": "Damage reported",
@@ -30,7 +30,7 @@
       "request": "Request sent",
       "answer": "Owner answers",
       "sign": "Both sign the contract",
-      "pay": "Renter pays, deposit is frozen",
+      "pay": "Renter pays, deposit held by Yoyo",
       "handover": "Item handed over",
       "return": "Item returned",
       "inspect": "Owner checks the item",
@@ -41,14 +41,13 @@
     "hint": {
       "answer": "The owner accepts or declines. Unanswered requests expire.",
       "sign": "The contract is ready. Read it, then both of you sign.",
-      "pay": "Rent and the service fee go to Yoyo until the handover; the deposit stays frozen.",
-      "handover": "Meet, hand the item over, and both of you confirm it here.",
+      "pay": "Pay within {paymentHours} hours of the acceptance, by the end of the first rental day at the latest. Yoyo keeps the rent until the handover and the deposit until the check.",
+      "handover": "Meet and confirm the handover here, both of you. The rent then goes to the owner.",
       "handoverAhead": "You meet on {day} or the evening before. Hand the item over and both confirm it here.",
       "return": "Bring the item back and both of you confirm it here.",
-      "inspect": "If nothing is reported in time, the deposit goes back by itself.",
+      "inspect": "The owner has {checkHours} hours. No report means the deposit goes back.",
       "damage": "The renter accepts the claim or sends it to Yoyo.",
-      "dispute": "An administrator looks at the photos and the deal and decides.",
-      "end": "Money settles automatically once the deal closes."
+      "dispute": "An administrator looks at the photos and the deal and decides."
     },
     "ended": {
       "COMPLETED": "Completed",
@@ -65,7 +64,7 @@
       "INSPECTION": "Deposit goes back automatically in {time}",
       "DAMAGE_REPLY": "Goes to a dispute automatically in {time}"
     },
-    "overdue": "The time is up. Updating…",
+    "overdue": "The time is up. Yoyo will finish this step within an hour.",
     "at": "{when}",
     "deadlineMissed": {
       "HANDOVER_DEADLINE": "If the item is not handed over within {time}, Yoyo steps in"
@@ -82,7 +81,7 @@
     "title": "Deal for {item}",
     "loading": "Loading the deal…",
     "notFound": "Deal not found",
-    "notFoundBody": "It may not exist, or it is someone else's deal.",
+    "notFoundBody": "It does not exist, or it is someone else's deal.",
     "loadFailed": "The deal did not load.",
     "retry": "Try again",
     "youRent": "You rent from {name}",
@@ -109,8 +108,8 @@
       "CARD": "by card",
       "depositState": {
         "none": "No deposit",
-        "pending": "Frozen after payment",
-        "frozen": "Frozen",
+        "pending": "Held after payment",
+        "frozen": "Held by Yoyo",
         "refunded": "Returned to the renter",
         "toOwner": "Paid to the owner",
         "refundedAll": "Everything returned"
@@ -118,7 +117,7 @@
     },
     "contract": {
       "title": "Rental contract",
-      "body": "The contract fixes the item, the days, the price, the deposit and the rules. The renter signs first, then the owner; payment opens once both have signed.",
+      "body": "Item, days, price, deposit and rules. The renter signs first, then the owner; then payment opens.",
       "signed": "Signed {when}",
       "notSigned": "Not signed yet",
       "renter": "Renter",
@@ -143,7 +142,7 @@
         "NOT_RETURNED": "The item was not returned",
         "NOT_HANDED_OVER": "The item was not handed over"
       },
-      "waiting": "An administrator will decide. The deposit stays frozen until then.",
+      "waiting": "An admin decides. Until then the deposit is held by Yoyo.",
       "decision": {
         "REFUND_DEPOSIT": "Decision: the deposit goes back to the renter",
         "DEPOSIT_TO_OWNER": "Decision: the deposit goes to the owner",
@@ -166,7 +165,7 @@
       "add": "Add a photo",
       "uploading": "Uploading {percent}%",
       "none": "No photos yet.",
-      "hint": "Photos of the item's condition help if anything goes wrong.",
+      "hint": "If there is a dispute, a Yoyo admin looks at these photos.",
       "alt": "Photo {n} of the item ({kind})"
     },
     "closedTitle": "Deal closed",
@@ -175,15 +174,15 @@
       "DECLINE": "Request declined.",
       "WITHDRAW": "Request withdrawn.",
       "SIGN": "Contract signed.",
-      "PAY": "Paid. The deposit is held until the return.",
+      "PAY": "Paid. The deposit is held by Yoyo until the check.",
       "CANCEL": "Deal cancelled.",
       "MARK_HANDED_OVER": "Handover noted. Waiting for the renter to confirm.",
-      "CONFIRM_RECEIVED": "Received. Enjoy it, and bring it back on time.",
+      "CONFIRM_RECEIVED": "Received. Return it by {lastDay}.",
       "REPORT_NOT_RECEIVED": "Noted. The owner and Yoyo have been told.",
       "MARK_RETURNED": "Return noted. Waiting for the owner to confirm.",
-      "CONFIRM_RETURNED": "It is back with you. Check it and release the deposit.",
+      "CONFIRM_RETURNED": "It is back. You have {checkHours} hours to check it.",
       "REPORT_NOT_RETURNED": "A dispute is open. Yoyo will look at the deal.",
-      "ALL_FINE": "Deposit released to the renter. Thank you!",
+      "ALL_FINE": "Deposit released to the renter.",
       "REPORT_DAMAGE": "The claim has gone to the renter.",
       "ACCEPT_DAMAGE": "The deposit goes to the owner.",
       "REJECT_DAMAGE": "Yoyo will decide and write to you both.",
@@ -191,7 +190,7 @@
     },
     "closing": {
       "title": "It all came back",
-      "renterRefunded": "Your deposit of {amount} is back in your Yoyo wallet.",
+      "renterRefunded": "Your deposit of {amount} went back the way you paid.",
       "renterToOwner": "The deposit of {amount} went to the owner, as the deal decided.",
       "renterNone": "Thank you for bringing it back.",
       "owner": "The rent, {amount}, is in your Yoyo wallet.",
@@ -202,9 +201,9 @@
       "moreOwner": "Lend another item"
     },
     "closedNext": {
-      "declined": "The owner cannot make these days. Similar things are usually near you too.",
+      "declined": "The owner cannot make these days. Nothing was charged.",
       "expired": "The request ran out without an answer. Nothing was charged.",
-      "cancelled": "The deal is cancelled. Whatever you paid is back in your wallet.",
+      "cancelled": "The deal is cancelled. If you had paid, the refund goes back the way you paid.",
       "find": "Find another item"
     },
     "remindHandover": "The day before the handover, Yoyo reminds you both.",
@@ -251,8 +250,9 @@
     "lead": {
       "DECLINE": "The renter sees your reason. It is optional.",
       "CANCEL": "The other side sees your reason. If the deal is paid, everything goes back to the renter.",
-      "REPORT_NOT_RECEIVED": "This opens a dispute. An administrator decides; your money stays safe until then.",
-      "REPORT_NOT_RETURNED": "This opens a dispute. An administrator decides; the deposit stays frozen until then.",
+      "CANCEL_RENTER": "The owner sees your reason. If the deal is paid, the deposit and the service fee come back in full; the rent follows the listing’s cancellation rules.",
+      "REPORT_NOT_RECEIVED": "This opens a dispute. An administrator decides; your payment stays with Yoyo until then.",
+      "REPORT_NOT_RETURNED": "This opens a dispute. An admin decides; until then the deposit is held by Yoyo.",
       "REJECT_DAMAGE": "This opens a dispute. An administrator looks at the photos and decides.",
       "REPORT_DAMAGE": "Describe what is damaged and add photos. The renter can accept it or ask Yoyo to decide."
     },
@@ -355,6 +355,9 @@
     "where": "{district}, {city}",
     "perDay": "{price} a day",
     "dates": "Rental days",
+    "fromField": "From",
+    "untilField": "Until",
+    "addDate": "Add date",
     "datesHint": "From {min, plural, one {# day} other {# days}} to {max, plural, one {# day} other {# days}}.",
     "weekly": "{percent}% off from 7 days",
     "pickStart": "Pick the first day",
@@ -370,18 +373,18 @@
     "crossesTaken": "Some days in between are taken. Pick days next to each other that are free.",
     "similarFree": "Similar items free on these days",
     "message": "Message to the owner (optional)",
-    "messageHint": "Say when you would like to pick it up, or ask something.",
+    "messageHint": "When you would like to pick it up, or a question.",
     "send": "Send request",
     "sendAgreed": "Send the request at your price",
     "signIn": "Sign in to book",
     "own": "This is your item. Others book it from this page.",
-    "noCharge": "Nothing is charged now. You pay after the owner accepts and you both sign the contract.",
+    "noCharge": "Nothing is charged now. You pay after the owner accepts and you have both signed.",
     "unavailable": "This item cannot be booked right now.",
     "notFound": "Item not found",
-    "notFoundBody": "It may have been removed, or it is not in the catalog yet.",
+    "notFoundBody": "It was removed, or it is not in the catalog yet.",
     "loadFailed": "The item did not load.",
     "retry": "Try again",
-    "sent": "Request sent. The owner has time to answer.",
+    "sent": "Request sent. The owner answers within {requestHours} hours.",
     "calendar": {
       "previous": "Previous month",
       "next": "Next month",
@@ -393,10 +396,10 @@
       "discount": "Weekly discount ({percent}%)",
       "agreed": "Your price {price} × {days, plural, one {# day} other {# days}}",
       "fee": "Service fee ({percent}%)",
-      "deposit": "Deposit, frozen and returned",
+      "deposit": "Deposit (comes back)",
       "total": "Total to pay",
       "empty": "Pick the days to see the price.",
-      "depositNote": "The deposit comes back in full when the owner confirms all is fine.",
+      "depositNote": "Comes back in full after the owner's check.",
       "feePromo": "No fee until {date}",
       "feePromoLabel": "Your first month on Yoyo: no service fee for requests sent until {date}.",
       "feeName": "Service fee"
@@ -411,13 +414,13 @@
       "saving": "That is {amount} less for {days, plural, one {# day} other {# days}}",
       "send": "Send the offer",
       "back": "Book at the listed price",
-      "note": "The owner answers within 24 hours. Until then, someone else can still book these days.",
+      "note": "The owner answers within {requestHours} hours. Until then the days stay open to others.",
       "sent": "Offer sent. We will let you know when the owner answers.",
       "errors": {
         "empty": "Type your price a day.",
         "format": "Type an amount, like 12 or 12.50.",
         "low": "At least {min}: half the listed price.",
-        "high": "It should be below the listed price of {price}.",
+        "high": "Offer less than the listed {price}.",
         "notCheaper": "With the weekly discount it is already {price} a day. Offer less."
       },
       "agreed": "Your price is accepted: {price} a day",
@@ -477,7 +480,7 @@
       "processing_error": "The payment provider had a problem. Try again in a moment.",
       "invalid_token": "Enter the card again."
     },
-    "paid": "Paid. The deposit is frozen until the item comes back.",
+    "paid": "Paid. The deposit is held by Yoyo until the owner's check.",
     "cancel": "Not now",
     "stripeFailed": "The card form did not load. Check your connection and try again."
   },
@@ -485,7 +488,7 @@
     "title": "Wallet",
     "available": "Available",
     "deposits": "In deposits",
-    "depositsHint": "Frozen in your open rentals; returned after the check.",
+    "depositsHint": "Held in your open rentals; back after the owner's check.",
     "incoming": "Waiting for handover",
     "incomingHint": "Rent for your items, paid to you once the renter confirms the handover.",
     "earned": "Earned",
@@ -551,9 +554,15 @@
     "more": "More reviews",
     "loadFailed": "Reviews did not load.",
     "itemHeading": "What renters say",
+    "card": {
+      "rated": "Rated {rating} out of 5,",
+      "deals": "{count, plural, one {# deal} other {# deals}}",
+      "row": "{stars, plural, one {# star} other {# stars}}: {count, plural, one {# review} other {# reviews}}",
+      "quote": "“{text}”"
+    },
     "deal": {
       "heading": "Reviews",
-      "intro": "How did it go? Your review shows once {name} writes theirs, or on {date}.",
+      "intro": "Rate the rental. Your review shows once {name} writes theirs, or on {date}.",
       "aboutPerson": "Stars for {name}",
       "aboutItem": "Stars for the item",
       "text": "Your review",
@@ -601,7 +610,7 @@
     "system": {
       "REQUESTED": "Booking requested",
       "ACCEPTED": "The owner accepted the request",
-      "PAID": "Paid. The deposit is frozen",
+      "PAID": "Paid. Deposit held by Yoyo",
       "ACTIVE": "The item was handed over",
       "RETURNED": "The item was returned and is being checked",
       "DAMAGE_CLAIMED": "The owner reported damage",
@@ -612,7 +621,7 @@
       "CANCELLED": "The deal was cancelled"
     },
     "inDealTitle": "Chat",
-    "aboutItemStart": "Hello! I am writing about this item: {link}"
+    "aboutItemStart": "Hello, I am writing about this item: {link}"
   },
   "notifications": {
     "title": "Notifications",
@@ -631,7 +640,7 @@
         "DECLINED": "“{title}”: the request was declined",
         "EXPIRED": "“{title}”: the request expired",
         "SIGNED": "“{title}”: the contract was signed",
-        "PAID": "“{title}”: paid, the deposit is frozen",
+        "PAID": "“{title}”: paid, deposit held by Yoyo",
         "CANCELLED": "“{title}”: the deal was cancelled",
         "HANDED_OVER": "“{title}”: handed over",
         "RECEIVED": "“{title}”: received",
@@ -649,7 +658,7 @@
         "REMINDER_ANSWER": "“{title}”: the request expires soon — answer it",
         "REMINDER_SIGN": "“{title}”: sign the contract before the booking expires",
         "REMINDER_PAY": "“{title}”: the booking expires soon — finish it",
-        "REMINDER_REVIEW": "“{title}”: how did it go? Leave a review",
+        "REMINDER_REVIEW": "“{title}”: leave a review",
         "MESSAGE": "New message about “{title}”"
       },
       "OFFER": {
@@ -679,15 +688,23 @@
     },
     "email": {
       "title": "Email",
-      "intro": "Choose which emails you get. The bell always shows everything; sign-in and security emails always come.",
+      "intro": "Choose which emails you get. Each switch saves at once.",
       "DEALS": "Deal steps",
       "DEALS_hint": "Requests, answers, payments, handover, return, disputes.",
       "OFFERS": "Price offers",
       "OFFERS_hint": "Offers you make or get, and the answers.",
       "LISTINGS": "My items",
-      "LISTINGS_hint": "Moderation results for your listings.",
-      "saved": "Saved.",
-      "failed": "Not saved. Try again."
+      "LISTINGS_hint": "When a Yoyo moderator changes or takes down one of your listings.",
+      "saved": "Saved",
+      "failed": "Not saved, the switch is back as it was.",
+      "loadFailed": "Your email choices did not load.",
+      "retry": "Try again",
+      "alwaysTitle": "Always on",
+      "alwaysIntro": "These are not a choice: they keep you informed and your account safe.",
+      "bell": "The bell",
+      "bell_hint": "Every notification shows in the bell on the site, whatever you choose above.",
+      "account": "Sign-in and security emails",
+      "account_hint": "Codes, password changes and new sign-ins always come by email."
     },
     "searches": {
       "title": "Saved searches",

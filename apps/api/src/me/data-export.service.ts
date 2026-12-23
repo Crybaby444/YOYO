@@ -3,13 +3,30 @@ import { CLOCK, type Clock } from '../clock/clock';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReviewsService } from '../reviews/reviews.service';
 import { iso } from '../common/format';
+import { publicName } from '../common/public-name';
 
 /**
  * Everything Yoyo holds about a person, as one machine-readable JSON document (GDPR art. 15 access and
- * art. 20 portability; privacy policy §9). Their own data in full; about other people only what the
- * deal page already shows them (names), never contact details. No secrets: no password or token hashes,
+ * art. 20 portability; privacy policy §9). Their own data in full; about other people only the name: the
+ * public one (`@username`, or the first name) in chats, which anyone can start with anyone, and for the
+ * other side of a deal until both sides signed its contract; the full name after that, as the contract
+ * itself shows it (owner, 2026-12-17). Never contact details. No secrets: no password or token hashes,
  * no card or payout tokens, no provider references. Reviews about them only once public (blind rule).
  */
+/**
+ * How the export names the other side of a deal: the full name only once both sides signed the contract's
+ * current terms (the same test the payment makes), the public name before that.
+ */
+function dealName(
+  person: { name: string; username: string | null; deletedAt: Date | null },
+  contract: { termsHash: string; signatures: { side: string; termsHash: string }[] } | null,
+): string {
+  const signedBy = (side: 'RENTER' | 'OWNER') =>
+    contract?.signatures.some((sig) => sig.side === side && sig.termsHash === contract.termsHash) ?? false;
+  const signed = signedBy('RENTER') && signedBy('OWNER');
+  return signed && !person.deletedAt ? person.name : publicName(person);
+}
+
 @Injectable()
 export class DataExportService {
   constructor(
@@ -52,8 +69,9 @@ export class DataExportService {
         where: { OR: [{ renterId: userId }, { ownerId: userId }] },
         include: {
           listing: { select: { id: true, title: true } },
-          renter: { select: { name: true } },
-          owner: { select: { name: true } },
+          renter: { select: { name: true, username: true, deletedAt: true } },
+          owner: { select: { name: true, username: true, deletedAt: true } },
+          contract: { select: { termsHash: true, signatures: { select: { side: true, termsHash: true } } } },
         },
         orderBy: { createdAt: 'asc' },
       }),
@@ -79,11 +97,11 @@ export class DataExportService {
         where: { OR: [{ renterId: userId }, { ownerId: userId }] },
         include: {
           listing: { select: { title: true } },
-          renter: { select: { name: true } },
-          owner: { select: { name: true } },
+          renter: { select: { name: true, username: true, deletedAt: true } },
+          owner: { select: { name: true, username: true, deletedAt: true } },
           messages: {
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-            include: { author: { select: { name: true } } },
+            include: { author: { select: { name: true, username: true, deletedAt: true } } },
           },
         },
         orderBy: { createdAt: 'asc' },
@@ -158,7 +176,7 @@ export class DataExportService {
         status: b.status,
         outcome: b.outcome,
         listing: { id: b.listing.id, title: b.listing.title },
-        otherSide: b.renterId === userId ? b.owner.name : b.renter.name,
+        otherSide: dealName(b.renterId === userId ? b.owner : b.renter, b.contract),
         start: b.start,
         end: b.end,
         rentCents: b.rentCents,
@@ -197,13 +215,13 @@ export class DataExportService {
         return {
           item: c.listing?.title ?? '',
           role: asRenter ? 'RENTER' : 'OWNER',
-          with: asRenter ? c.owner.name : c.renter.name,
+          with: publicName(asRenter ? c.owner : c.renter),
           startedAt: iso(c.createdAt),
           messages: c.messages.map((m) =>
             m.kind === 'SYSTEM'
               ? { from: 'Yoyo', dealStep: m.event, deal: m.bookingId, at: iso(m.createdAt) }
               : {
-                  from: m.authorId === userId ? 'me' : (m.author?.name ?? ''),
+                  from: m.authorId === userId ? 'me' : m.author ? publicName(m.author) : '',
                   text: m.text,
                   at: iso(m.createdAt),
                 },

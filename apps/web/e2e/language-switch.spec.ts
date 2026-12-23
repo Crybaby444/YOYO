@@ -51,17 +51,39 @@ const languagePill = (page: Page, lang: Lang) =>
     .locator('[data-site-header]')
     .getByRole('button', { name: new RegExp(`^${LANGUAGES[lang].m.language.label}: `) });
 
-/** Opens the language menu and picks `to`. */
+/** Below the computer layout (lg, 1024px) the languages are links in the phone menu (owner). */
+const onPhone = (page: Page) => page.viewportSize()!.width < 1024;
+
+/** The phone bar's menu button in `lang`. */
+const phoneMenuButton = (page: Page, lang: Lang) =>
+  page
+    .locator('[data-site-header]')
+    .getByRole('button', { name: LANGUAGES[lang].m.header.openMenu, exact: true });
+
+/** Opens the language menu (on a phone: the phone menu) and picks `to`. */
 async function choose(page: Page, from: Lang, to: Lang) {
+  if (onPhone(page)) {
+    await phoneMenuButton(page, from).click();
+    await page
+      .locator('[data-phone-menu]')
+      .getByRole('navigation', { name: LANGUAGES[from].m.language.label })
+      .getByRole('link', { name: `${LANGUAGES[to].name}, ${to}` })
+      .click();
+    return;
+  }
   await languagePill(page, from).click();
   await page.locator('[data-site-header]').getByRole('menuitemradio', { name: LANGUAGES[to].name }).click();
 }
+
+/** Where the keyboard focus belongs after a switch: the pill, or on a phone the closed menu's button. */
+const switcher = (page: Page, lang: Lang) =>
+  onPhone(page) ? phoneMenuButton(page, lang) : languagePill(page, lang);
 
 async function expectPage(page: Page, lang: Lang, path: string) {
   const { prefix, m } = LANGUAGES[lang];
   await expect(page).toHaveURL(new RegExp(`^[^?]+//[^/]+${prefix}${path.replace(/[?]/g, '\\?')}$`));
   await expect(page.locator('html')).toHaveAttribute('lang', lang);
-  await expect(page.getByRole('heading', { level: 1, name: m.auth.login.title })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: m.auth.forgot.title })).toBeVisible();
   // The animation state is cleaned up once the transition ends.
   await expect(page.locator('html')).not.toHaveAttribute('data-language-switch');
 }
@@ -77,7 +99,7 @@ for (const width of [390, 1280]) {
       // takes ~3 s, so the default 30 s ran out on the last step (no hang: each switch completed).
       test.slow();
       await watchTransitions(page);
-      const path = '/login?next=%2Fsettings';
+      const path = '/forgot-password?next=%2Fsettings';
       await page.goto(path);
       await expectPage(page, 'en', path);
 
@@ -88,7 +110,7 @@ for (const width of [390, 1280]) {
           await expectPage(page, to, path);
           expect(await overflows(page)).toEqual([]);
           // The keyboard focus is back on the switcher, not lost on the page.
-          await expect(languagePill(page, to)).toBeFocused();
+          await expect(switcher(page, to)).toBeFocused();
           from = to;
         }
       }
@@ -98,7 +120,7 @@ for (const width of [390, 1280]) {
       // What the browser captured as "new" was already the new language every time.
       expect(captured.map(({ lang }) => lang)).toEqual([...ROUND, ...ROUND, ...ROUND]);
       expect(captured.map(({ h1 }) => h1)).toEqual(
-        [...ROUND, ...ROUND, ...ROUND].map((lang) => LANGUAGES[lang].m.auth.login.title),
+        [...ROUND, ...ROUND, ...ROUND].map((lang) => LANGUAGES[lang].m.auth.forgot.title),
       );
     });
   });
@@ -107,11 +129,11 @@ for (const width of [390, 1280]) {
 test('with reduced motion the language changes at once, without a transition', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await watchTransitions(page);
-  await page.goto('/login');
+  await page.goto('/forgot-password');
   await choose(page, 'en', 'lv');
-  await expectPage(page, 'lv', '/login');
+  await expectPage(page, 'lv', '/forgot-password');
   await choose(page, 'lv', 'en');
-  await expectPage(page, 'en', '/login');
+  await expectPage(page, 'en', '/forgot-password');
   expect((await transitions(page)).started).toBe(0);
 });
 
@@ -119,10 +141,10 @@ test('a browser without View Transitions switches at once and is never left half
   await page.addInitScript(() => {
     Reflect.deleteProperty(Document.prototype, 'startViewTransition');
   });
-  await page.goto('/ru/login?next=%2Fsettings');
+  await page.goto('/ru/forgot-password?next=%2Fsettings');
   expect(await page.evaluate(() => typeof document.startViewTransition)).toBe('undefined');
   await choose(page, 'ru', 'lv');
-  await expectPage(page, 'lv', '/login?next=%2Fsettings');
+  await expectPage(page, 'lv', '/forgot-password?next=%2Fsettings');
   await choose(page, 'lv', 'en');
-  await expectPage(page, 'en', '/login?next=%2Fsettings');
+  await expectPage(page, 'en', '/forgot-password?next=%2Fsettings');
 });

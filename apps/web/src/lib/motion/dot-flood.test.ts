@@ -26,6 +26,16 @@ describe('dotScale', () => {
     expect(dotScale(0, 0.2, 'reveal')).toBe(1);
     expect(dotScale(1, 0.2, 'reveal')).toBe(0);
   });
+
+  it('is one wave: the dot nearest the click is first to grow and first to go, the farthest last in both', () => {
+    const dots = dotGrid(400, 300, { x: 0, y: 0 }, () => 0);
+    const near = dots.reduce((a, b) => (a.delay < b.delay ? a : b));
+    const far = dots.reduce((a, b) => (a.delay > b.delay ? a : b));
+    for (const t of [0.3, 0.5, 0.7]) {
+      expect(dotScale(t, near.delay, 'cover')).toBeGreaterThanOrEqual(dotScale(t, far.delay, 'cover'));
+      expect(dotScale(t, near.delay, 'reveal')).toBeLessThanOrEqual(dotScale(t, far.delay, 'reveal'));
+    }
+  });
 });
 
 describe('shouldFlood', () => {
@@ -56,7 +66,7 @@ describe('sectionOf', () => {
     expect(sectionOf('/c/tools')).toBe('c');
     expect(sectionOf('/ru/c/instrumenty')).toBe('c');
     expect(sectionOf('/dashboard/favorites')).toBe('dashboard');
-    expect(sectionOf('/what-is-yoyo')).toBe('what-is-yoyo');
+    expect(sectionOf('/how-it-works')).toBe('how-it-works');
   });
 
   it('does not flood a move inside one part (tabs of My profile, categories of the catalog)', () => {

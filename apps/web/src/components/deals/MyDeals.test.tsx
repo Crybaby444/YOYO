@@ -55,7 +55,7 @@ describe('MyDeals', () => {
     expect(within(link).getByText('Awaiting payment')).toBeVisible();
     expect(within(link).getByText('Your turn')).toBeVisible();
     const other = screen.getByRole('link', { name: /Drill/ });
-    expect(within(other).getByText('Deposit frozen')).toBeVisible();
+    expect(within(other).getByText('Deposit held')).toBeVisible();
     expect(within(other).queryByText('Your turn')).toBeNull();
   });
 

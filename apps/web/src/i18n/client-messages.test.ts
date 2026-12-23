@@ -15,7 +15,7 @@ describe('clientMessages', () => {
   });
 
   it('keeps everything the shared interface needs on every page', () => {
-    for (const ns of ['header', 'nav', 'catalog', 'auth', 'errors', 'landing', 'footer', 'market'])
+    for (const ns of ['header', 'nav', 'catalog', 'auth', 'errors', 'footer', 'market'])
       expect(sent).toHaveProperty(ns);
   });
 });

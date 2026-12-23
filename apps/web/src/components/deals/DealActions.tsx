@@ -9,7 +9,9 @@ import { Field } from '@/components/ui/Field';
 import { TEXTAREA_CLASS } from '@/components/ui/inputs';
 import { useLocale } from 'next-intl';
 import { useToast } from '@/components/ui/Toast';
+import { formatShortDay } from '@/lib/deals/dates';
 import { useDealAction } from '@/lib/deals/queries';
+import { SERVICE_FACTS } from '@/lib/site';
 import { useSession } from '@/lib/session/SessionProvider';
 import { downloadContract } from './ContractCard';
 import { INPUT_CLASS } from '@/components/ui/inputs';
@@ -112,7 +114,12 @@ export function DealActions({ booking, onError }: { booking: BookingView; onErro
       setPhotoIds([]);
       setTried(false);
       // Say what just happened and what comes next, not a bare "Done" (owner, 2026-11-26: a positive path).
-      toast.show(td.has(`doneBy.${kind}`) ? td(`doneBy.${kind}`) : td('done'));
+      // The deadline it names comes from the deal (its last day) or the booking settings (the check window).
+      const values = {
+        lastDay: formatShortDay(booking.period.end, locale),
+        checkHours: SERVICE_FACTS.checkHours,
+      };
+      toast.show(td.has(`doneBy.${kind}`) ? td(`doneBy.${kind}`, values) : td('done'));
     } catch (error) {
       setOpen(null);
       onError(error);
@@ -197,7 +204,12 @@ export function DealActions({ booking, onError }: { booking: BookingView; onErro
                 locale={locale}
               />
             ) : textKind || open === 'REPORT_DAMAGE' ? (
-              <p>{t(`lead.${open as TextAction}`)}</p>
+              <p>
+                {/* A renter's cancellation follows the listing's policy; an owner's gives everything back. */}
+                {open === 'CANCEL' && booking.viewerRole === 'RENTER'
+                  ? t('lead.CANCEL_RENTER')
+                  : t(`lead.${open as TextAction}`)}
+              </p>
             ) : (
               <p>{t(`confirm.${open as 'WITHDRAW'}`)}</p>
             )}
@@ -289,7 +301,7 @@ function SignFields({
         onClick={() =>
           void downloadContract(booking.id, (['en', 'lv', 'ru'].includes(locale) ? locale : 'en') as 'en')
         }
-        className="self-start font-bold underline decoration-1 underline-offset-4"
+        className="self-start font-bold underline decoration-1 underline-offset-4 max-sm:-my-2.5 max-sm:min-h-11"
       >
         {t('read')}
       </button>

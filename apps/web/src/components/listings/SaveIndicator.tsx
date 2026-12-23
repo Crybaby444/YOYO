@@ -6,11 +6,11 @@ import type { SaveState } from '@/lib/listings/use-listing-draft';
 const DOT: Record<SaveState, string> = {
   idle: 'bg-ink/30',
   saving: 'bg-ink text-canvas animate-pulse',
-  saved: 'bg-[var(--glow)]',
+  saved: 'bg-ink',
   error: 'bg-[var(--danger)]',
   invalid: 'bg-[var(--danger)]',
   conflict: 'bg-[var(--danger)]',
-  readonly: 'bg-mist',
+  readonly: 'ring-ink/45 ring-1 ring-inset',
 };
 
 /** Where autosave stands, announced politely as it changes. */

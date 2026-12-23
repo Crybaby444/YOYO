@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { formatPeriod, plainDates } from './dates';
+import { formatDay, formatPeriod, oneStop, plainDates } from './dates';
+
+describe('oneStop', () => {
+  it('leaves one full stop where a date that ends with one ends a sentence', () => {
+    expect(oneStop('Отправлено 23 дек. 2026 г.. Модератор проверяет.')).toBe(
+      'Отправлено 23 дек. 2026 г. Модератор проверяет.',
+    );
+    expect(oneStop('vai 2027. gada 3. janv..')).toBe('vai 2027. gada 3. janv.');
+    expect(oneStop('Loading... done.')).toBe('Loading... done.');
+  });
+});
 
 describe('plainDates', () => {
   it('gives a range the same dash and spaces on the server and in the browser', () => {
@@ -19,5 +29,11 @@ describe('plainDates', () => {
         expect(formatPeriod(start, end, locale)).not.toMatch(/[—  ]/u);
       }
     }
+  });
+
+  it('writes the Latvian year one way: one day and several days of the same list both say "gada"', () => {
+    expect(formatPeriod('2026-12-23', '2026-12-23', 'lv')).toBe('2026. gada 23. dec.');
+    expect(formatPeriod('2026-12-23', '2026-12-24', 'lv')).toBe('2026. gada 23.–24. dec.');
+    expect(formatDay('2027-01-05', 'lv')).toBe('2027. gada 5. janv.');
   });
 });

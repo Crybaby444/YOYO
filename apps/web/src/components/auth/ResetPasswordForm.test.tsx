@@ -94,7 +94,10 @@ describe('ResetPasswordForm', () => {
 
     expect(await screen.findByRole('heading', { name: en.auth.reset.changed.title })).toBeVisible();
     expect(queryClient.getQueryData(['session', 'me'])).toBeNull(); // the API ended that session
-    expect(screen.getByRole('link', { name: en.auth.reset.signIn })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: en.auth.reset.signIn })).toHaveAttribute(
+      'href',
+      '/login/password',
+    );
     expect(replace).not.toHaveBeenCalled();
   });
 

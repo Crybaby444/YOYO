@@ -75,7 +75,7 @@ export function StatusBanner() {
       {listing ? (
         <ListingActions listing={listing} perform={perform} />
       ) : (
-        <div aria-hidden="true" className="min-h-10" />
+        <div aria-hidden="true" className="min-h-10 max-sm:hidden" />
       )}
     </section>
   );

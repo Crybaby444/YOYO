@@ -3,6 +3,8 @@ import { parseCatalogParams } from './catalog/params';
 import {
   breadcrumbJsonLd,
   alternates,
+  catalogIndexMetadata,
+  previewMetadata,
   categoryAlternates,
   categorySeo,
   classifyPath,
@@ -216,16 +218,95 @@ describe('pageMetadata', () => {
     expect(en.openGraph?.images).toEqual([{ ...image, url: 'https://yoyo.rent/opengraph-image' }]);
   });
 
+  it('does not add the brand twice to a title that already names Yoyo', () => {
+    const meta = pageMetadata({
+      locale: 'en',
+      path: '/faq',
+      title: 'Questions about renting and lending on Yoyo',
+      description: 'd',
+      siteUrl: 'https://yoyo.rent',
+    });
+    expect(meta.title).toBe('Questions about renting and lending on Yoyo');
+  });
+
   it('keeps a title that already names the brand (the home page) as it is', () => {
     const meta = pageMetadata({
       locale: 'en',
       path: '/',
-      title: 'Yoyo — rent things from people nearby',
+      title: 'Yoyo — rent things from people by the day',
       description: 'd',
       siteUrl: 'https://yoyo.rent',
       brand: false,
     });
-    expect(meta.title).toBe('Yoyo — rent things from people nearby');
+    expect(meta.title).toBe('Yoyo — rent things from people by the day');
+  });
+});
+
+describe('catalogIndexMetadata (S2: /c had no hreflang)', () => {
+  it('gives the catalog its canonical and every language plus x-default, indexed', () => {
+    const meta = catalogIndexMetadata({
+      locale: 'lv',
+      title: 'Lietu noma Baltijā: visas kategorijas',
+      description: 'd',
+      siteUrl: 'https://yoyo.rent',
+    });
+    expect(meta.alternates).toEqual({
+      canonical: 'https://yoyo.rent/lv/c',
+      languages: {
+        en: 'https://yoyo.rent/c',
+        lv: 'https://yoyo.rent/lv/c',
+        ru: 'https://yoyo.rent/ru/c',
+        'x-default': 'https://yoyo.rent/c',
+      },
+    });
+    expect(meta.robots).toEqual({ index: true, follow: true });
+    expect(meta.title).toBe('Lietu noma Baltijā: visas kategorijas · Yoyo');
+    expect(meta.description).toBe('d');
+  });
+});
+
+describe('previewMetadata (category link previews had no image, url or type)', () => {
+  it('gives Open Graph and the Twitter card the language’s image, the canonical address and the type', () => {
+    const meta = previewMetadata({
+      locale: 'lv',
+      canonical: '/lv/c/instrumenti',
+      title: 'Instrumentu noma Baltijā',
+      description: 'd',
+      siteUrl: 'https://yoyo.rent',
+    });
+    expect(meta.openGraph).toEqual({
+      type: 'website',
+      siteName: 'Yoyo',
+      locale: 'lv_LV',
+      url: 'https://yoyo.rent/lv/c/instrumenti',
+      title: 'Instrumentu noma Baltijā',
+      description: 'd',
+      images: [
+        {
+          url: 'https://yoyo.rent/lv/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: 'Instrumentu noma Baltijā',
+        },
+      ],
+    });
+    expect(meta.twitter).toEqual({
+      card: 'summary_large_image',
+      title: 'Instrumentu noma Baltijā',
+      description: 'd',
+      images: ['https://yoyo.rent/lv/opengraph-image'],
+    });
+  });
+
+  it('keeps a page number in the canonical url', () => {
+    const meta = previewMetadata({
+      locale: 'en',
+      canonical: '/c/tools?page=2',
+      title: 't',
+      description: 'd',
+      siteUrl: 'https://yoyo.rent',
+    });
+    expect((meta.openGraph as { url: string }).url).toBe('https://yoyo.rent/c/tools?page=2');
   });
 });
 

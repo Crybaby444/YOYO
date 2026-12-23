@@ -1,6 +1,5 @@
 /**
- * Checks that grow with what is at stake (audit 2026-11-16, D4; Fat Llama asks for more as the item's value
- * grows). A deal is high-value from a €300 deposit or €500 of rent; then the renter must have confirmed
+ * Checks that grow with what is at stake (audit 2026-11-16, D4). A deal is high-value from a €300 deposit or €500 of rent; then the renter must have confirmed
  * both their phone and who they are, whatever the site-wide identity setting says.
  */
 export const HIGH_VALUE = { depositCents: 30_000, rentCents: 50_000 } as const;

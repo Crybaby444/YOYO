@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { WEB_URL } from '../playwright.config';
 import en from '../messages/en.json' with { type: 'json' };
 import { asOwnVisitor } from './support/accounts';
 import { publishListing, uniqueWord, type Published } from './support/catalog';
@@ -51,6 +52,14 @@ test.describe('item pages', () => {
       const product = blocks.find((d) => d['@type'] === 'Product') ?? {};
       expect(product).toMatchObject({ '@type': 'Product', name: latvian.title, url: `${SITE}/lv${path}` });
       expect(product.offers).toMatchObject({ '@type': 'Offer', priceCurrency: 'EUR', price: '15.00' });
+      // S6: Google needs absolute image addresses.
+      expect(product.image?.length).toBeGreaterThan(0);
+      for (const image of product.image) expect(image).toMatch(/^https?:\/\//);
+      // §4.5: the description leads with the price a day, the deposit and the place.
+      const description = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      expect(description.startsWith(`${latvian.title}: `)).toBe(true);
+      expect(description).toMatch(/15/);
+      expect(description.length).toBeLessThanOrEqual(160);
     }
   });
 
@@ -61,7 +70,7 @@ test.describe('item pages', () => {
     for (const wrong of [`/ru/listings/${latvian.id}-old-title`, `/ru/listings/${latvian.id}`]) {
       const response = await request.get(wrong, { maxRedirects: 0 });
       expect(response.status(), wrong).toBe(301);
-      expect(new URL(response.headers()['location']!, 'http://localhost:3000').pathname).toBe(right);
+      expect(new URL(response.headers()['location']!, WEB_URL).pathname).toBe(right);
     }
   });
 
@@ -106,9 +115,7 @@ test.describe('category pages', () => {
 
     const foreign = await request.get('/lv/c/tools', { maxRedirects: 0 });
     expect([307, 308, 301]).toContain(foreign.status());
-    expect(new URL(foreign.headers()['location']!, 'http://localhost:3000').pathname).toBe(
-      '/lv/c/instrumenti',
-    );
+    expect(new URL(foreign.headers()['location']!, WEB_URL).pathname).toBe('/lv/c/instrumenti');
   });
 
   test('with 3 items it is indexed; fewer, it is noindex but followed', async ({ page }) => {
@@ -147,6 +154,9 @@ test('a profile under any language points at the English one, with no hreflang',
   expect(await canonical(page)).toBe(`${SITE}/u/${latvian.ownerId}`);
   expect(await hreflangs(page)).toBe(0);
   expect(response?.headers()['link'] ?? '').not.toContain('hreflang');
+  // §4.6: the title names the person and says what the page is for; it names Yoyo once.
+  await expect(page).toHaveTitle(/: lietas nomai Yoyo$/);
+  expect(await page.locator('meta[name="description"]').getAttribute('content')).toMatch(/iznomā Yoyo/);
 });
 
 test('the sitemaps list canonical item addresses and only categories with 3 items', async ({ request }) => {

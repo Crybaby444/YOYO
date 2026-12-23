@@ -1,4 +1,4 @@
-import { shouldAnimateThemeChange } from '@/components/theme/switch-theme';
+import { shouldAnimateViewTransition } from '@/components/motion/view-transition';
 
 /**
  * The language switch is a quiet cross-fade (globals.css, `html[data-language-switch]`, 440 ms in
@@ -9,8 +9,8 @@ import { shouldAnimateThemeChange } from '@/components/theme/switch-theme';
  * that part is off the screen.
  */
 
-/** Same rule as the theme switch: only when motion is welcome and the browser has View Transitions. */
-export const shouldAnimateLanguageChange = shouldAnimateThemeChange;
+/** Only when motion is welcome and the browser has View Transitions. */
+export const shouldAnimateLanguageChange = shouldAnimateViewTransition;
 
 /** Longest wait for the new page before the switch stops waiting (the browser's own limit is ~4 s). */
 const NEW_PAGE_TIMEOUT_MS = 3000;

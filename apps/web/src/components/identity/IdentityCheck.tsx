@@ -1,12 +1,14 @@
 'use client';
 
 import { IDENTITY_DOCUMENTS, type IdentityDocument } from '@yoyo/shared';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { ChoicePills } from '@/components/ui/ChoicePills';
 import { Button } from '@/components/ui/Button';
+import { formatDay, oneStop } from '@/lib/deals/dates';
 import { useIdentityState, useSubmitIdentity } from '@/lib/identity/queries';
 import { UnreadablePhotoError } from '@/lib/identity/shrink';
+import { todayIn } from '@/lib/listings/calendar';
 import { ApiError } from '@/lib/session/api-error';
 
 /** One photo: a tile you tap to pick or take it; the picture shows in its place. */
@@ -39,7 +41,7 @@ function PhotoTile({
     <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
-        className={`rounded-media ease-yoyo relative grid aspect-[4/3] cursor-pointer place-items-center overflow-hidden border-[1.5px] border-dashed transition-colors focus-within:outline-2 focus-within:outline-offset-2 ${error ? 'border-[var(--danger)]' : 'border-ink/30 hover:border-ink'}`}
+        className={`rounded-media ease-yoyo relative grid aspect-[4/3] ${file ? '' : 'max-sm:aspect-[2/1]'} cursor-pointer place-items-center overflow-hidden border-[1.5px] border-dashed transition-colors focus-within:outline-2 focus-within:outline-offset-2 ${error ? 'border-[var(--danger)]' : 'border-ink/30 hover:border-ink'}`}
       >
         {file && url ? (
           // eslint-disable-next-line @next/next/no-img-element -- a local preview (object URL)
@@ -84,13 +86,13 @@ function PhotoTile({
   );
 }
 
-/** A sent check or a confirmed identity: one quiet row, the mark in the blue and the sentence beside it. */
+/** A sent check or a confirmed identity: one quiet row, the mark in the accent and the sentence beside it. */
 function StatusRow({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <p role="status" className="m-0 flex items-center gap-4 text-base leading-relaxed sm:text-lg">
       <span
         aria-hidden="true"
-        className="bg-accent-soft text-accent grid size-12 shrink-0 place-items-center rounded-full"
+        className="bg-canvas text-ink ring-ink grid size-12 shrink-0 place-items-center rounded-full ring-[1.5px]"
       >
         <svg
           viewBox="0 0 24 24"
@@ -117,7 +119,9 @@ function StatusRow({ icon, children }: { icon: React.ReactNode; children: React.
  */
 export function IdentityCheck() {
   const t = useTranslations('identityCheck');
-  const format = useFormatter();
+  const locale = useLocale();
+  /** The day of a moment, in Riga, as every other date of the site is written. */
+  const day = (iso: string | null) => (iso ? formatDay(todayIn('Europe/Riga', new Date(iso)), locale) : '');
   const state = useIdentityState();
   const submit = useSubmitIdentity();
   const [documentType, setDocumentType] = useState<IdentityDocument | null>(null);
@@ -126,7 +130,7 @@ export function IdentityCheck() {
   const [consent, setConsent] = useState(false);
   const [tried, setTried] = useState(false);
 
-  if (state.isPending) return <div aria-busy="true" className="bg-mist rounded-media h-40" />;
+  if (state.isPending) return <div aria-busy="true" className="bg-ink/10 rounded-media h-40" />;
   if (state.isError) {
     return (
       <Button variant="ghost" onClick={() => void state.refetch()}>
@@ -140,7 +144,7 @@ export function IdentityCheck() {
     return (
       <StatusRow icon={<path d="M9 12l2 2 4-4M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />}>
         {t('verified', {
-          date: decidedAt ? format.dateTime(new Date(decidedAt), { dateStyle: 'medium' }) : '',
+          date: day(decidedAt),
         })}
       </StatusRow>
     );
@@ -155,9 +159,7 @@ export function IdentityCheck() {
           </>
         }
       >
-        {t('pending', {
-          date: submittedAt ? format.dateTime(new Date(submittedAt), { dateStyle: 'medium' }) : '',
-        })}
+        {oneStop(t('pending', { date: day(submittedAt) }))}
       </StatusRow>
     );
   }
@@ -189,7 +191,8 @@ export function IdentityCheck() {
         <div className="flex flex-col gap-6 @4xl:col-start-1 @4xl:row-start-1">
           {status === 'REJECTED' && reason && (
             <p role="alert" className="rounded-media border border-[var(--danger)] p-4 leading-relaxed">
-              {t('rejected', { reason })}
+              {/* The sentence brings its own full stop. */}
+              {t('rejected', { reason: reason.trim().replace(/\.$/, '') })}
             </p>
           )}
           <ul className="m-0 grid list-none gap-2 p-0 text-base leading-relaxed">

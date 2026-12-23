@@ -1,13 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import en from '../messages/site/en.json' with { type: 'json' };
-import { overflows } from './support/layout';
+import { animationsDone, overflows } from './support/layout';
 
 /**
- * The landing and service pages, everywhere they are read: three languages, both themes, the smallest
+ * The landing and service pages, everywhere they are read: three languages, the one light theme, the smallest
  * phones and a desktop. Nothing sticks out, axe finds nothing serious, the console stays clean.
  */
-const PAGES = ['/', '/what-is-yoyo', '/faq', '/terms', '/privacy', '/cookies'];
+const PAGES = ['/', '/how-it-works', '/faq', '/terms', '/privacy', '/cookies'];
 const PREFIXES = ['', '/lv', '/ru'];
 const at = (prefix: string, path: string) => (path === '/' ? prefix || '/' : `${prefix}${path}`);
 
@@ -19,61 +19,53 @@ function watchConsole(page: Page): string[] {
 }
 
 async function seriousAxe(page: Page): Promise<string[]> {
+  await animationsDone(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target.join(' ')}`);
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  for (const width of [320, 390]) {
-    test.describe(`${theme} theme at ${width}px`, () => {
-      test.use({ viewport: { width, height: 800 } });
-      test.beforeEach(async ({ context, baseURL }) => {
-        await context.addCookies([{ name: 'yoyo-theme', value: theme, url: baseURL! }]);
-      });
+for (const width of [320, 390]) {
+  test.describe(`at ${width}px`, () => {
+    test.use({ viewport: { width, height: 800 } });
 
-      for (const path of PAGES) {
-        test(`${path} in every language: fits, no serious a11y issues, no console errors`, async ({
-          page,
-        }) => {
-          const errors = watchConsole(page);
-          for (const prefix of PREFIXES) {
-            await test.step(at(prefix, path), async () => {
-              await page.goto(at(prefix, path));
-              await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-              await page.waitForLoadState('networkidle');
-              expect.soft(await overflows(page), `overflow on ${at(prefix, path)}`).toEqual([]);
-              expect.soft(await seriousAxe(page), `axe on ${at(prefix, path)}`).toEqual([]);
-            });
-          }
-          expect(errors).toEqual([]);
-        });
-      }
-    });
-  }
-
-  test(`desktop (1440px), ${theme}: every page fits and passes axe`, async ({ page, context, baseURL }) => {
-    // Every page, each with an axe pass; What is Yoyo and the home grew (2026-11-16).
-    test.setTimeout(90_000);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await context.addCookies([{ name: 'yoyo-theme', value: theme, url: baseURL! }]);
-    const errors = watchConsole(page);
     for (const path of PAGES) {
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
-      expect.soft(await overflows(page), path).toEqual([]);
-      expect.soft(await seriousAxe(page), path).toEqual([]);
+      test(`${path} in every language: fits, no serious a11y issues, no console errors`, async ({ page }) => {
+        const errors = watchConsole(page);
+        for (const prefix of PREFIXES) {
+          await test.step(at(prefix, path), async () => {
+            await page.goto(at(prefix, path));
+            await page.waitForLoadState('networkidle');
+            expect.soft(await overflows(page), `overflow on ${at(prefix, path)}`).toEqual([]);
+            expect.soft(await seriousAxe(page), `axe on ${at(prefix, path)}`).toEqual([]);
+          });
+        }
+        expect(errors).toEqual([]);
+      });
     }
-    expect(errors).toEqual([]);
   });
 }
+
+test('desktop (1440px): every page fits and passes axe', async ({ page }) => {
+  // Every page, each with an axe pass; What is Yoyo and the home grew (2026-11-16).
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors = watchConsole(page);
+  for (const path of PAGES) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    expect.soft(await overflows(page), path).toEqual([]);
+    expect.soft(await seriousAxe(page), path).toEqual([]);
+  }
+  expect(errors).toEqual([]);
+});
 
 test.describe('reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('nothing moves on the landing page, even after scrolling to the end', async ({ page }) => {
-    await page.goto('/what-is-yoyo');
+  test('nothing moves on the home, even after scrolling to the end', async ({ page }) => {
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(300);
@@ -123,9 +115,7 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
 ]) {
-  test(`the landing page does not shift while it loads and scrolls (${viewport.width}px)`, async ({
-    page,
-  }) => {
+  test(`the home does not shift while it loads and scrolls (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(() => {
       (window as unknown as { __cls: number }).__cls = 0;
@@ -138,7 +128,7 @@ for (const viewport of [
         }
       }).observe({ type: 'layout-shift', buffered: true });
     });
-    await page.goto('/what-is-yoyo');
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
     for (let y = 0; y < 12; y += 1) {
       await page.mouse.wheel(0, 700);

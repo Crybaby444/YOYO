@@ -44,6 +44,23 @@ describe('Stars', () => {
   });
 });
 
+describe('Stars fill', () => {
+  it('fills to the decimal: 4.8 is four whole stars and four fifths of the fifth', () => {
+    const { container } = renderWithIntl(<Stars value={4.8} />);
+    expect(container.querySelectorAll('path[fill="currentColor"]')).toHaveLength(5);
+    const parts = container.querySelectorAll('clipPath rect');
+    expect(parts).toHaveLength(1);
+    // The star spans 3.2 to 20.8 of its box: 3.2 + 17.6 × 0.8.
+    expect(Number(parts[0]!.getAttribute('width'))).toBeCloseTo(17.28, 2);
+  });
+
+  it('a whole score has no part of a star', () => {
+    const { container } = renderWithIntl(<Stars value={4} />);
+    expect(container.querySelectorAll('path[fill="currentColor"]')).toHaveLength(4);
+    expect(container.querySelector('clipPath')).toBeNull();
+  });
+});
+
 describe('StarInput', () => {
   it('is a group of five radio buttons named by their count', async () => {
     const user = userEvent.setup();
@@ -66,6 +83,18 @@ describe('ReviewList', () => {
     expect(item).toHaveTextContent(r.role.RENTER);
     expect(within(item).getByRole('img', { name: '4 of 5' })).toBeInTheDocument();
     expect(item).toHaveTextContent('Easy hand-over, exactly as shown.');
+  });
+
+  it('names the item and leads to it; on the item’s own page shows its stars instead', () => {
+    const { unmount } = renderWithIntl(<ReviewList reviews={[review()]} />);
+    expect(screen.getByRole('link', { name: 'Cordless drill' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/listings/cm1'),
+    );
+    unmount();
+    renderWithIntl(<ReviewList reviews={[review(), review({ id: 'rv2', listing: null })]} showItem />);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getAllByRole('img', { name: '5 of 5' })).toHaveLength(2);
   });
 });
 

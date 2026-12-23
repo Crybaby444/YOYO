@@ -1,4 +1,5 @@
 import { createZodDto as zodDto } from 'nestjs-zod';
+import type { User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   Body,
@@ -24,6 +25,8 @@ import {
   DEFAULT_LOCALE,
   isLocale,
   RefreshRequestSchema,
+  type EmailChanged,
+  type EmailCodeVerifyResponse,
   type OAuthErrorCode,
   type ProvidersResponse,
   type PublicUser,
@@ -36,7 +39,7 @@ import {
 } from '@yoyo/shared';
 import type { Request, Response } from 'express';
 import { ZodResponse } from 'nestjs-zod';
-import { AppError } from '../common/app-error';
+import { AppError, RateLimitedError } from '../common/app-error';
 import { ApiErrors } from '../common/api-errors';
 import { parseOptionalBody } from '../common/parse-body';
 import { RateLimiter } from '../common/rate-limiter';
@@ -45,6 +48,11 @@ import { clientIp, sessionMeta } from '../common/request-meta';
 import { ENV, type Env } from '../config/env';
 import { SMS_PROVIDER, type SmsProvider } from '../sms/sms.provider';
 import {
+  EmailChangedDto,
+  EmailCodeRegisterRequestDto,
+  EmailCodeRequestDto,
+  EmailCodeVerifyRequestDto,
+  EmailCodeVerifyResponseDto,
   EmailTokenDto,
   ForgotPasswordDto,
   GoogleCallbackQueryDto,
@@ -64,9 +72,12 @@ import {
   appleCookieOptions,
   type AppleAttempt,
 } from './apple-oauth.service';
+import { AccountMailLimit } from './account-mail-limit';
 import { AuthGuard } from './auth.guard';
 import { AuthService, localeFromPath } from './auth.service';
 import { clearAuthCookies, DEVICE_COOKIE, REFRESH_COOKIE, setAuthCookies, setDeviceCookie } from './cookies';
+import { EmailChangeService } from './email-change.service';
+import { EmailCodeService } from './email-code.service';
 import { DeviceCookieService, type Device } from './device-cookie.service';
 import {
   GoogleOAuthService,
@@ -95,6 +106,8 @@ function splitLocalePrefix(returnTo: string): { prefix: string; path: string } {
   const rest = returnTo.slice(locale.length + 1);
   return { prefix: `/${locale}`, path: rest.startsWith('/') ? rest : `/${rest}` };
 }
+/** The account changed between the code and the session (another password, another owner). */
+const startAgain = () => new AppError('TOKEN_EXPIRED', 410, 'This account changed a moment ago; start again');
 const googleDisabled = () =>
   new AppError('AUTH_PROVIDER_DISABLED', 404, 'Sign-in with Google is not available');
 
@@ -108,9 +121,12 @@ export class AuthController {
 
   constructor(
     private readonly auth: AuthService,
+    private readonly emailChanges: EmailChangeService,
+    private readonly emailCodes: EmailCodeService,
     private readonly google: GoogleOAuthService,
     private readonly apple: AppleOAuthService,
     private readonly limiter: RateLimiter,
+    private readonly mailLimit: AccountMailLimit,
     private readonly devices: DeviceCookieService,
     private readonly prisma: PrismaService,
     @Inject(ENV)
@@ -126,17 +142,33 @@ export class AuthController {
   }
 
   /** The device cookie this browser sent, if it is valid and belongs to the account with `email`. */
-  private async knownDevice(req: Request, email: string): Promise<Device | null> {
+  private async knownDevice(
+    req: Request,
+    email: string,
+    options?: { confirmed: boolean },
+  ): Promise<Device | null> {
     const device = await this.devices.read(readCookie(req, DEVICE_COOKIE));
     if (!device) return null;
-    return (await this.auth.accountIdFor(email)) === device.userId ? device : null;
+    return (await this.auth.knows(device, email, options)) ? device : null;
   }
 
   /** (Re)sets the device cookie after a successful sign-in, keeping the device id of this account. */
-  private async rememberDevice(req: Request, res: Response, userId: string): Promise<void> {
+  private async rememberDevice(req: Request, res: Response, user: User): Promise<void> {
     const previous = await this.devices.read(readCookie(req, DEVICE_COOKIE));
-    const deviceId = previous?.userId === userId ? previous.deviceId : undefined;
-    setDeviceCookie(res, await this.devices.issue(userId, deviceId), this.secureCookies);
+    const deviceId = previous?.userId === user.id ? previous.deviceId : undefined;
+    setDeviceCookie(res, await this.devices.issue(user, deviceId), this.secureCookies);
+  }
+
+  /**
+   * A browser that already has a device cookie of this account gets a new one. Confirming an email makes the
+   * older ones unknown (AuthService.knows), a stranger's and the person's own alike; theirs comes back with the
+   * link they open (a reset link confirms the email too), or, if they open it on another device, when this one
+   * renews its session.
+   */
+  private async renewDevice(req: Request, res: Response, user: User): Promise<void> {
+    const device = await this.devices.read(readCookie(req, DEVICE_COOKIE));
+    if (device?.userId === user.id)
+      setDeviceCookie(res, await this.devices.issue(user, device.deviceId), this.secureCookies);
   }
 
   /** Is this username free? (the registration and profile forms ask as you type) */
@@ -337,27 +369,126 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<UserResponse> {
     this.limiter.hit(RATE_LIMITS.register(clientIp(req), this.env.REGISTRATION_HOURLY_CAP));
+    // The confirmation link. When the day's mail is used up, the account is made without it.
+    this.mailLimit.take(clientIp(req), 'verify-email');
     const { user, session } = await this.auth.register(body, sessionMeta(req));
     setAuthCookies(res, session, this.secureCookies);
-    await this.rememberDevice(req, res, user.id);
+    await this.rememberDevice(req, res, user);
+    return { user: toPublicUser(user) };
+  }
+
+  /**
+   * Step 1 of the email-code sign-in: a 6-digit code to the address. The same 202 for addresses with
+   * and without an account; asking again sends a new code (1 a minute, 5 an hour, 10 a day per address; a
+   * browser that signed in to the account before has its own count, if the account's email is confirmed). All
+   * count for the network address: a stranger's own accounts have known browsers too. 503 when the day's mail
+   * is used up.
+   */
+  @Post('email-code')
+  @HttpCode(202)
+  @ApiAcceptedResponse({
+    description: 'A code is on its way (the same answer whether or not an account exists)',
+  })
+  @ApiErrors(400, 403, 429, 503)
+  async sendEmailCode(@Body() body: EmailCodeRequestDto, @Req() req: Request): Promise<void> {
+    const device = await this.knownDevice(req, body.email, { confirmed: true });
+    this.limiter.hit(
+      device
+        ? RATE_LIMITS.emailCodeSendFromDevice(device.userId)
+        : RATE_LIMITS.emailCodeSend(clientIp(req), body.email),
+    );
+    await this.emailCodes.send(body.email, body.locale, { ip: clientIp(req), known: device !== null });
+  }
+
+  /**
+   * Step 2: the code. An account is signed in (session cookies); a new address gets a ticket for step 3.
+   * 400 AUTH_CODE_INVALID (`details.attemptsLeft`) for a wrong code, 410 once it is dead, 401
+   * AUTH_CODE_REQUIRED / AUTH_CODE_INVALID for the authenticator code of two-step sign-in.
+   */
+  @Post('email-code/verify')
+  @ZodResponse({
+    status: 200,
+    type: EmailCodeVerifyResponseDto,
+    description: 'Signed in (session cookies), or a ticket to create the account with',
+  })
+  @ApiErrors(400, 401, 403, 410, 429)
+  async verifyEmailCode(
+    @Body() body: EmailCodeVerifyRequestDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<EmailCodeVerifyResponse> {
+    this.limiter.hit(RATE_LIMITS.emailCodeVerify(clientIp(req)));
+    const result = await this.emailCodes.verify(body.email, body.code, body.totp);
+    if (result.status === 'new')
+      return { status: 'new', ticket: result.ticket, expiresAt: result.expiresAt.toISOString() };
+    setAuthCookies(
+      res,
+      await this.auth.startSession(result.user, sessionMeta(req), startAgain),
+      this.secureCookies,
+    );
+    await this.rememberDevice(req, res, result.user);
+    return { status: 'signed-in', user: toPublicUser(result.user) };
+  }
+
+  /** Step 3: the ticket, the full name and the two ticks → the account, confirmed and signed in. */
+  @Post('email-code/register')
+  @ZodResponse({
+    status: 201,
+    type: UserResponseDto,
+    description: 'Account created with a confirmed email and signed in (session cookies)',
+  })
+  @ApiErrors(400, 403, 409, 410, 429)
+  async registerWithEmailCode(
+    @Body() body: EmailCodeRegisterRequestDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserResponse> {
+    this.limiter.hit(RATE_LIMITS.register(clientIp(req), this.env.REGISTRATION_HOURLY_CAP));
+    const user = await this.emailCodes.register(body);
+    setAuthCookies(res, await this.auth.startSession(user, sessionMeta(req), startAgain), this.secureCookies);
+    await this.rememberDevice(req, res, user);
     return { user: toPublicUser(user) };
   }
 
   @Post('verify-email')
   @ZodResponse({ status: 200, type: UserResponseDto, description: 'Email confirmed' })
   @ApiErrors(400, 403, 410)
-  async verifyEmail(@Body() body: EmailTokenDto): Promise<UserResponse> {
-    return { user: toPublicUser(await this.auth.verifyEmail(body.token)) };
+  async verifyEmail(
+    @Body() body: EmailTokenDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserResponse> {
+    const user = await this.auth.verifyEmail(body.token);
+    await this.renewDevice(req, res, user);
+    return { user: toPublicUser(user) };
+  }
+
+  /** Opened from the new mailbox, often in another browser than the one that asked: no sign-in needed. */
+  @Post('confirm-email-change')
+  @ZodResponse({
+    status: 200,
+    type: EmailChangedDto,
+    description: 'The account now has the new email; every session but the one that asked ended',
+  })
+  @ApiErrors(400, 403, 409, 410)
+  async confirmEmailChange(
+    @Body() body: EmailTokenDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<EmailChanged> {
+    const user = await this.emailChanges.confirm(body.token);
+    await this.renewDevice(req, res, user);
+    return { email: user.email };
   }
 
   @Post('resend-verification')
   @HttpCode(202)
   @UseGuards(AuthGuard)
   @ApiAcceptedResponse({ description: 'A new confirmation link is on its way (none if already confirmed)' })
-  @ApiErrors(401, 403, 429)
-  async resendVerification(@CurrentUser() user: PublicUser): Promise<void> {
+  @ApiErrors(401, 403, 429, 503)
+  async resendVerification(@CurrentUser() user: PublicUser, @Req() req: Request): Promise<void> {
     this.limiter.hit(RATE_LIMITS.resendVerification(user.id));
-    await this.auth.resendVerification(user.id);
+    await this.auth.resendVerification(user.id, clientIp(req));
   }
 
   @Post('forgot-password')
@@ -365,10 +496,10 @@ export class AuthController {
   @ApiAcceptedResponse({
     description: 'If the account exists, a reset link is on its way (same answer either way)',
   })
-  @ApiErrors(400, 403, 429)
+  @ApiErrors(400, 403, 429, 503)
   async forgotPassword(@Body() body: ForgotPasswordDto, @Req() req: Request): Promise<void> {
     this.limiter.hit(RATE_LIMITS.forgotPassword(clientIp(req), body.email));
-    await this.auth.forgotPassword(body.email);
+    await this.auth.forgotPassword(body.email, clientIp(req));
   }
 
   @Post('reset-password')
@@ -376,10 +507,12 @@ export class AuthController {
   @ApiErrors(400, 403, 410)
   async resetPassword(
     @Body() body: ResetPasswordDto,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<UserResponse> {
     const user = await this.auth.resetPassword(body.token, body.password);
     clearAuthCookies(res, this.secureCookies); // whatever session this browser had is gone now
+    await this.renewDevice(req, res, user);
     return { user: toPublicUser(user) };
   }
 
@@ -399,7 +532,7 @@ export class AuthController {
     );
     const { user, session } = await this.auth.login(body, sessionMeta(req));
     setAuthCookies(res, session, this.secureCookies);
-    await this.rememberDevice(req, res, user.id);
+    await this.rememberDevice(req, res, user);
     return { user: toPublicUser(user) };
   }
 
@@ -414,7 +547,7 @@ export class AuthController {
     type: RefreshResponseDto,
     description: 'New session tokens (cookies; body for apps)',
   })
-  @ApiErrors(400, 401, 403)
+  @ApiErrors(400, 401, 403, 429)
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<RefreshResponse> {
     const body = parseOptionalBody(RefreshRequestSchema, req.body);
     const presented = body.refreshToken ?? refreshCookie(req);
@@ -422,11 +555,13 @@ export class AuthController {
       if (!presented) throw new AppError('AUTH_UNAUTHENTICATED', 401);
       const { user, session } = await this.auth.refresh(presented, sessionMeta(req));
       setAuthCookies(res, session, this.secureCookies);
+      await this.renewDevice(req, res, user);
       const forApp = body.refreshToken !== undefined || req.get('authorization') !== undefined;
       return forApp ? { user: toPublicUser(user), ...session } : { user: toPublicUser(user) };
     } catch (error) {
-      // A dead session must not linger in the browser; a passing server error must not sign anyone out.
-      if (error instanceof AppError) clearAuthCookies(res, this.secureCookies);
+      // A dead session must not linger in the browser; a passing server error or a limit must not sign anyone out.
+      if (error instanceof AppError && !(error instanceof RateLimitedError))
+        clearAuthCookies(res, this.secureCookies);
       throw error;
     }
   }

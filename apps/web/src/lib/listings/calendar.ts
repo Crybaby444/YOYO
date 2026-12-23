@@ -63,6 +63,17 @@ export function weekStartFor(locale: string): 0 | 1 {
   }
 }
 
+/** Latvian days as calendars print them: cut to two letters, Monday and Friday would both be "Pi". */
+const LV_DAYS = ['Sv', 'Pr', 'Ot', 'Tr', 'Ce', 'Pk', 'Se'];
+
+/** The two letters over a calendar's column, for the weekday of `day`: Mo, Pr, пн. */
+export function weekdayName(locale: string, day: string): string {
+  if (locale.startsWith('lv')) return LV_DAYS[weekday(day)]!;
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
+    .format(utcDate(day))
+    .slice(0, 2);
+}
+
 export function isUnavailable(periods: DatePeriod[], day: string): boolean {
   return periods.some((period) => period.start <= day && day <= period.end);
 }

@@ -20,7 +20,7 @@ test.describe('sign-up', () => {
     page,
   }) => {
     const email = uniqueEmail();
-    await page.goto('/register?next=/styleguide');
+    await page.goto('/register/password?next=/styleguide');
 
     await page.getByLabel(en.auth.fields.fullName).fill('Anna Bērziņa');
     await page.getByLabel(en.auth.fields.username).fill(`anna${Date.now().toString(36)}`);
@@ -47,7 +47,7 @@ test.describe('sign-in', () => {
       const { email, password } = await registerByApi(page.request);
       await context.clearCookies();
 
-      await page.goto(`/login?next=${encodeURIComponent(next)}`);
+      await page.goto(`/login/password?next=${encodeURIComponent(next)}`);
       await signInWithForm(page, email, password, en.auth.login.submit);
 
       await expect(page).toHaveURL(`${baseURL}/`);
@@ -59,7 +59,7 @@ test.describe('sign-in', () => {
     const { email, password } = await registerByApi(page.request);
     await context.clearCookies();
 
-    await page.goto('/lv/login?next=%2Fstyleguide');
+    await page.goto('/lv/login/password?next=%2Fstyleguide');
     await signInWithForm(page, email, password, 'Pieteikties');
 
     await expect(page).toHaveURL(/\/lv\/styleguide$/);
@@ -69,7 +69,7 @@ test.describe('sign-in', () => {
   test('a wrong password and an unknown email give the same answer', async ({ page, context }) => {
     const { email } = await registerByApi(page.request);
     await context.clearCookies();
-    await page.goto('/login');
+    await page.goto('/login/password');
 
     await signInWithForm(page, email, 'not my password', en.auth.login.submit);
     await expect(formError(page)).toHaveText(en.errors.AUTH_INVALID_CREDENTIALS);
@@ -107,9 +107,12 @@ test.describe('email confirmation', () => {
   }) => {
     const { email } = await registerByApi(page.request);
     const link = linkFrom(await latestTo(email), '/verify-email');
-    // The profile's first steps ask for it, with a way to send the email again.
+    // The profile's first steps ask for it (the strip opens the list), with a way to send the email again.
     await page.goto('/dashboard');
-    const step = page.locator('[data-first-steps] [data-step="email"]');
+    const strip = page.locator('[data-first-steps]');
+    await expect(strip.locator('[data-next-step="email"]')).toBeVisible();
+    await strip.click();
+    const step = page.locator('[data-first-steps-list] [data-step="email"]');
     await expect(step.getByRole('button', { name: en.banner.verifyEmail.resend })).toBeVisible();
 
     await page.goto(link);
@@ -117,6 +120,8 @@ test.describe('email confirmation', () => {
     await page.getByRole('link', { name: en.auth.verify.continue }).click();
     await expect(page.getByRole('heading', { level: 1, name: en.market.hero.title })).toBeVisible();
     await page.goto('/dashboard');
+    await expect(strip.locator('[data-next-step="identity"]')).toBeVisible();
+    await strip.click();
     await expect(step).toHaveAttribute('data-done', 'true');
     await expect(step.getByRole('button', { name: en.banner.verifyEmail.resend })).toHaveCount(0);
 
@@ -174,7 +179,7 @@ test.describe('forgotten password', () => {
     await expect(page.getByRole('button', { name: new RegExp(`^${en.header.account}`) })).toBeVisible();
 
     await context.clearCookies();
-    await page.goto('/login');
+    await page.goto('/login/password');
     await signInWithForm(page, email, oldPassword, en.auth.login.submit);
     await expect(formError(page)).toHaveText(en.errors.AUTH_INVALID_CREDENTIALS);
     await signInWithForm(page, email, newPassword, en.auth.login.submit);

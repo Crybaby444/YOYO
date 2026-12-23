@@ -13,10 +13,36 @@ export const dateLocale = (locale: string) => (locale === 'en' ? 'en-GB' : local
  * Intl puts thin and narrow spaces around range dashes and inside dates, and Node and the browsers do not
  * agree on the range dash: Node's ICU gives «6—8 дек.», Chrome «6–8 дек.», so every page that showed a
  * range rendered on the server failed to hydrate. Plain spaces and an en dash read and wrap the same
- * everywhere.
+ * everywhere. Latvian shortens "gada" to "g." in a single day but not in a range; one list shows both, so the
+ * word is always whole.
  */
-export const plainDates = (text: string) => text.replace(/[\u2009\u202f]/g, ' ').replace(/\u2014/g, '\u2013');
+export const plainDates = (text: string) =>
+  text
+    .replace(/[\u2009\u202f]/g, ' ')
+    .replace(/\u2014/g, '\u2013')
+    .replace(/(\d{4}\.) g\. /g, '$1 gada ');
 const plain = plainDates;
+
+/** A booking field's day, short and without the year: "Sat 5 Dec" / "sestd., 5. dec." / "сб, 5 дек.". */
+export function formatFieldDay(day: string, locale: string): string {
+  return plain(
+    new Intl.DateTimeFormat(dateLocale(locale), {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(asDay(day)),
+  );
+}
+
+/** A day of this year's deal, without the weekday or the year: "12 Nov" / "12. nov." / "12 нояб.". */
+export function formatShortDay(day: string, locale: string): string {
+  return plain(
+    new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      asDay(day),
+    ),
+  );
+}
 
 /** "12 Nov 2026" / "2026. gada 12. nov." / "12 нояб. 2026 г." */
 export function formatDay(day: string, locale: string): string {
@@ -29,6 +55,9 @@ export function formatDay(day: string, locale: string): string {
     }).format(asDay(day)),
   );
 }
+
+/** Russian «2026 г.» and Latvian "12. nov." end with a full stop: at the end of a sentence it is the sentence's own. */
+export const oneStop = (sentence: string): string => sentence.replace(/(?<!\.)\.\.(?!\.)/g, '.');
 
 /** "12–14 Nov 2026", or one day when start and end are the same. */
 export function formatPeriod(start: string, end: string, locale: string): string {

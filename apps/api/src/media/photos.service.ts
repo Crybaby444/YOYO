@@ -22,7 +22,7 @@ export class PhotosService {
   /**
    * Adds a photo at the end (the first one is the cover). The file is checked by its bytes, cleaned of
    * metadata and stored under a random key. The limit of 8 holds under concurrent uploads: the count
-   * is taken again with the listing row locked. A photo is content: a live listing goes to review.
+   * is taken again with the listing row locked. A live listing stays live: the new photo is public at once.
    */
   async add(
     listingId: string,
@@ -46,7 +46,7 @@ export class PhotosService {
         const created = await tx.listingPhoto.create({
           data: { listingId, storageKey, ...stored, position: count },
         });
-        await this.listings.write(fresh, {}, 'content', tx);
+        await this.listings.write(fresh, {}, tx);
         return created;
       });
       const { version } = await this.prisma.listing.findUniqueOrThrow({
@@ -67,7 +67,7 @@ export class PhotosService {
     const photo = listing.photos.find((candidate) => candidate.id === photoId);
     if (!photo) throw new AppError('NOT_FOUND', 404, 'Photo not found');
     if (mustStayComplete(listing.status) && listing.photos.length <= 1) {
-      throw incomplete({ photos: 'A listing in review or in the catalog keeps at least one photo' });
+      throw incomplete({ photos: 'A listing in the catalog keeps at least one photo' });
     }
     await this.prisma.$transaction(async (tx) => {
       await tx.listingPhoto.delete({ where: { id: photo.id } });
@@ -75,7 +75,7 @@ export class PhotosService {
         where: { listingId, position: { gt: photo.position } },
         data: { position: { decrement: 1 } },
       });
-      await this.listings.write(listing, {}, 'content', tx);
+      await this.listings.write(listing, {}, tx);
     });
     await this.listings.forgetFiles([photo.storageKey]);
   }
@@ -101,7 +101,7 @@ export class PhotosService {
       await this.prisma.$transaction(async (tx) => {
         for (const [position, id] of ids.entries())
           await tx.listingPhoto.update({ where: { id }, data: { position } });
-        await this.listings.write(listing, {}, 'content', tx);
+        await this.listings.write(listing, {}, tx);
       });
     }
     const fresh = await this.listings.owned(listingId, ownerId);

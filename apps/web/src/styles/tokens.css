@@ -1,33 +1,126 @@
 /*
- * Design tokens from DESIGN.md ("Project adaptations" §2, plus the reference palette).
- * Components never use raw colours; they use these variables through Tailwind utilities.
+ * Design tokens. Components never use raw colours; they use these variables through Tailwind utilities.
+ *
+ * Two themes, ONE ground each (owner, 2026-12-14): light is the cream
+ * paper #f4f1e6, dark is #0b0e19. No second, slightly different shade anywhere: every old ground name
+ * (`--surface`, `--band`, `--mist`, `--moment-*`, `--sheet-bg`, `--accent-soft`, `--tone-*`, the quiet sticker
+ * tones) is an alias of `--canvas`, kept so components need no edit. Type is night
+ * ink in light and #f4f1e6 in dark; the accent is the type colour (black in light), with the ground as its type.
+ * Separation is a hairline (`ink/15`), never a shadow: every shadow token is `none`. Flat: no gradients, no
+ * blue, no yellow.
+ *
+ * Each colour is written once as `light-dark(<light>, <dark>)`. `color-scheme` on <html> picks the side:
+ * `light dark` follows the OS; `data-theme="light|dark"` (set by the theme switch) pins one. The admin panel
+ * pins light (globals.css). JS that needs a resolved colour uses lib/theme/resolve-color.ts.
+ * styles/tokens.test.ts holds the values and every contrast pair of both themes.
  */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
 
 :root {
+  /* The ground: page, header, footer, cards, sheets, menus, dialogs, fields, moments. */
+  --canvas: light-dark(#f4f1e6, #0b0e19);
+  /* Type and lines. */
+  --ink: light-dark(#0a0b0e, #f4f1e6);
+
+  /* Old ground names: the one ground. */
+  --surface: var(--canvas);
+  --band: var(--canvas);
+  --mist: var(--canvas);
+
+  /* The accent is the type colour (black in light, #f4f1e6 in dark), the ground is the type on it. */
+  --accent: light-dark(#0a0b0e, #f4f1e6);
+  --accent-fg: light-dark(#f4f1e6, #0b0e19);
+  --accent-soft: var(--canvas);
+  --cta-bg: var(--accent);
+  --cta-fg: var(--accent-fg);
+
+  /* A moment (globals.css `moment`) sits on the same ground; chapter spacing and a hairline set it off. */
+  --moment-bg: var(--canvas);
+  --moment-fg: var(--ink);
+  --moment-surface: var(--canvas);
+
+  --marquee-bg: var(--accent);
+  --marquee-fg: var(--accent-fg);
+  --sheet-bg: var(--canvas);
+  /* A card that turns over under the pointer (the home's Rent / Lend): the accent. */
+  --turn-bg: var(--accent);
+  --turn-fg: var(--accent-fg);
+
+  /* "Inverse": small accent marks only, never a panel ground. `--paper` is the type on it (= the ground). */
+  --night: light-dark(#0a0b0e, #f4f1e6);
+  --paper: light-dark(#f4f1e6, #0b0e19);
+  --night-dim: light-dark(#5b5f66, #a9aeb6); /* a quiet third line on the ground */
+  --chrome: #c9cdd4; /* the yo-yo's metal only, never text */
+  /* The one warning colour: errors, cancel, damage (AA on the ground in both themes). */
+  --danger: light-dark(#c8391d, #f0735a);
+
+  /* The old sticker names: the quiet tones are the ground; ember is the danger red. */
+  --sticker-mint: var(--canvas);
+  --sticker-lavender: var(--canvas);
+  --sticker-ember: var(--danger);
+  --sticker-sun: var(--canvas);
+  --sticker-violet: var(--canvas);
+  --sticker-edge: transparent;
+
+  /* Type at fixed strengths (Tailwind's `ink/NN` utilities are the same colours). Text never below 60. */
+  --ink-10: light-dark(rgba(10, 11, 14, 0.1), rgba(244, 241, 230, 0.1));
+  --ink-15: light-dark(rgba(10, 11, 14, 0.15), rgba(244, 241, 230, 0.15));
+  --ink-20: light-dark(rgba(10, 11, 14, 0.2), rgba(244, 241, 230, 0.2));
+  --ink-25: light-dark(rgba(10, 11, 14, 0.25), rgba(244, 241, 230, 0.25));
+  --ink-30: light-dark(rgba(10, 11, 14, 0.3), rgba(244, 241, 230, 0.3));
+  --ink-45: light-dark(rgba(10, 11, 14, 0.45), rgba(244, 241, 230, 0.45));
+  --ink-55: light-dark(rgba(10, 11, 14, 0.55), rgba(244, 241, 230, 0.55));
+  --ink-60: light-dark(rgba(10, 11, 14, 0.6), rgba(244, 241, 230, 0.6));
+  --ink-65: light-dark(rgba(10, 11, 14, 0.65), rgba(244, 241, 230, 0.65));
+  --ink-70: light-dark(rgba(10, 11, 14, 0.7), rgba(244, 241, 230, 0.7));
+  --ink-75: light-dark(rgba(10, 11, 14, 0.75), rgba(244, 241, 230, 0.75));
+  --ink-80: light-dark(rgba(10, 11, 14, 0.8), rgba(244, 241, 230, 0.8));
+
   /*
-   * v16 palette (owner, 2026-11-13): cream paper, night ink, chrome, one ice-blue light. No yellow.
-   * The old sticker names stay so every page restyles without touching its components; their values
-   * are now quiet tones from that palette. Ember stays a warm red: it only ever means "something is wrong".
+   * Spacing and layout, by name (DESIGN.md "Grid" and "Rhythm"; the `page`, `stack-*`, `layout-*` and `grid-*`
+   * utilities in globals.css draw the same values). Named here so code and the design speak the same words.
    */
-  --paper: #f4f1e6;
-  --night: #0a0b0e;
-  --night-dim: #a9aeb6; /* the quiet third line of the night */
-  /*
-   * The third colour (owner, 2026-11-28: "too monotone — add a third colour that fits the concept"): the
-   * concept's one blue light, now a full role. A deep blue on cream, an ice blue on night. It marks what is
-   * chosen, current, new or waiting for you, and the light pooled in the night; never a page or a card.
-   */
-  --blue-deep: #2f5ff0;
-  --blue-ice: #9ed2ff;
-  --glow: var(--blue-ice); /* the light itself: a dot, a unit, a fill */
-  --chrome: #c9cdd4;
-  --sticker-blue: var(--glow);
-  --sticker-mint: var(--chrome);
-  --sticker-lavender: #e9e4d4;
-  --sticker-ember: #d9472b;
-  --danger: #d9472b; /* the one warning colour: errors, cancel, damage */
-  --sticker-sun: #dcd6c4;
-  --sticker-violet: #b9c0cc;
+  --page-gutter: 32px;
+  --page-gutter-phone: 20px;
+  --page-top: 48px;
+  --page-top-phone: 32px;
+  --page-bottom: 80px;
+  --page-bottom-phone: 56px;
+  --page-chapter: 72px;
+  --page-chapter-phone: 32px;
+  --stack-page: 56px;
+  --stack-page-phone: 40px;
+  --stack-section: 20px;
+  --stack-section-phone: 16px;
+  --stack-sheets: 24px;
+  --stack-sheets-phone: 16px;
+  --sheet-pad: 24px;
+  --sheet-pad-phone: 20px;
+  --card-gap: 16px;
+  --card-gap-phone: 12px;
+  --card-row-gap: 32px;
+  --page-max: 1440px;
+  --page-narrow: 768px;
+  --tools-col: 384px;
+  --rail-col: 288px;
+
+  /* Shadows: none. The ground is flat; what sits on it is set off by a hairline (owner, 2026-12-14). */
+  --sheet-shadow: none;
+  --pop-shadow: none;
+  --header-shadow: none;
+  --cta-shadow: none;
+  --bar-shadow: none;
+  --lend-shadow: none;
+  --search-shadow: none;
+  --thumb-shadow: none;
 
   /* Motion durations: 150–450 ms (the curve is --ease-yoyo below). */
   --dur-fast: 150ms;
@@ -35,37 +128,59 @@
   --dur-slow: 450ms;
 
   /*
-   * Page tones for the scroll colour morph (components/motion/ToneSection): the sticker palette
-   * softened into full-page backgrounds. Light: mixed with white so ink text keeps AA contrast.
-   * Dark: a low tint of the dark canvas, so white text does. Flat colours, never gradients.
+   * The page's own colours, kept as they are on <html>: a moment (globals.css `moment`) turns the working
+   * ones over for what is inside it, and a dialog opened from inside takes these back.
    */
+  --base-ink: var(--ink);
+  --base-canvas: var(--canvas);
+  --base-surface: var(--surface);
+  --base-mist: var(--mist);
+  --base-cta-bg: var(--cta-bg);
+  --base-cta-fg: var(--cta-fg);
+  --base-accent: var(--accent);
+  --base-accent-fg: var(--accent-fg);
+  --base-accent-soft: var(--accent-soft);
+
+  /* Page tones for the scroll colour morph (components/motion/ToneSection): all the one ground now. */
   --tone-canvas: var(--canvas);
-  --tone-surface: var(--surface);
-  --tone-band: var(--band);
-  --tone-blue: light-dark(
-    color-mix(in srgb, var(--sticker-blue) 45%, #fff),
-    color-mix(in srgb, var(--sticker-blue) 24%, #0a0b0e)
-  );
-  --tone-mint: light-dark(
-    color-mix(in srgb, var(--sticker-mint) 45%, #fff),
-    color-mix(in srgb, var(--sticker-mint) 18%, #0a0b0e)
-  );
-  --tone-lavender: light-dark(
-    var(--sticker-lavender),
-    color-mix(in srgb, var(--sticker-lavender) 16%, #0a0b0e)
-  );
-  --tone-sun: light-dark(
-    color-mix(in srgb, var(--sticker-sun) 55%, #fff),
-    color-mix(in srgb, var(--sticker-sun) 14%, #0a0b0e)
-  );
-  --tone-ember: light-dark(
-    color-mix(in srgb, var(--sticker-ember) 30%, #fff),
-    color-mix(in srgb, var(--sticker-ember) 20%, #0a0b0e)
-  );
-  --tone-violet: light-dark(
-    color-mix(in srgb, var(--sticker-violet) 28%, #fff),
-    color-mix(in srgb, var(--sticker-violet) 32%, #0a0b0e)
-  );
+  --tone-surface: var(--canvas);
+  --tone-band: var(--canvas);
+  --tone-mint: var(--canvas);
+  --tone-lavender: var(--canvas);
+  --tone-sun: var(--canvas);
+  --tone-ember: var(--canvas);
+  --tone-violet: var(--canvas);
+}
+
+/*
+ * Browsers without `light-dark()` (before Safari 17.5 / Chrome 123 / Firefox 120) would drop every colour: give
+ * them the light theme. Only the colours written with `light-dark()` are repeated here (tokens.test.ts holds
+ * them equal to the light side).
+ */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    color-scheme: light;
+    --canvas: #f4f1e6;
+    --ink: #0a0b0e;
+    --accent: #0a0b0e;
+    --accent-fg: #f4f1e6;
+    --night: #0a0b0e;
+    --paper: #f4f1e6;
+    --night-dim: #5b5f66;
+    --danger: #c8391d;
+    --ink-10: rgba(10, 11, 14, 0.1);
+    --ink-15: rgba(10, 11, 14, 0.15);
+    --ink-20: rgba(10, 11, 14, 0.2);
+    --ink-25: rgba(10, 11, 14, 0.25);
+    --ink-30: rgba(10, 11, 14, 0.3);
+    --ink-45: rgba(10, 11, 14, 0.45);
+    --ink-55: rgba(10, 11, 14, 0.55);
+    --ink-60: rgba(10, 11, 14, 0.6);
+    --ink-65: rgba(10, 11, 14, 0.65);
+    --ink-70: rgba(10, 11, 14, 0.7);
+    --ink-75: rgba(10, 11, 14, 0.75);
+    --ink-80: rgba(10, 11, 14, 0.8);
+  }
 }
 
 /*
@@ -85,134 +200,4 @@
   --radius-float: 28px;
   --radius-pill: 9999px;
   --ease-yoyo: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* Light theme (default). */
-:root,
-[data-theme='light'] {
-  color-scheme: light;
-  --canvas: #f4f1e6; /* cream paper */
-  --surface: #faf8f1; /* a lighter sheet on the paper */
-  --band: #e9e4d4;
-  --mist: #ece8db;
-  --ink: #0a0b0e; /* night: text and 1px outlines */
-  --cta-bg: #0a0b0e;
-  --cta-fg: #f4f1e6;
-  /* The blue on this paper, and its pair for a block in the night (a moment turns them over). */
-  --accent: var(--blue-deep);
-  --accent-fg: #ffffff;
-  --accent-soft: #dfe7ff;
-  --accent-inverse: var(--blue-ice);
-  --accent-inverse-fg: #0a0b0e;
-  --accent-inverse-soft: rgb(158 210 255 / 0.16);
-  /* The page's own colours, kept as they are on <html>: a moment (globals.css `moment`) turns the working
-     ones over for what is inside it, and a dialog opened from inside takes these back. */
-  --base-ink: var(--ink);
-  --base-canvas: var(--canvas);
-  --base-surface: var(--surface);
-  --base-mist: var(--mist);
-  --base-cta-bg: var(--cta-bg);
-  --base-cta-fg: var(--cta-fg);
-  --base-accent: var(--accent);
-  --base-accent-fg: var(--accent-fg);
-  --base-accent-soft: var(--accent-soft);
-  --marquee-bg: #0a0b0e;
-  --marquee-fg: #f4f1e6;
-  --sticker-edge: transparent;
-  /* A sheet (DESIGN.md "Surfaces"): whiter than the paper, a lit top edge, a soft fall of shadow. */
-  --sheet-bg: rgb(255 255 255 / 0.58);
-  --sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 48px -36px rgb(10 11 14 / 0.25);
-  /* What pops over the page from a control (a menu, a list of suggestions): a deeper, softer fall. */
-  --pop-shadow: 0 28px 56px -28px rgb(10 11 14 / 0.45), 0 2px 6px rgb(10 11 14 / 0.06);
-  /* A card that turns over under the pointer (the home's Rent / Lend): ink with cream type. */
-  --turn-bg: #0a0b0e;
-  --turn-fg: #f4f1e6;
-}
-
-/* Dark theme, set explicitly by the theme script or the user's choice. */
-/* The home always shows the light palette (owner, 2026-11-14): the dark tokens skip a page with the home. */
-[data-theme='dark']:not(:has([data-home-root])) {
-  color-scheme: dark;
-  --canvas: #0a0b0e;
-  --surface: #121419;
-  --band: #1a1d23;
-  --mist: #22252c;
-  --ink: #f4f1e6;
-  --cta-bg: #f4f1e6;
-  --cta-fg: #0a0b0e;
-  --accent: var(--blue-ice);
-  --accent-fg: #0a0b0e;
-  --accent-soft: rgb(158 210 255 / 0.14);
-  /* A night block in the dark stays dark (owner, 2026-11-29), so its blue is the night's: ice. */
-  --accent-inverse: var(--blue-ice);
-  --accent-inverse-fg: #0a0b0e;
-  --accent-inverse-soft: rgb(158 210 255 / 0.14);
-  /* The page's own colours, kept as they are on <html>: a moment (globals.css `moment`) turns the working
-     ones over for what is inside it, and a dialog opened from inside takes these back. */
-  --base-ink: var(--ink);
-  --base-canvas: var(--canvas);
-  --base-surface: var(--surface);
-  --base-mist: var(--mist);
-  --base-cta-bg: var(--cta-bg);
-  --base-cta-fg: var(--cta-fg);
-  --base-accent: var(--accent);
-  --base-accent-fg: var(--accent-fg);
-  --base-accent-soft: var(--accent-soft);
-  --marquee-bg: #15171c;
-  --marquee-fg: #f4f1e6;
-  --sticker-edge: #f4f1e6; /* die-cut edge around stickers */
-  /* In the dark a sheet is a faint film of paper over the night. */
-  --sheet-bg: rgb(244 241 230 / 0.045);
-  --sheet-shadow: inset 0 1px 0 rgb(244 241 230 / 0.09), 0 28px 56px -36px rgb(0 0 0 / 0.85);
-  --pop-shadow: 0 32px 64px -28px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(244 241 230 / 0.04);
-  /* In the dark it turns a step lighter, never cream. */
-  --turn-bg: #1d2027;
-  --turn-fg: #f4f1e6;
-  /* The dark theme is dark all through (owner, 2026-11-29: "if the theme is dark it must be fully dark"): a
-     night block is a night lifted a step off the page, with cream type — never a cream block. */
-  --night: #15171c;
-  --night-dim: #a9aeb6;
-  --paper: #f4f1e6;
-}
-
-/* Without JavaScript, still follow a dark OS until a theme is set explicitly. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]):not(:has([data-home-root])) {
-    color-scheme: dark;
-    --canvas: #0a0b0e;
-    --surface: #121419;
-    --band: #1a1d23;
-    --mist: #22252c;
-    --ink: #f4f1e6;
-    --cta-bg: #f4f1e6;
-    --cta-fg: #0a0b0e;
-    --accent: var(--blue-ice);
-    --accent-fg: #0a0b0e;
-    --accent-soft: rgb(158 210 255 / 0.14);
-    --accent-inverse: var(--blue-ice);
-    --accent-inverse-fg: #0a0b0e;
-    --accent-inverse-soft: rgb(158 210 255 / 0.14);
-    /* The page's own colours, kept as they are on <html>: a moment (globals.css `moment`) turns the working
-       ones over for what is inside it, and a dialog opened from inside takes these back. */
-    --base-ink: var(--ink);
-    --base-canvas: var(--canvas);
-    --base-surface: var(--surface);
-    --base-mist: var(--mist);
-    --base-cta-bg: var(--cta-bg);
-    --base-cta-fg: var(--cta-fg);
-    --base-accent: var(--accent);
-    --base-accent-fg: var(--accent-fg);
-    --base-accent-soft: var(--accent-soft);
-    --marquee-bg: #15171c;
-    --marquee-fg: #f4f1e6;
-    --sticker-edge: #f4f1e6;
-    --sheet-bg: rgb(244 241 230 / 0.045);
-    --sheet-shadow: inset 0 1px 0 rgb(244 241 230 / 0.09), 0 28px 56px -36px rgb(0 0 0 / 0.85);
-    --pop-shadow: 0 32px 64px -28px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(244 241 230 / 0.04);
-    --turn-bg: #1d2027;
-    --turn-fg: #f4f1e6;
-    --night: #15171c;
-    --night-dim: #a9aeb6;
-    --paper: #f4f1e6;
-  }
 }

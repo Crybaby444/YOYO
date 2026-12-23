@@ -9,7 +9,7 @@ import { unwrap } from '@/lib/session/api-error';
 import { useApiClient } from '@/lib/session/SessionProvider';
 
 /** One tick with its words; the error under it (aria-describedby), the box first for a long label. */
-function Tick({
+export function Tick({
   label,
   error,
   input,
@@ -21,7 +21,10 @@ function Tick({
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="flex cursor-pointer items-start gap-3 text-base leading-relaxed">
+      <label
+        htmlFor={id}
+        className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-base leading-relaxed sm:min-h-0 sm:py-0"
+      >
         <input
           id={id}
           type="checkbox"
@@ -77,9 +80,14 @@ export function ConsentTicks({
   );
 }
 
-/** As you type a username: is it free? (asked once it is valid, after a short pause) */
-export function UsernameStatus({ username, current }: { username: string; current?: string | null }) {
-  const t = useTranslations('identity');
+/**
+ * As you type a username: is it free? Asked once it is valid and differs from yours, after a short pause.
+ * `null` while there is nothing to say (invalid, unchanged, or not answered yet).
+ */
+export function useUsernameCheck(
+  username: string,
+  current?: string | null,
+): { username: string; available: boolean } | null {
   const client = useApiClient();
   const [debounced, setDebounced] = useState(username);
   useEffect(() => {
@@ -99,13 +107,25 @@ export function UsernameStatus({ username, current }: { username: string; curren
     staleTime: 30_000,
   });
   if (!parsed.success || parsed.data === current || !check.data) return null;
+  return { username: parsed.data, available: check.data.available };
+}
+
+/** As you type a username: is it free? (see useUsernameCheck) */
+export function UsernameStatus({ username, current }: { username: string; current?: string | null }) {
+  return <UsernameStatusLine status={useUsernameCheck(username, current)} />;
+}
+
+/** The answer of useUsernameCheck in words, announced. */
+export function UsernameStatusLine({ status }: { status: ReturnType<typeof useUsernameCheck> }) {
+  const t = useTranslations('identity');
+  if (!status) return null;
   return (
     <p
       aria-live="polite"
       className="text-sm font-bold"
-      data-username-status={check.data.available ? 'free' : 'taken'}
+      data-username-status={status.available ? 'free' : 'taken'}
     >
-      {check.data.available ? t('usernameFree', { username: parsed.data }) : t('usernameTaken')}
+      {status.available ? t('usernameFree', { username: status.username }) : t('usernameTaken')}
     </p>
   );
 }

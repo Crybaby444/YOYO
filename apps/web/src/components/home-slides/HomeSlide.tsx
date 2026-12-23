@@ -1,32 +1,53 @@
 import type { ReactNode } from 'react';
 
 /**
- * One slide of the home (owner, 2026-11-29: "each block a full screen", and later the same day "too much
- * empty space"): at least the screen's height, its content on the centre axis both ways and sized from the
- * screen's height too, so it fills the slide instead of floating in it; no snapping (turned down 2026-11-13).
- * The first slide gives the floating header its room; on a phone every slide keeps clear of the tab bar.
- * `night` turns the slide over (the flat night of a `moment`).
+ * Where a block's parts sit on the home's 12 columns (`home-grid`: composed, not a centred column). Below
+ * lg every part takes the one column, at the left.
+ *
+ * - `full`: the whole row (a grid of tiles, a card that needs the width);
+ * - `head` + `aside`: a heading row — the heading in the first seven columns, its line or link in the last four,
+ *   on the heading's baseline side;
+ * - `side` + `main`: a split — the heading (and its way on) in the first four columns, the content in the eight
+ *   beside it.
+ */
+export const HOME_COLS = {
+  full: 'col-span-full',
+  head: 'col-span-full lg:col-span-7',
+  aside: 'col-span-full lg:col-span-4 lg:col-start-9 lg:self-end',
+  side: 'col-span-full flex flex-col items-start gap-6 lg:col-span-4 lg:self-start',
+  main: 'col-span-full min-w-0 lg:col-span-8 lg:col-start-5',
+} as const;
+
+/**
+ * One block of the home, laid out on the page's 12 columns (`home-grid`), read from the left. Only the first one
+ * fills the screen (less the floating header's room); the others are as high as what they hold, with the chapter
+ * interval above and below (`page-chapter`: tight, so no empty band opens between two blocks — owner,
+ * 2026-12-18: "слишком отцентровано и много пустого места"). No snapping. Every block stands on the page's one
+ * ground, in light and in dark (owner, 2026-12-14): `ruled` draws the hairline above a block, which is all that
+ * sets it off from the one before.
  */
 export function HomeSlide({
   id,
   labelledBy,
-  tone = 'paper',
   first = false,
+  ruled = false,
   children,
 }: {
   id: string;
   labelledBy: string;
-  tone?: 'paper' | 'night';
   first?: boolean;
+  ruled?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       aria-labelledby={labelledBy}
       data-home-slide={id}
-      className={`flex flex-col ${first ? 'min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-84px)]' : 'border-ink/10 min-h-svh border-t'} ${tone === 'night' ? 'moment' : ''}`}
+      className={`relative flex flex-col ${first ? 'min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-84px)]' : ''} ${ruled ? 'border-ink/15 border-t' : ''}`}
     >
-      <div className="page flex flex-1 flex-col items-center justify-center gap-[clamp(1.75rem,4.5vh,3.5rem)] pt-10 pb-28 text-center sm:pt-12 lg:py-12">
+      <div
+        className={`page home-grid flex-1 ${first ? 'hero-room grid-rows-[minmax(0,1fr)_auto]' : 'page-chapter'}`}
+      >
         {children}
       </div>
     </section>

@@ -1,7 +1,7 @@
 import type { Locale } from '@yoyo/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { FaqList } from '@/components/pages/FaqList';
+import { FaqList, FaqTopics } from '@/components/pages/FaqList';
 import { PageBanner } from '@/components/pages/PageBanner';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqGroups, faqPageJsonLd } from '@/lib/faq';
@@ -30,22 +30,35 @@ export default async function FaqPage({ params }: Params) {
   return (
     <main className="flex flex-1 flex-col">
       <JsonLd data={faqPageJsonLd(groups, alternates('/faq', locale as Locale).canonical)} />
-      <PageBanner title={t('title')} lead={t('lead')} />
+      <PageBanner
+        title={t('title')}
+        lead={t.rich('lead', {
+          email: CONTACT_EMAIL,
+          mail: (chunks) => (
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline underline-offset-4">
+              {chunks}
+            </a>
+          ),
+        })}
+      />
       <div className="overflow-x-clip">
         <div className="page page-y layout-rail reveal">
-          <aside className="sheet border-ink/15 rounded-media text-ink flex flex-col gap-3 self-start border p-5 max-lg:order-last sm:p-6 lg:sticky lg:top-24">
-            <p className="text-lg leading-relaxed font-bold">
-              {t.rich('askUs', {
-                email: CONTACT_EMAIL,
-                mail: (chunks) => (
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">
-                    {chunks}
-                  </a>
-                ),
-              })}
-            </p>
-          </aside>
-          <FaqList groups={groups} />
+          <FaqTopics groups={groups} label={t('navLabel')} />
+          <div className="flex min-w-0 flex-col gap-10 sm:gap-14">
+            <FaqList groups={groups} />
+            {/* The foot: "Before you write"; the address is in the lead and in the site footer. */}
+            <aside className="border-ink/15 text-ink flex flex-col gap-3 border-t pt-6 sm:pt-8">
+              <p className="text-ink/75 text-base font-medium">
+                {t.rich('beforeYouWrite', {
+                  link: (chunks) => (
+                    <a href="#topics" className="text-ink font-bold underline underline-offset-4">
+                      {chunks}
+                    </a>
+                  ),
+                })}
+              </p>
+            </aside>
+          </div>
         </div>
       </div>
     </main>

@@ -121,6 +121,17 @@ describe('WalletView', () => {
     expect(call.headers.get('Idempotency-Key')).toMatch(/^yoyo-/);
   });
 
+  it('names the button by the action alone until there is a sum to name', async () => {
+    const user = userEvent.setup();
+    setup({});
+    await user.click(await screen.findByRole('button', { name: 'Top up' }));
+    const dialog = screen.getByRole('dialog', { name: 'Top up the wallet' });
+    // Not "Top up " with its sum missing: in Russian that read "Пополнить на" and stopped there.
+    expect(dialog.querySelector('button[type="submit"]')!.textContent).toBe('Top up');
+    await user.type(within(dialog).getByLabelText('Amount'), '25');
+    expect(dialog.querySelector('button[type="submit"]')!.textContent).toBe('Top up €25.00');
+  });
+
   it('stops a withdrawal above the balance before asking the API', async () => {
     const user = userEvent.setup();
     const { calls } = setup();

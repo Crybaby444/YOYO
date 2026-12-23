@@ -9,8 +9,9 @@ import { TimersService, type TimersRun } from './timers.service';
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
 /**
- * Called every 10 minutes by the scheduled GitHub workflow (.github/workflows/timers.yml) with
- * `Authorization: Bearer <TIMERS_SECRET>`; the call also wakes the sleeping free server. Without a
+ * Called once an hour, at minute 0, by the external cron and the scheduled GitHub workflow
+ * (.github/workflows/timers.yml) with `Authorization: Bearer <TIMERS_SECRET>`; the call also wakes a
+ * sleeping free server. Without a
  * configured secret the route does not exist. Not part of the public API (hidden from OpenAPI).
  */
 @ApiExcludeController()

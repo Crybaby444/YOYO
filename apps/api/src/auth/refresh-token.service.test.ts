@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetAccounts } from '../../test/support/db';
 import { FakeClock } from '../../test/support/fake-clock';
+import { RateLimiter } from '../common/rate-limiter';
 import type { User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RefreshTokenService } from './refresh-token.service';
@@ -18,7 +19,7 @@ let user: User;
 beforeEach(async () => {
   await resetAccounts(prisma);
   clock = new FakeClock();
-  refresh = new RefreshTokenService(prisma, clock);
+  refresh = new RefreshTokenService(prisma, clock, new RateLimiter(clock));
   user = await prisma.user.create({ data: { email: 'anna@mail.lv', name: 'Anna' } });
 });
 

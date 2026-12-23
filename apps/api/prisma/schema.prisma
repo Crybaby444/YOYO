@@ -36,6 +36,7 @@ enum Role {
 enum EmailTokenType {
   VERIFY_EMAIL
   RESET_PASSWORD
+  CHANGE_EMAIL
 }
 
 /// An account. Soft-deleted accounts keep their row (deletedAt) with personal data wiped.
@@ -139,6 +140,8 @@ model EmailToken {
   type      EmailTokenType
   /// SHA-256 of the token from the link.
   tokenHash String         @unique
+  /// CHANGE_EMAIL only: the address the account moves to once the link is clicked.
+  newEmail  String?
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime       @default(now())
@@ -146,6 +149,30 @@ model EmailToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/**
+ * A 6-digit sign-in code sent to an email address: one flow for new and existing people, so there may
+ * be no account with this address yet (EmailToken needs one). Kept hashed; one live code per address.
+ */
+model EmailCode {
+  id              String    @id @default(cuid())
+  /// The address the code went to: trimmed and lowercase, like User.email.
+  email           String
+  /// Keyed hash (HMAC-SHA256) of the address and the code.
+  codeHash        String
+  expiresAt       DateTime
+  /// Wrong (and right) tries so far; the fifth one is the last.
+  attempts        Int       @default(0)
+  /// Used, killed by a newer code, or out of tries.
+  consumedAt      DateTime?
+  /// No account had the address: SHA-256 of the sign-up ticket the right code was exchanged for.
+  ticketHash      String?   @unique
+  ticketExpiresAt DateTime?
+  ticketUsedAt    DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([email])
 }
 
 /// An external sign-in identity (e.g. Google `sub`) linked to a user.

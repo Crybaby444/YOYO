@@ -19,7 +19,6 @@ import {
   type DatePeriod,
   type ListingDraft,
   type ListingPatch,
-  type ListingRules,
   type ListingStatus,
   type Locale,
   type OwnerListing,
@@ -32,8 +31,10 @@ import { AppError } from '../common/app-error';
 import type { Listing, Prisma } from '../generated/prisma/client';
 import { STORAGE_PROVIDER, type StorageProvider } from '../media/storage.provider';
 import { PrismaService } from '../prisma/prisma.service';
+import { FollowsService } from '../follows/follows.service';
+import { SavedSearchesService } from '../saved-searches/saved-searches.service';
 import { incomplete, incompleteFields } from './listing-completeness';
-import { nextStatus, type EditKind } from './listing-status';
+import { nextStatus } from './listing-status';
 import {
   serializeListing,
   serializePeriods,
@@ -42,38 +43,11 @@ import {
   type UrlFor,
 } from './listing.serializer';
 
-/**
- * Fields whose change sends a live listing back to review: what moderation checked, and every text the
- * owner writes that the public reads (city and district are shown on the card). Every other field is
- * a term. Own rules are free text too, so `rules` counts as content when its `custom` part changes.
- */
-const CONTENT_FIELDS: ReadonlySet<string> = new Set([
-  'title',
-  'description',
-  'categoryId',
-  'attributes',
-  'condition',
-  'city',
-  'district',
-  'country',
-]);
-
-/** Whether changing `key` of `listing` to `value` is a change of content (see CONTENT_FIELDS). */
-function isContentChange(listing: Listing, key: keyof ListingDraft, value: unknown): boolean {
-  if (CONTENT_FIELDS.has(key)) return true;
-  if (key === 'rules')
-    return !isDeepStrictEqual(
-      (value as ListingRules).custom,
-      (listing.rules as ListingRules | null)?.custom ?? [],
-    );
-  return false;
-}
-
 const WITH_RELATIONS = { photos: true, unavailability: true } as const;
 
 type DraftData = Omit<Prisma.ListingUncheckedUpdateInput, 'id' | 'ownerId' | 'status' | 'version'>;
 
-/** Statuses in which a listing has been (or is being) checked by moderation, so it must stay complete. */
+/** Statuses in which a listing is (or was sent to be) public, so it must stay complete. */
 export const mustStayComplete = (status: ListingStatus) =>
   status === 'PENDING_REVIEW' || status === 'PUBLISHED' || status === 'HIDDEN';
 
@@ -140,6 +114,8 @@ export class ListingsService {
     private readonly activity: ActivityService,
     private readonly prisma: PrismaService,
     private readonly categories: CategoriesService,
+    private readonly savedSearches: SavedSearchesService,
+    private readonly follows: FollowsService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(STORAGE_PROVIDER) private readonly storage: StorageProvider,
     @Inject(ENV) private readonly env: Pick<Env, 'IDENTITY_REQUIRED'>,
@@ -239,9 +215,9 @@ export class ListingsService {
 
   /**
    * Applies a partial change. The client's `version` must be the current one, so two tabs never
-   * overwrite each other: a stale one gets 409 INVALID_STATUS with `details.currentVersion`. A change
-   * of content sends a published or hidden listing back to review; a change of terms does not.
-   * Values equal to the current ones are no change at all.
+   * overwrite each other: a stale one gets 409 INVALID_STATUS with `details.currentVersion`. A live
+   * listing stays live (no review step since 2026-12-18): the change is public at once. Values equal to
+   * the current ones are no change at all.
    */
   async update(id: string, ownerId: string, patch: ListingPatch): Promise<OwnerListing> {
     const { version, ...draft } = patch;
@@ -254,9 +230,6 @@ export class ListingsService {
       (key) => !isDeepStrictEqual(data[key as keyof DraftData], currentValue(listing, key)),
     );
     if (changed.length === 0) return serializeListing(listing, 'owner', this.urlFor);
-    const kind: EditKind = changed.some((key) => isContentChange(listing, key, data[key as keyof DraftData]))
-      ? 'content'
-      : 'terms';
     const changes = Object.fromEntries(
       changed.map((key) => [key, data[key as keyof DraftData]]),
     ) as DraftData;
@@ -274,7 +247,7 @@ export class ListingsService {
       );
       if (Object.keys(added).length > 0) throw incomplete(added);
     }
-    await this.write(listing, changes, kind);
+    await this.write(listing, changes);
     return this.serialize(id);
   }
 
@@ -295,7 +268,11 @@ export class ListingsService {
     if (Object.keys(fields).length > 0) throw incomplete(fields);
   }
 
-  /** A complete draft or rejected listing goes to review; the old rejection reason is cleared. */
+  /**
+   * A complete draft or rejected listing goes live at once (no review step, owner 2026-12-18); the old
+   * rejection reason is cleared and the first publication date kept. Followers and matching saved
+   * searches hear about it, as they did when moderation approved a listing.
+   */
   async submit(id: string, ownerId: string): Promise<OwnerListing> {
     const listing = await this.owned(id, ownerId);
     await assertProfileComplete(this.prisma, ownerId);
@@ -306,12 +283,17 @@ export class ListingsService {
     // Until every builder sends the country (2026-11-16), a listing without one is where Yoyo started.
     const place =
       listing.country === null ? { country: HOME_COUNTRY, timeZone: timeZoneOf(HOME_COUNTRY) } : {};
+    const now = this.clock.now();
     await this.transition(listing, status, {
-      submittedAt: this.clock.now(),
+      submittedAt: now,
+      publishedAt: listing.publishedAt ?? now,
       rejectionReason: null,
       ...place,
     });
     this.activity.record('LISTING_SUBMITTED', ownerId, { type: 'LISTING', id }, listing.title ?? '');
+    // Checked before answering (neither ever throws), so the bells are up to date.
+    await this.savedSearches.listingPublished(id);
+    await this.follows.listingPublished(id);
     return this.serialize(id);
   }
 
@@ -351,7 +333,7 @@ export class ListingsService {
           end: new Date(`${p.end}T00:00:00Z`),
         })),
       });
-      await this.write(listing, {}, 'terms', tx);
+      await this.write(listing, {}, tx);
     });
     const fresh = await this.owned(id, ownerId);
     return { periods: serializePeriods(fresh.unavailability), version: fresh.version };
@@ -372,19 +354,13 @@ export class ListingsService {
   }
 
   /**
-   * Saves an owner's change of `kind` with the status the table gives, counting the version up. Fails
-   * with 409 when the listing changed in between (its version moved on).
+   * Saves an owner's change, counting the version up; the status stays. Fails with 409 when the
+   * listing changed in between (its version moved on).
    */
-  async write(
-    listing: Listing,
-    data: DraftData,
-    kind: EditKind,
-    tx: Prisma.TransactionClient = this.prisma,
-  ): Promise<void> {
-    const status = nextStatus(listing.status, 'edit', kind);
+  async write(listing: Listing, data: DraftData, tx: Prisma.TransactionClient = this.prisma): Promise<void> {
+    const status = nextStatus(listing.status, 'edit');
     if (status === null || status === 'REMOVED') throw invalidStatus(listing.status);
-    const changes = { ...data, ...(status === 'PENDING_REVIEW' && { submittedAt: this.clock.now() }) };
-    await this.transition(listing, status, changes as Prisma.ListingUncheckedUpdateManyInput, tx);
+    await this.transition(listing, status, data as Prisma.ListingUncheckedUpdateManyInput, tx);
   }
 
   /**

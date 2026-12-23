@@ -1,14 +1,29 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { asOwnVisitor, registerByApi } from './support/accounts';
+import { animationsDone } from './support/layout';
 
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1280, height: 800 };
 
-const PUBLIC_PAGES = ['/login', '/register', '/forgot-password', '/reset-password?token=x', '/verify-email'];
-const PRIVATE_PAGES = ['/settings', '/settings/security'];
+const PUBLIC_PAGES = [
+  '/login',
+  '/register',
+  '/login/password',
+  '/register/password',
+  '/forgot-password',
+  '/reset-password?token=x',
+  '/verify-email',
+];
+const PRIVATE_PAGES = [
+  '/settings',
+  '/settings/profile',
+  '/settings/account',
+  '/settings/security',
+  '/settings/notifications',
+];
 
-async function check(page: Page, path: string, theme: 'light' | 'dark') {
+async function check(page: Page, path: string) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -18,10 +33,10 @@ async function check(page: Page, path: string, theme: 'light' | 'dark') {
 
   await page.goto(path);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   await page.waitForLoadState('networkidle');
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await animationsDone(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   const serious = violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -30,60 +45,58 @@ async function check(page: Page, path: string, theme: 'light' | 'dark') {
   expect(errors).toEqual([]);
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  for (const viewport of [PHONE, DESKTOP]) {
-    const size = viewport === PHONE ? 'phone' : 'desktop';
+for (const viewport of [PHONE, DESKTOP]) {
+  const size = viewport === PHONE ? 'phone' : 'desktop';
 
-    test.describe(`account pages in ${theme} on a ${size}`, () => {
-      test.use({ viewport });
+  test.describe(`account pages on a ${size}`, () => {
+    test.use({ viewport });
 
-      test.beforeEach(async ({ context, baseURL }) => {
-        await asOwnVisitor(context);
-        await context.addCookies([{ name: 'yoyo-theme', value: theme, url: baseURL! }]);
-      });
-
-      for (const path of PUBLIC_PAGES) {
-        test(`${path}: no serious a11y issues, fits the screen`, async ({ page }) => {
-          await check(page, path, theme);
-        });
-      }
-
-      for (const path of PRIVATE_PAGES) {
-        test(`${path} (signed in, email not confirmed): no serious a11y issues, fits the screen`, async ({
-          page,
-        }) => {
-          await registerByApi(page.request, { locale: 'ru', name: 'Мария Петрова' });
-          // Signed in, the theme saved in the profile wins over the cookie.
-          expect((await page.request.patch('/api/v1/me', { data: { theme } })).status()).toBe(200);
-          await check(page, `/ru${path}`, theme);
-        });
-      }
-
-      test('the open user menu and the delete dialog pass too', async ({ page }) => {
-        await registerByApi(page.request);
-        await page.request.patch('/api/v1/me', { data: { theme } });
-        await page.goto('/settings/security');
-        if (viewport === PHONE) {
-          // On a phone the account is the tab bar's You, opening a sheet (owner, 2026-11-29: one place at each width).
-          await page.locator('[data-tab-bar]').getByRole('button', { name: 'You' }).click();
-          await expect(page.getByRole('dialog', { name: 'Account menu' })).toBeVisible();
-        } else {
-          await page.getByRole('button', { name: /^Account menu/ }).click();
-          await expect(page.getByRole('menu')).toBeVisible();
-        }
-        let { violations } = await new AxeBuilder({ page }).analyze();
-        expect(
-          violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
-        ).toEqual([]);
-        await page.keyboard.press('Escape');
-
-        await page.getByRole('button', { name: 'Delete account' }).click();
-        await expect(page.getByRole('dialog')).toBeVisible();
-        ({ violations } = await new AxeBuilder({ page }).analyze());
-        expect(
-          violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
-        ).toEqual([]);
-      });
+    test.beforeEach(async ({ context }) => {
+      await asOwnVisitor(context);
     });
-  }
+
+    for (const path of PUBLIC_PAGES) {
+      test(`${path}: no serious a11y issues, fits the screen`, async ({ page }) => {
+        await check(page, path);
+      });
+    }
+
+    for (const path of PRIVATE_PAGES) {
+      test(`${path} (signed in, email not confirmed): no serious a11y issues, fits the screen`, async ({
+        page,
+      }) => {
+        await registerByApi(page.request, { locale: 'ru', name: 'Мария Петрова' });
+        await check(page, `/ru${path}`);
+      });
+    }
+
+    test('the open user menu and the delete dialog pass too', async ({ page }) => {
+      await registerByApi(page.request);
+      await page.goto('/settings/account');
+      if (viewport === PHONE) {
+        // On a phone website the account is in the header's menu (owner, 2026-12-10: no tab bar outside the app).
+        await page.getByRole('button', { name: /^Open the menu/ }).click();
+        const menu = page.getByRole('dialog', { name: 'Menu' });
+        await expect(menu).toBeVisible();
+        await expect(menu.getByRole('link', { name: 'Saved' })).toBeVisible();
+      } else {
+        await page.getByRole('button', { name: /^Account menu/ }).click();
+        await expect(page.getByRole('menu')).toBeVisible();
+      }
+      await animationsDone(page);
+      let { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+
+      await page.getByRole('button', { name: 'Delete account' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await animationsDone(page);
+      ({ violations } = await new AxeBuilder({ page }).analyze());
+      expect(
+        violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+      ).toEqual([]);
+    });
+  });
 }

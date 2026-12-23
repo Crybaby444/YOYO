@@ -1,52 +1,46 @@
 'use client';
 
-import type { CatalogItem } from '@yoyo/shared';
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/Button';
 import { useRecentlyViewed } from '@/lib/catalog/use-recently-viewed';
 import { CardRow } from '@/components/catalog/CardRow';
-import { HomeSlide } from './HomeSlide';
+import { HOME_COLS, HomeSlide } from './HomeSlide';
 
 /** One row of cards: four on a computer, two lines of two on a phone. */
 const SHOWN = 4;
 
 /**
- * The home's second slide (owner, 2026-11-29: "what was recently viewed"). The things this browser opened,
- * newest first, to come back to; on a first visit, before anything was opened, what was just added, so the
- * slide is never empty. The recently viewed live here and nowhere else on the site.
+ * Recently viewed (owner, 2026-11-29: "what was recently viewed"): the things this browser opened, newest
+ * first, to come back to, right under Near you. Before this browser opened anything there is no row: what is new
+ * is Near you's to show, so the home never says the same thing twice. The recently viewed live here and nowhere
+ * else on the site. A quiet row: its heading is a section's, its cards are the catalog's own (owner, 2026-12-11).
  */
-export function RecentSlide({ fresh }: { fresh: CatalogItem[] }) {
+export function RecentSlide() {
   const tr = useTranslations('catalog.recent');
-  const tf = useTranslations('market.fresh');
   const { items: viewed, forget } = useRecentlyViewed();
-  const mine = viewed.length > 0;
-  const items = (mine ? viewed : fresh).slice(0, SHOWN);
+  const items = viewed.slice(0, SHOWN);
   if (items.length === 0) return null;
 
   return (
-    <HomeSlide id="recent" labelledBy="home-recent">
-      {/* Keyed by what it shows: the switch to this browser's own row after loading fades in, it does not jump. */}
+    <HomeSlide id="recent" ruled labelledBy="home-recent">
       <div
-        key={mine ? 'viewed' : 'fresh'}
-        className="animate-step-in flex w-full flex-col items-center gap-10 [--step-from:12px] sm:gap-12"
+        className={`${HOME_COLS.full} animate-step-in grid grid-cols-1 gap-y-8 [--step-from:12px] lg:grid-cols-subgrid`}
       >
-        <h2 id="home-recent" className="type-hero [overflow-wrap:anywhere]">
-          {mine ? tr('title') : tf('title')}
+        <h2 id="home-recent" className={`${HOME_COLS.head} type-section m-0 [overflow-wrap:anywhere]`}>
+          {tr('title')}
         </h2>
-        <CardRow items={items} shape="square" />
-        {mine ? (
+        {/* Clear, on the heading's line at the right (under the cards on a phone). */}
+        <div className={`${HOME_COLS.aside} order-last lg:order-none lg:justify-self-end`}>
           <button
             type="button"
             onClick={forget}
-            className="text-ink/75 hover:text-ink inline-flex min-h-10 items-center px-2 text-sm font-bold underline decoration-1 underline-offset-4 transition-colors"
+            className="text-ink/75 hover:text-ink inline-flex min-h-11 items-center text-sm font-bold underline decoration-1 underline-offset-4 transition-colors sm:min-h-10"
           >
             {tr('clear')}
           </button>
-        ) : (
-          <Button href="/search?sort=new" variant="ghost">
-            {tf('all')}
-          </Button>
-        )}
+        </div>
+        <div className={HOME_COLS.full}>
+          <CardRow items={items} align="start" />
+        </div>
       </div>
     </HomeSlide>
   );

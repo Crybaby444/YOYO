@@ -14,6 +14,7 @@ import {
   monthOf,
   shiftMonth,
   utcDate,
+  weekdayName,
   weekStartFor,
   type Month,
 } from '@/lib/listings/calendar';
@@ -85,7 +86,6 @@ export function DateRangePicker({
     timeZone: 'UTC',
   });
   const monthHeading = monthLabel(intl);
-  const weekdayShort = new Intl.DateTimeFormat(intl, { weekday: 'narrow', timeZone: 'UTC' });
   const weekdayLong = new Intl.DateTimeFormat(intl, { weekday: 'long', timeZone: 'UTC' });
 
   const unavailable = (day: string) => day < today || day > lastDay || isUnavailable(blocked, day);
@@ -170,7 +170,7 @@ export function DateRangePicker({
                   {header.map(({ date }) => (
                     <th key={date} scope="col" className="pb-1 text-xs font-bold uppercase">
                       <abbr title={weekdayLong.format(utcDate(date))} className="no-underline">
-                        {weekdayShort.format(utcDate(date))}
+                        {weekdayName(locale, date)}
                       </abbr>
                     </th>
                   ))}
@@ -225,14 +225,14 @@ export function DateRangePicker({
                             onFocus={() => setFocused(date)}
                             data-date={date}
                             data-range-end={isStart || isEnd || undefined}
-                            className={`ease-yoyo mx-auto grid aspect-square min-h-10 w-full max-w-11 place-items-center rounded-full border border-transparent text-sm font-bold tabular-nums transition-[transform,background-color,color] duration-150 ${
+                            className={`ease-yoyo mx-auto grid aspect-square min-h-11 w-full max-w-11 place-items-center rounded-full border border-transparent text-sm font-bold tabular-nums transition-[transform,background-color,color] duration-150 sm:min-h-10 ${
                               off
-                                ? `text-ink/55 cursor-not-allowed ${taken ? 'line-through decoration-2' : ''}`
+                                ? `text-ink/60 cursor-not-allowed ${taken ? 'line-through decoration-2' : ''}`
                                 : isStart || isEnd
                                   ? 'bg-ink text-canvas'
                                   : inside
                                     ? 'text-ink hover:bg-ink/10'
-                                    : 'text-ink hover:bg-mist active:scale-[0.94]'
+                                    : 'text-ink hover:bg-ink/[0.06] active:scale-[0.94]'
                             } ${date === today ? 'border-ink/40 border-dashed' : ''}`}
                           >
                             {Number(date.slice(8, 10))}

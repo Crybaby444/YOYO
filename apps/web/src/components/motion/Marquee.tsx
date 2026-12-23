@@ -48,8 +48,6 @@ function MarqueeRow({ children, reverse = false, seconds = 28, paused = false }:
   );
 }
 
-const PILL_TONES = ['bg-sticker-blue', 'bg-sticker-mint', 'bg-sticker-lavender', 'bg-sticker-sun'] as const;
-
 type MarqueeProps = {
   /** Each row is a list of short words; rows run in opposite directions. */
   rows: string[][];
@@ -62,7 +60,8 @@ type MarqueeProps = {
 };
 
 /**
- * Rows of big uppercase words in pills, alternately outlined and filled with sticker colours,
+ * Rows of big uppercase words in pills, alternately outlined and filled with the accent (the old sticker
+ * colours are the page's one ground since 2026-12-14),
  * running in opposite directions. One button pauses every row (WCAG 2.2.2), which also matters on
  * touch screens where there is no hover.
  */
@@ -81,9 +80,7 @@ export function Marquee({ rows, decorative = false, className = '' }: MarqueePro
                 <span
                   key={`${index}-${word}`}
                   className={`font-display border-ink rounded-pill text-display-m inline-flex min-h-12 items-center border px-5 leading-none font-black whitespace-nowrap uppercase sm:min-h-16 sm:px-7 ${
-                    filled
-                      ? `${PILL_TONES[(index + row) % PILL_TONES.length]} text-black`
-                      : 'text-ink bg-transparent'
+                    filled ? 'bg-accent text-accent-fg' : 'text-ink bg-transparent'
                   }`}
                 >
                   {word}

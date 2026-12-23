@@ -1,16 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { AdminUserDetail, PublicUser } from '@yoyo/shared';
 import { AuditService } from '../audit/audit.service';
 import { AppError } from '../common/app-error';
-import { NotificationsService } from '../notifications/notifications.service';
+import { CLOCK, type Clock } from '../clock/clock';
+import { ENV, type Env } from '../config/env';
+import { nextStatus } from '../listings/listing-status';
+import { MailService } from '../mail/mail.service';
+import { sitePath } from '../moderation/moderation.service';
+import { NotificationsService, wantsEmail } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReviewsService } from '../reviews/reviews.service';
 import { iso } from '../common/format';
 
 /**
  * A person in full for administrators, private notes about them, and content moderation after
- * publication: taking a listing down (with a reason the owner is told) and hiding a review. Every
- * action goes to the audit log.
+ * publication (listings go live without review since 2026-12-18; moderators act on reports): taking a
+ * listing down (with a reason the owner is told) and hiding a review. Every action goes to the audit log.
  */
 @Injectable()
 export class AdminPeopleService {
@@ -19,6 +24,9 @@ export class AdminPeopleService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly reviews: ReviewsService,
+    private readonly mail: MailService,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ENV) private readonly env: Pick<Env, 'WEB_ORIGIN'>,
   ) {}
 
   async detail(id: string): Promise<AdminUserDetail> {
@@ -162,14 +170,27 @@ export class AdminPeopleService {
     });
   }
 
-  /** Takes a published (or owner-hidden) listing down: it needs changes before it can return. */
+  /**
+   * Takes a published (or owner-hidden) listing down, mostly on a report: it becomes REJECTED with the
+   * reason and needs changes before its owner publishes it again. The owner is told in the bell and by
+   * email (as a rejection always was); every open report about it is resolved with the same reason.
+   * Reports never hide a listing by themselves: only this action does (owner, 2026-12-18).
+   */
   async takedown(admin: PublicUser, listingId: string, reason: string): Promise<void> {
     const listing = await this.prisma.listing.findUnique({
       where: { id: listingId },
-      select: { id: true, title: true, status: true, ownerId: true },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        version: true,
+        owner: {
+          select: { id: true, name: true, email: true, locale: true, emailOff: true, deletedAt: true },
+        },
+      },
     });
     if (!listing) throw new AppError('NOT_FOUND', 404, 'Listing not found');
-    if (listing.status !== 'PUBLISHED' && listing.status !== 'HIDDEN') {
+    if (nextStatus(listing.status, 'takedown') === null) {
       throw new AppError(
         'INVALID_STATUS',
         409,
@@ -178,23 +199,45 @@ export class AdminPeopleService {
         { status: listing.status },
       );
     }
-    await this.prisma.listing.update({
-      where: { id: listingId },
-      data: { status: 'REJECTED', rejectionReason: reason, version: { increment: 1 } },
+    const now = this.clock.now();
+    const closed = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.listing.updateMany({
+        where: { id: listingId, version: listing.version },
+        data: { status: 'REJECTED', rejectionReason: reason, version: { increment: 1 } },
+      });
+      if (updated.count === 0)
+        throw new AppError('INVALID_STATUS', 409, 'The listing changed meanwhile; try again', undefined, {
+          status: listing.status,
+        });
+      const reports = await tx.report.updateMany({
+        where: { target: 'LISTING', listingId, status: 'OPEN' },
+        data: { status: 'RESOLVED', resolution: reason, resolvedById: admin.id, resolvedAt: now },
+      });
+      return reports.count;
     });
-    await this.notifications.notify([listing.ownerId], {
-      kind: 'LISTING',
-      event: 'REJECTED',
-      listingId,
-      title: listing.title,
-    });
+    const { owner } = listing;
+    if (owner.deletedAt === null) {
+      await this.notifications.notify([owner.id], {
+        kind: 'LISTING',
+        event: 'REJECTED',
+        listingId,
+        title: listing.title,
+      });
+      if (wantsEmail(owner, 'LISTINGS')) {
+        void this.mail.sendListingRejected(owner, {
+          title: listing.title ?? '',
+          reason,
+          link: sitePath(this.env.WEB_ORIGIN, owner.locale, `/listings/${listingId}/edit`),
+        });
+      }
+    }
     await this.audit.record(admin, {
       action: 'LISTING_HIDDEN',
       targetType: 'LISTING',
       targetId: listingId,
       summary: listing.title ?? '',
       before: { status: listing.status },
-      after: { status: 'REJECTED', reason },
+      after: { status: 'REJECTED', reason, reportsResolved: closed },
     });
   }
 

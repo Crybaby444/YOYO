@@ -35,7 +35,8 @@ describe('admin panel: overview and blocking accounts', () => {
   });
 
   it('counts what needs attention and shows the newest activity', async () => {
-    await seedListing(t, owner.user, { status: 'PENDING_REVIEW', title: 'Tent for four' });
+    const tent = await seedListing(t, owner.user, { status: 'DRAFT', title: 'Tent for four' });
+    await owner.post(`/listings/${tent.id}/submit`).expect(200);
     const listing = await seedListing(t, owner.user, { status: 'PUBLISHED', title: 'Cordless drill' });
     const booking = await requestBooking(t, renter, listing.id, 1, 3);
     await step(owner, booking.id, { type: 'DECLINE' });
@@ -43,7 +44,8 @@ describe('admin panel: overview and blocking accounts', () => {
 
     const body = (await admin.get('/admin/overview').expect(200)).body;
     expect(body.users).toMatchObject({ total: 3, new7d: 3, blocked: 0 });
-    expect(body.listings).toMatchObject({ pendingReview: 1, published: 2 });
+    // No review queue any more (owner, 2026-12-18): moderation works from reports.
+    expect(body.listings).toEqual({ published: 3, total: 3 });
     expect(body.deals).toMatchObject({ open: 1, disputed: 0, requested: 0 });
     expect(body.ledgerOk).toBe(true);
     expect(body.series).toHaveLength(14);

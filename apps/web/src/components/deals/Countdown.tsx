@@ -59,16 +59,19 @@ export function Countdown({
     <p
       data-countdown=""
       data-urgent={urgent || undefined}
-      className={`flex min-h-6 flex-wrap items-center gap-x-2 text-sm font-bold ${className}`}
+      className={`flex min-h-6 items-center gap-x-2 text-sm font-bold max-sm:items-start sm:flex-wrap ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`bg-ink size-2 shrink-0 rounded-full ${urgent ? 'animate-pulse' : ''}`}
+        className={`bg-ink size-2 shrink-0 rounded-full max-sm:mt-1.5 ${urgent ? 'animate-pulse' : ''}`}
       />
-      <span className="tabular-nums">{t(label, { time: duration(left) })}</span>
-      <time dateTime={deadline.dueAt} className="text-ink/80 font-medium">
-        ({formatMoment(deadline.dueAt, locale, booking.timeZone)})
-      </time>
+      {/* On a phone the words have a column of their own: the dot stands beside their first line. */}
+      <span className="flex flex-wrap gap-x-2 sm:contents">
+        <span className="tabular-nums">{t(label, { time: duration(left) })}</span>
+        <time dateTime={deadline.dueAt} className="text-ink/80 font-medium">
+          ({formatMoment(deadline.dueAt, locale, booking.timeZone)})
+        </time>
+      </span>
     </p>
   );
 }

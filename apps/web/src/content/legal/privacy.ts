@@ -169,7 +169,7 @@ const en: LegalDoc = {
       id: 'delete',
       heading: '6. Deleting your account',
       blocks: [
-        { p: 'Open Settings → Security → Delete account. When you confirm:' },
+        { p: 'Open Settings → Account → Delete account. When you confirm:' },
         {
           list: [
             'your name, email address, password, phone, city and “about” text are erased, and the email address can be used for a new account;',
@@ -456,7 +456,7 @@ const lv: LegalDoc = {
       id: 'delete',
       heading: '6. Konta dzēšana',
       blocks: [
-        { p: 'Atveriet Iestatījumi → Drošība → Dzēst kontu. Kad apstiprināt:' },
+        { p: 'Atveriet Iestatījumi → Konts → Dzēst kontu. Kad apstiprināt:' },
         {
           list: [
             'jūsu vārds, e-pasta adrese, parole, tālrunis, pilsēta un teksts “par mani” tiek dzēsti, un e-pasta adresi var izmantot jaunam kontam;',
@@ -735,7 +735,7 @@ const ru: LegalDoc = {
       id: 'delete',
       heading: '6. Удаление аккаунта',
       blocks: [
-        { p: 'Откройте Настройки → Безопасность → Удалить аккаунт. Когда вы подтвердите:' },
+        { p: 'Откройте Настройки → Аккаунт → Удалить аккаунт. Когда вы подтвердите:' },
         {
           list: [
             'ваши имя, адрес почты, пароль, телефон, город и текст «о себе» стираются, и этот адрес почты можно использовать для нового аккаунта;',

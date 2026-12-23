@@ -1,22 +1,21 @@
-import { LISTING_STATUSES, type ListingStatus } from '@yoyo/shared';
+import { type ListingStatus } from '@yoyo/shared';
 import { describe, expect, it } from 'vitest';
 import { nextStatus } from './listing-status';
 
 describe('nextStatus', () => {
-  it('sends drafts and rejected listings to review', () => {
-    expect(nextStatus('DRAFT', 'submit')).toBe('PENDING_REVIEW');
-    expect(nextStatus('REJECTED', 'submit')).toBe('PENDING_REVIEW');
+  it('publishes drafts and rejected listings at once: no review step (owner, 2026-12-18)', () => {
+    expect(nextStatus('DRAFT', 'submit')).toBe('PUBLISHED');
+    expect(nextStatus('REJECTED', 'submit')).toBe('PUBLISHED');
     for (const status of ['PENDING_REVIEW', 'PUBLISHED', 'HIDDEN', 'ARCHIVED'] as const) {
       expect(nextStatus(status, 'submit'), status).toBeNull();
     }
   });
 
-  it('lets moderation decide only on listings in review', () => {
-    expect(nextStatus('PENDING_REVIEW', 'approve')).toBe('PUBLISHED');
-    expect(nextStatus('PENDING_REVIEW', 'reject')).toBe('REJECTED');
-    for (const status of LISTING_STATUSES.filter((s) => s !== 'PENDING_REVIEW')) {
-      expect(nextStatus(status, 'approve'), status).toBeNull();
-      expect(nextStatus(status, 'reject'), status).toBeNull();
+  it('takes a live listing down (a moderator acting on a report): it needs changes before it returns', () => {
+    expect(nextStatus('PUBLISHED', 'takedown')).toBe('REJECTED');
+    expect(nextStatus('HIDDEN', 'takedown')).toBe('REJECTED');
+    for (const status of ['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'ARCHIVED'] as const) {
+      expect(nextStatus(status, 'takedown'), status).toBeNull();
     }
   });
 
@@ -27,17 +26,14 @@ describe('nextStatus', () => {
     expect(nextStatus('PUBLISHED', 'unhide')).toBeNull();
   });
 
-  it('sends content changes of a live listing back to review; price, rules, dates and place need none', () => {
-    expect(nextStatus('PUBLISHED', 'edit', 'content')).toBe('PENDING_REVIEW');
-    expect(nextStatus('HIDDEN', 'edit', 'content')).toBe('PENDING_REVIEW');
-    expect(nextStatus('PUBLISHED', 'edit', 'terms')).toBe('PUBLISHED');
-    expect(nextStatus('HIDDEN', 'edit', 'terms')).toBe('HIDDEN');
+  it('keeps a live listing live on any edit, content or terms: nothing goes back to review', () => {
+    expect(nextStatus('PUBLISHED', 'edit')).toBe('PUBLISHED');
+    expect(nextStatus('HIDDEN', 'edit')).toBe('HIDDEN');
   });
 
   it('keeps drafts, rejected listings and listings in review where they are on any edit', () => {
     for (const status of ['DRAFT', 'REJECTED', 'PENDING_REVIEW'] as const) {
-      expect(nextStatus(status, 'edit', 'content')).toBe(status);
-      expect(nextStatus(status, 'edit', 'terms')).toBe(status);
+      expect(nextStatus(status, 'edit')).toBe(status);
     }
   });
 
@@ -50,9 +46,8 @@ describe('nextStatus', () => {
   });
 
   it('refuses everything on an archived listing', () => {
-    const actions = ['submit', 'approve', 'reject', 'hide', 'unhide', 'delete'] as const;
+    const actions = ['submit', 'takedown', 'hide', 'unhide', 'edit', 'delete'] as const;
     for (const action of actions) expect(nextStatus('ARCHIVED' as ListingStatus, action), action).toBeNull();
-    expect(nextStatus('ARCHIVED', 'edit', 'content')).toBeNull();
-    expect(nextStatus('ARCHIVED', 'edit', 'terms')).toBeNull();
+    expect(nextStatus('ARCHIVED', 'edit')).toBeNull();
   });
 });

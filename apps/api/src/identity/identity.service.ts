@@ -7,6 +7,7 @@ import type {
   IdentityState,
   PublicUser,
 } from '@yoyo/shared';
+import { RefreshTokenService } from '../auth/refresh-token.service';
 import { AuditService } from '../audit/audit.service';
 import { CLOCK, type Clock } from '../clock/clock';
 import { AppError } from '../common/app-error';
@@ -32,6 +33,7 @@ export class IdentityService {
   constructor(
     private readonly activity: ActivityService,
     private readonly prisma: PrismaService,
+    private readonly refreshTokens: RefreshTokenService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
     private readonly notifications: NotificationsService,
@@ -58,6 +60,7 @@ export class IdentityService {
 
   async submit(
     userId: string,
+    sessionId: string,
     documentType: IdentityDocument,
     document: Buffer,
     selfie: Buffer,
@@ -72,21 +75,25 @@ export class IdentityService {
           : 'Your identity is already confirmed',
       );
     }
-    const sealed = [];
+    const sealed: Buffer[] = [];
     for (const photo of [document, selfie]) {
       await checkImage(photo);
       sealed.push(sealPhoto(this.key, (await normalizePhoto(photo)).data));
     }
     const now = this.clock.now();
-    await this.prisma.identityCheck.create({
-      data: {
-        userId,
-        documentType,
-        documentPhoto: new Uint8Array(sealed[0]!),
-        selfiePhoto: new Uint8Array(sealed[1]!),
-        consentAt: now,
-        submittedAt: now,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      // The upload may take long; meanwhile the account may have gone back to its owner.
+      await this.refreshTokens.lockLive(tx, userId, sessionId);
+      await tx.identityCheck.create({
+        data: {
+          userId,
+          documentType,
+          documentPhoto: new Uint8Array(sealed[0]!),
+          selfiePhoto: new Uint8Array(sealed[1]!),
+          consentAt: now,
+          submittedAt: now,
+        },
+      });
     });
     this.activity.record('IDENTITY_SUBMITTED', userId, { type: 'USER', id: userId }, documentType);
     return this.state(userId);

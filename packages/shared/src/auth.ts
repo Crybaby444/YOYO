@@ -91,6 +91,37 @@ export const ChangePasswordRequestSchema = z.object({
   newPassword: PasswordSchema,
 });
 
+/**
+ * Ask to move the account to another address. The current password always, and the 6-digit code too
+ * when two-step sign-in is on. The email itself changes only once the link sent to `newEmail` is opened.
+ */
+export const ChangeEmailRequestSchema = z.object({
+  newEmail: EmailSchema,
+  password: z.string().min(1).max(128),
+  code: z
+    .string()
+    .regex(/^\d{6}$/)
+    .optional(),
+});
+
+/** The change waiting for its link to be opened, or null when there is none. */
+export const EmailChangeSchema = z.object({
+  pending: z
+    .object({
+      email: z.string(),
+      /** When the link in the last email stops working. */
+      expiresAt: z.iso.datetime(),
+    })
+    .nullable(),
+});
+
+export type EmailChange = z.infer<typeof EmailChangeSchema>;
+
+/** The link worked. Only the address: whoever opens the link is not necessarily signed in, or the right person. */
+export const EmailChangedSchema = z.object({ email: z.string() });
+
+export type EmailChanged = z.infer<typeof EmailChangedSchema>;
+
 /** Accounts with a password confirm the deletion with it; Google-only accounts have none to give. */
 export const DeleteAccountRequestSchema = z.object({
   password: z.string().min(1).max(128).optional(),
@@ -149,6 +180,60 @@ export type PublicUser = z.infer<typeof PublicUserSchema>;
 export const UserResponseSchema = z.object({ user: PublicUserSchema });
 
 export type UserResponse = z.infer<typeof UserResponseSchema>;
+
+/** A 6-digit code from an email or an authenticator app. */
+const SixDigits = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'The code has 6 digits');
+
+/**
+ * Step 1 of the email-code sign-in, for new and existing people alike: the API sends a code and
+ * answers 202 either way, so nobody learns whether an account exists. Asking again sends a new code.
+ */
+export const EmailCodeRequestSchema = z.object({
+  email: EmailSchema,
+  /** The language of the email (the page's); an existing account's own language otherwise. */
+  locale: z.enum(LOCALES).optional(),
+});
+
+export type EmailCodeRequest = z.infer<typeof EmailCodeRequestSchema>;
+
+/** Step 2: the code from the email, and the authenticator code when the account has two-step sign-in. */
+export const EmailCodeVerifyRequestSchema = z.object({
+  email: EmailSchema,
+  code: SixDigits,
+  totp: SixDigits.optional(),
+});
+
+export type EmailCodeVerifyRequest = z.infer<typeof EmailCodeVerifyRequestSchema>;
+
+/**
+ * The right code: an existing account is signed in (session cookies); a new address gets a short-lived
+ * ticket for step 3, which creates the account.
+ */
+export const EmailCodeVerifyResponseSchema = z.object({
+  status: z.enum(['signed-in', 'new']),
+  /** `signed-in`: the account, now signed in. */
+  user: PublicUserSchema.optional(),
+  /** `new`: proof that this browser read the mailbox; works once, for 30 minutes. */
+  ticket: z.string().optional(),
+  /** `new`: when the ticket stops working. */
+  expiresAt: z.iso.datetime().optional(),
+});
+
+export type EmailCodeVerifyResponse = z.infer<typeof EmailCodeVerifyResponseSchema>;
+
+/** Step 3 "Tell us about yourself": the ticket from step 2, the full name and the two ticks. */
+export const EmailCodeRegisterRequestSchema = z.object({
+  ticket: z.string().min(1).max(256),
+  name: FullNameSchema,
+  adult: z.literal(true),
+  dataConsent: z.literal(true),
+  locale: z.enum(LOCALES).optional(),
+});
+
+export type EmailCodeRegisterRequest = z.infer<typeof EmailCodeRegisterRequestSchema>;
 
 /** The tokens are in the body only for apps (refresh token sent in the body, or a Bearer header). */
 export const RefreshResponseSchema = z.object({

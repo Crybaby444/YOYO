@@ -21,7 +21,7 @@ const admin = testUser({ id: 'admin-1', role: 'ADMIN' });
 function adminListing(overrides: Partial<AdminListing> = {}): AdminListing {
   return {
     ...ownerListing({
-      status: 'PENDING_REVIEW',
+      status: 'PUBLISHED',
       title: 'PlayStation 5',
       description: 'A PS5 with two controllers, ready for a weekend of games.',
       categoryId: 'cat-consoles',
@@ -45,14 +45,14 @@ function adminListing(overrides: Partial<AdminListing> = {}): AdminListing {
   };
 }
 
-function renderQueue(routes: FakeRoutes, items = [adminListing()], queue: 'review' | 'other' = 'review') {
+function renderQueue(routes: FakeRoutes, items = [adminListing()]) {
   const { client, calls } = fakeApi({
     ...meRoute(admin),
     ...categoriesRoute,
     'GET /api/v1/admin/listings': { status: 200, body: { items, total: items.length } },
     ...routes,
   });
-  renderWithSession(<ModerationQueue page={1} queue={queue} />, { client });
+  renderWithSession(<ModerationQueue page={1} />, { client });
   return calls;
 }
 
@@ -91,101 +91,43 @@ describe('ModerationQueue', () => {
     expect(await screen.findByText(m.edit.done)).toBeVisible();
   });
 
-  it('approves the version it showed', async () => {
-    const user = userEvent.setup();
-    const calls = renderQueue({
-      'POST /api/v1/admin/listings/listing-1/approve': {
-        status: 200,
-        body: { listing: adminListing({ status: 'PUBLISHED' }) },
-      },
-    });
-    await user.click(await screen.findByRole('button', { name: m.approve }));
-    await waitFor(() => expect(calls.find((c) => c.path.endsWith('/approve'))?.body).toEqual({ version: 3 }));
-    expect(await screen.findByText(m.approved)).toBeVisible();
+  it('has no review queue any more: only «Other», with no approve or reject (owner, 2026-12-18)', async () => {
+    const calls = renderQueue({});
+    await screen.findByRole('heading', { name: 'PlayStation 5' });
+    expect(calls.find((c) => c.path === '/api/v1/admin/listings')?.query).toBe('category=other&page=1');
+    expect(screen.queryByRole('button', { name: /approve/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^reject/i })).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('link', { name: /review/i })).toBeNull();
+    expect(screen.queryByText(/review/i)).toBeNull();
   });
 
   it('says so and reloads the queue when the owner changed the listing meanwhile', async () => {
     const user = userEvent.setup();
     const calls = renderQueue({
-      'POST /api/v1/admin/listings/listing-1/approve': apiError(409, 'INVALID_STATUS', {
+      'PATCH /api/v1/admin/listings/listing-1': apiError(409, 'INVALID_STATUS', {
         details: { currentVersion: 4 },
       }),
     });
-    await user.click(await screen.findByRole('button', { name: m.approve }));
+    await user.click(await screen.findByRole('button', { name: m.edit.button }));
+    const title = screen.getByLabelText(m.edit.fieldTitle);
+    await user.clear(title);
+    await user.type(title, 'PlayStation 5 Pro');
+    await user.click(screen.getByRole('button', { name: m.edit.save }));
     expect(await screen.findByText(m.changed)).toBeVisible();
     await waitFor(() => expect(calls.filter((c) => c.path === '/api/v1/admin/listings')).toHaveLength(2));
   });
 
-  it('rejects with a reason of at least 10 characters, sent with the version', async () => {
-    const user = userEvent.setup();
-    const calls = renderQueue({
-      'POST /api/v1/admin/listings/listing-1/reject': {
-        status: 200,
-        body: { listing: adminListing({ status: 'REJECTED' }) },
-      },
-    });
-    await user.click(await screen.findByRole('button', { name: m.reject }));
-    const dialog = screen.getByRole('dialog', { name: m.rejectTitle });
-    await user.type(within(dialog).getByLabelText(m.reason), 'Blurry');
-    await user.click(within(dialog).getByRole('button', { name: m.send }));
-    expect(within(dialog).getByLabelText(m.reason)).toHaveAttribute('aria-invalid', 'true');
-    expect(calls.some((c) => c.path.endsWith('/reject'))).toBe(false);
-
-    await user.click(within(dialog).getByRole('button', { name: m.suggestion.photos }));
-    await user.click(within(dialog).getByRole('button', { name: m.send }));
-    await waitFor(() =>
-      expect(calls.find((c) => c.path.endsWith('/reject'))?.body).toEqual({
-        reason: `Blurry ${m.suggestion.photos}`,
-        version: 3,
-      }),
-    );
-  });
-
-  it('approves the picked listings one by one, each with its own version, and says what stayed', async () => {
-    const user = userEvent.setup();
-    const items = [
-      adminListing(),
-      adminListing({ id: 'listing-2', title: 'Drill', version: 5 }),
-      adminListing({ id: 'listing-3', title: 'Tent', version: 1 }),
-    ];
-    const calls = renderQueue(
-      {
-        'POST /api/v1/admin/listings/listing-1/approve': {
-          status: 200,
-          body: { listing: adminListing({ status: 'PUBLISHED' }) },
-        },
-        'POST /api/v1/admin/listings/listing-2/approve': apiError(409, 'LISTING_STALE'),
-      },
-      items,
-    );
-    await user.click(await screen.findByRole('button', { name: m.bulk.all.replace('{count}', '3') }));
-    const tent = (await screen.findByRole('heading', { name: 'Tent' })).closest('article')!;
-    await user.click(within(tent).getByRole('checkbox', { name: m.bulk.select }));
-    const bar = screen.getByRole('region', { name: m.bulk.bar });
-    await user.click(within(bar).getByRole('button', { name: m.bulk.approve.replace('{count}', '2') }));
-    await waitFor(() =>
-      expect(calls.filter((c) => c.path.endsWith('/approve')).map((c) => [c.path, c.body])).toEqual([
-        ['/api/v1/admin/listings/listing-1/approve', { version: 3 }],
-        ['/api/v1/admin/listings/listing-2/approve', { version: 5 }],
-      ]),
-    );
-    expect(
-      await screen.findByText('1 done; 1 changed meanwhile or failed and stay in the queue.'),
-    ).toBeVisible();
-  });
-
   it('has a friendly empty state', async () => {
     renderQueue({}, []);
-    expect(await screen.findByRole('heading', { name: m.emptyTitle })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: m.otherEmptyTitle })).toBeVisible();
   });
 
   describe('the «Other» queue', () => {
-    it('asks for the listings filed under «Other», and offers to move them instead of deciding published ones', async () => {
-      const calls = renderQueue({}, [adminListing({ status: 'PUBLISHED' })], 'other');
+    it('asks for the listings filed under «Other» and offers to move them', async () => {
+      const calls = renderQueue({}, [adminListing({ status: 'PUBLISHED' })]);
       await screen.findByRole('heading', { name: 'PlayStation 5' });
       expect(calls.find((c) => c.path === '/api/v1/admin/listings')?.query).toBe('category=other&page=1');
-      expect(screen.getByRole('link', { name: m.queueOther })).toHaveAttribute('aria-current', 'page');
-      expect(screen.queryByRole('button', { name: m.approve })).toBeNull();
       expect(screen.getByRole('button', { name: m.move.button })).toBeVisible();
     });
 
@@ -199,7 +141,6 @@ describe('ModerationQueue', () => {
           },
         },
         [adminListing({ status: 'PUBLISHED', categoryId: null })],
-        'other',
       );
       await user.click(await screen.findByRole('button', { name: m.move.button }));
       const dialog = screen.getByRole('dialog');

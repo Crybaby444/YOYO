@@ -26,7 +26,7 @@ const PRICE_MESSAGES: Record<keyof ListingPricing, string> = {
 };
 
 /**
- * What keeps a listing from going to review, field by field (empty when nothing):
+ * What keeps a listing from being published, field by field (empty when nothing):
  * ListingSubmitSchema (texts, condition, place, point, price present), a leaf category with every
  * required attribute, the price rules of @yoyo/domain (`validatePricing`) and 1–8 photos.
  */

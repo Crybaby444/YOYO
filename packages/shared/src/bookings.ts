@@ -271,6 +271,7 @@ export const BookingTermsSchema = z.object({
     city: z.string().nullable(),
     district: z.string().nullable(),
     ownerId: z.string(),
+    /** The owner's public name (`@username`, or the first name), never the surname: guests read this. */
     ownerName: z.string(),
   }),
   pricing: z.object({

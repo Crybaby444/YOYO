@@ -20,3 +20,6 @@ docs/hitexis/state.json
 
 # Archived design artefact, kept byte for byte
 docs/design/concept-v16.html
+
+# Frozen copy of the Claude Design canvas tokens (compared byte-for-byte in value by styles/tokens.test.ts).
+apps/web/design/canvas-tokens.css

@@ -2,12 +2,11 @@
 
 import { staffMay, type AdminSection } from '@yoyo/shared';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { panelRole } from '@/lib/admin/staff';
 import { useSession } from '@/lib/session/SessionProvider';
 import { useAdminOverview } from '@/lib/admin/queries';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { CommandPalette, OPEN_PALETTE } from './CommandPalette';
 
@@ -125,6 +124,9 @@ const SECTIONS: {
   },
 ];
 
+/** What stays in sight past the open section when the list is scrolled to it, px. */
+const ROOM_PX = 24;
+
 function activeSection(pathname: string): Section {
   if (pathname.startsWith('/admin/activity')) return 'activity';
   if (pathname.startsWith('/admin/traffic')) return 'traffic';
@@ -170,6 +172,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const overview = useAdminOverview();
   const { user, signOut } = useSession();
   const router = useRouter();
+  const nav = useRef<HTMLElement>(null);
   async function leave() {
     await signOut();
     router.push('/login');
@@ -178,10 +181,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const sections = SECTIONS.filter((s) => staffMay(panelRole(user), s.key));
   const allowed = staffMay(panelRole(user), active);
   const waiting: Partial<Record<Section, number>> = {
-    moderation: overview.data?.listings.pendingReview ?? 0,
     deals: overview.data?.deals.disputed ?? 0,
     reports: overview.data?.reports?.open ?? 0,
   };
+
+  // On a low screen the list of sections scrolls: the open one is in sight, whole.
+  useLayoutEffect(() => {
+    const list = nav.current;
+    const open = list?.querySelector('[aria-current="page"]');
+    if (!list || !open) return;
+    const [link, frame] = [open.getBoundingClientRect(), list.getBoundingClientRect()];
+    if (link.bottom > frame.bottom) list.scrollTop += link.bottom - frame.bottom + ROOM_PX;
+    if (link.right > frame.right) list.scrollLeft += link.right - frame.right + ROOM_PX;
+  }, [active, sections.length]);
 
   return (
     <div
@@ -205,7 +217,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <kbd className="border-ink/25 rounded-[6px] border px-1.5 text-xs">{t('search.shortcut')}</kbd>
           </button>
         </div>
-        <nav aria-label={t('navLabel')} className="overflow-x-auto lg:flex-1 lg:overflow-y-auto">
+        <nav ref={nav} aria-label={t('navLabel')} className="overflow-x-auto lg:flex-1 lg:overflow-y-auto">
           <ul className="flex gap-1 px-3 py-2 lg:flex-col lg:px-3 lg:py-0">
             <li className="shrink-0 lg:hidden">
               <button
@@ -256,7 +268,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
             })}
             <li className="flex shrink-0 items-center gap-2 lg:hidden">
               <LanguageSwitcher />
-              <ThemeToggle />
             </li>
             <li className="shrink-0 lg:hidden">
               <button
@@ -270,10 +281,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
         <div className="border-ink/15 hidden border-t px-3 py-4 lg:block">
-          {/* The panel's own language and theme (owner, 2026-11-26), the same choices as the site's. */}
+          {/* The panel's own language (owner, 2026-11-26), the same choice as the site's; one light theme. */}
           <div className="flex items-center gap-2 px-2 pb-3" data-admin-prefs="">
             <LanguageSwitcher />
-            <ThemeToggle />
           </div>
           {user && <p className="text-ink/70 truncate px-3.5 pb-2 text-sm">{user.email}</p>}
           <button

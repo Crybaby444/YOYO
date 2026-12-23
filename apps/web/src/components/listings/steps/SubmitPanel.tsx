@@ -16,8 +16,9 @@ import { useSession } from '@/lib/session/SessionProvider';
 import { myProfileHref } from '@/lib/profile/links';
 
 /**
- * Step 6 (second half): what review still needs, step by step with links, and "Send for review".
- * Only drafts and rejected listings are sent; a live listing goes back to review by itself.
+ * Step 6 (second half): what publishing still needs, step by step with links, and "Publish". The listing
+ * goes live at once, with no review (owner, 2026-12-18). Only drafts and rejected listings are published
+ * here; a live listing's changes show right away.
  */
 export function SubmitPanel() {
   const t = useTranslations('builder.submit');
@@ -93,7 +94,7 @@ export function SubmitPanel() {
                     setAttempted(true);
                     goTo(step);
                   }}
-                  className="bg-ink text-canvas rounded-pill ease-yoyo border-ink/15 inline-flex min-h-10 items-center border px-4 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
+                  className="bg-ink text-canvas rounded-pill ease-yoyo border-ink/15 inline-flex min-h-11 items-center border px-4 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] sm:min-h-10"
                 >
                   {t('leftStep', { step: tSteps(step), count: byStep.get(step)! })}
                 </a>
@@ -104,7 +105,7 @@ export function SubmitPanel() {
       ) : (
         <p className="flex items-center gap-2 text-sm font-bold">
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
-            <circle cx="12" cy="12" r="10" fill="var(--glow)" stroke="#000" />
+            <circle cx="12" cy="12" r="10" fill="var(--chrome)" stroke="#000" />
             <path
               d="m7.5 12.5 3 3 6-6.5"
               fill="none"

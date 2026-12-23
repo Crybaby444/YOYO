@@ -68,17 +68,41 @@ export function SearchBox({
 
   const optionId = (index: number) => `${ids.list}-${index}`;
 
+  const field = (
+    <input
+      id={ids.input}
+      type="search"
+      role="combobox"
+      autoComplete="off"
+      enterKeyHint="search"
+      aria-autocomplete="list"
+      aria-expanded={expanded}
+      aria-controls={ids.list}
+      aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
+      placeholder={t('placeholder')}
+      value={text}
+      onChange={(event) => {
+        setText(event.target.value);
+        setOpen(true);
+      }}
+      onFocus={() => setOpen(true)}
+      onKeyDown={onKeyDown}
+      onBlur={() => setOpen(false)}
+      className={`placeholder:text-ink/60 min-w-0 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden ${hero ? 'w-full text-lg max-sm:placeholder:text-transparent sm:text-xl' : 'text-base'}`}
+    />
+  );
+
   return (
     <form role="search" onSubmit={submit} className={`relative ${className}`}>
       <label htmlFor={ids.input} className="sr-only">
         {label ?? t('label')}
       </label>
       <div
-        className={`bg-surface rounded-pill focus-within:outline-accent flex items-center border focus-within:outline-2 focus-within:outline-offset-3 ${
+        className={`bg-canvas rounded-pill focus-within:outline-accent flex items-center border focus-within:outline-2 focus-within:outline-offset-3 ${
           compact
             ? 'border-ink/25 hover:border-ink/60 min-h-10 gap-2 overflow-hidden py-0.5 pr-1 pl-4 transition-colors'
             : hero
-              ? 'border-ink min-h-14 gap-3 border-[1.5px] py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-32px_rgb(10_11_14/0.45)] sm:min-h-[4.5rem] sm:gap-4 sm:pr-2 sm:pl-7'
+              ? 'border-ink min-h-14 gap-3 border-[1.5px] py-1.5 pr-1.5 pl-5 sm:min-h-[4.5rem] sm:gap-4 sm:pr-2 sm:pl-7'
               : 'border-ink min-h-12 gap-2 py-1 pr-1 pl-4'
         }`}
       >
@@ -90,27 +114,24 @@ export function SearchBox({
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
           <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
-        <input
-          id={ids.input}
-          type="search"
-          role="combobox"
-          autoComplete="off"
-          enterKeyHint="search"
-          aria-autocomplete="list"
-          aria-expanded={expanded}
-          aria-controls={ids.list}
-          aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
-          placeholder={t('placeholder')}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
-          onBlur={() => setOpen(false)}
-          className={`placeholder:text-ink/60 min-w-0 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden ${hero ? 'text-lg sm:text-xl' : 'text-base'}`}
-        />
+        {hero ? (
+          // A phone's box is too narrow for the whole question (cut at 390px): there it shows a short one,
+          // drawn over the field while it is empty. The field keeps the whole question as its placeholder.
+          <span className="relative flex min-w-0 flex-1 items-center">
+            {field}
+            {!text && (
+              <span
+                aria-hidden="true"
+                data-short-placeholder=""
+                className="text-ink/60 pointer-events-none absolute inset-y-0 left-0 flex max-w-full items-center truncate text-lg sm:hidden"
+              >
+                {t('placeholderShort')}
+              </span>
+            )}
+          </span>
+        ) : (
+          field
+        )}
         {text && !compact && (
           <button
             type="button"
@@ -119,7 +140,7 @@ export function SearchBox({
               setText('');
               clear();
             }}
-            className="hover:bg-mist ease-yoyo grid size-9 shrink-0 place-items-center rounded-full transition-transform duration-150 active:scale-90"
+            className="hover:bg-ink/[0.06] ease-yoyo grid size-9 shrink-0 place-items-center rounded-full transition-transform duration-150 active:scale-90"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
               <path

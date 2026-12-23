@@ -22,4 +22,12 @@ describe('recently viewed items', () => {
     forgetViewed();
     expect(recallViewed()).toEqual([]);
   });
+
+  it('reads an item remembered before ownerVerified and photoCount (T-100) with no tag and no count', () => {
+    const { ownerVerified, photoCount, ...old } = catalogItem({ id: 'old' });
+    void ownerVerified;
+    void photoCount;
+    localStorage.setItem('yoyo-recent', JSON.stringify([old]));
+    expect(recallViewed()[0]).toMatchObject({ id: 'old', ownerVerified: false, photoCount: 0 });
+  });
 });

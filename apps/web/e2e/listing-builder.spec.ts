@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { asOwnVisitor, registerByApi } from './support/accounts';
-import { fixture, serveBlankMapTiles } from './support/listings';
+import { fixture, readyListingByApi, serveBlankMapTiles } from './support/listings';
 
 const b = en.builder;
 const p = b.photos;
@@ -58,6 +58,29 @@ test.describe('photos', () => {
     await expect(page.getByRole('img', { name: 'Photo 1 of 2' })).toHaveAttribute('src', second!);
   });
 
+  test('every photo holds its own two buttons, at each width of the middle column (T-137)', async ({
+    page,
+  }) => {
+    await registerByApi(page.request);
+    await page.goto('/listings/new');
+    for (const [i, name] of ['item.jpg', 'item-2.jpg', 'item.jpg'].entries()) {
+      await uploadThroughCrop(page, name, 'whole');
+      await expect(page.getByRole('img', { name: `Photo ${i + 1} of ${i + 1}` })).toBeVisible();
+    }
+    for (const width of [390, 768, 1024, 1180, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const out = await page.locator('[data-photo-id]').evaluateAll((tiles) =>
+        tiles.flatMap((tile) => {
+          const own = tile.getBoundingClientRect();
+          return [...tile.querySelectorAll('button')]
+            .filter((button) => button.getBoundingClientRect().left < own.left)
+            .map((button) => button.getAttribute('aria-label'));
+        }),
+      );
+      expect(out, `${width}px`).toEqual([]);
+    }
+  });
+
   test('a file that is not a photo is refused with a plain reason', async ({ page }) => {
     await registerByApi(page.request);
     await page.goto('/listings/new');
@@ -99,26 +122,52 @@ test.describe('photos', () => {
   });
 });
 
+test('two fields stand side by side only where each has room, and then on one line (T-137)', async ({
+  page,
+}) => {
+  await registerByApi(page.request);
+  const { id } = await readyListingByApi(page.request);
+  for (const width of [1024, 1440])
+    for (const step of ['basics', 'attributes', 'price']) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/listings/${id}/edit?step=${step}`);
+      const fields = page
+        .getByRole('region', { name: b.steps[step as 'price'] })
+        .locator('input[type="text"], input:not([type]), [role="combobox"]');
+      await expect(fields.first()).toBeVisible();
+      const bad = await fields.evaluateAll((all) => {
+        const boxes = all.map((el) => ({
+          box: el.getBoundingClientRect(),
+          name: el.getAttribute('aria-label') ?? el.id,
+        }));
+        return boxes.flatMap(({ box, name }, i) =>
+          boxes.slice(i + 1).flatMap((other) => {
+            const apart = Math.abs(other.box.top - box.top);
+            const beside = other.box.left >= box.right || box.left >= other.box.right;
+            return beside && apart > 1 && apart < box.height ? [`${name} / ${other.name}: ${apart}px`] : [];
+          }),
+        );
+      });
+      expect(bad, `${step} at ${width}`).toEqual([]);
+    }
+});
+
 test.describe('where and when', () => {
-  test('address search sets the point and the district, the map moves it, days are marked with the keyboard', async ({
+  test('address search sets the point, the city and the district; days are marked with the keyboard', async ({
     page,
   }) => {
     await registerByApi(page.request);
     await page.goto('/listings/new?step=place');
 
-    await page.getByRole('combobox', { name: b.place.search }).fill('Brīvības iela 1');
+    const search = page.getByRole('combobox', { name: b.place.search });
+    await search.fill('Brīvības iela 1');
     await page.getByRole('option', { name: /Brīvības iela 1/ }).click();
-    await expect(page.getByLabel(b.place.city)).toHaveValue('Rīga');
-    await expect(page.getByLabel(b.place.district)).toHaveValue('Centrs');
     await expect(page).toHaveURL(/\/listings\/[^/]+\/edit\?step=place$/);
-    await expect(page.locator('.leaflet-container')).toContainText('OpenStreetMap');
-
-    // A click on the map moves the point; its district comes from the API's reverse search.
-    const map = page.getByRole('region', { name: b.place.map });
-    await map.scrollIntoViewIfNeeded();
-    const box = (await map.boundingBox())!;
-    await page.mouse.click(box.x + 40, box.y + box.height / 2);
-    await expect(page.getByLabel(b.place.district)).toHaveValue('Majori');
+    // No map and no city / district fields when the address gives both (owner, 2026-12-10).
+    await expect(page.getByRole('region', { name: b.place.map })).toHaveCount(0);
+    await expect(page.locator('.leaflet-container')).toHaveCount(0);
+    await expect(page.getByLabel(b.place.city)).toHaveCount(0);
+    await expect(page.getByLabel(b.place.district)).toHaveCount(0);
 
     const grid = page.getByRole('grid').first();
     const datesSaved = page.waitForResponse(
@@ -133,8 +182,16 @@ test.describe('where and when', () => {
 
     expect((await datesSaved).status()).toBe(200);
     await expect(page.getByText(b.save.saved)).toBeVisible();
+    const id = /\/listings\/([^/]+)\/edit/.exec(page.url())![1]!;
+    const { listing: saved } = (await (await page.request.get(`/api/v1/listings/${id}`)).json()) as {
+      listing: { city: string; district: string; lat: number | null };
+    };
+    expect(saved).toMatchObject({ city: 'Rīga', district: 'Centrs' });
+    expect(saved.lat).not.toBeNull();
+
     await page.reload();
-    await expect(page.getByLabel(b.place.district)).toHaveValue('Majori');
+    // The place found is shown back in the search field, district first.
+    await expect(page.getByRole('combobox', { name: b.place.search })).toHaveValue('Centrs, Rīga');
     await expect(page.getByRole('list', { name: b.calendar.list }).getByRole('listitem')).toHaveCount(1);
     // The exact point is never part of the preview.
     const html = await page.getByRole('figure', { name: b.preview.label }).innerHTML();
@@ -142,8 +199,10 @@ test.describe('where and when', () => {
   });
 });
 
-test.describe('send for review', () => {
-  test('a new owner goes through every step and sends the listing for review', async ({ page }) => {
+test.describe('publish', () => {
+  test('a new owner goes through every step and publishes: the listing is live at once, no review', async ({
+    page,
+  }) => {
     await registerByApi(page.request);
     await page.goto('/listings/new');
 
@@ -152,9 +211,15 @@ test.describe('send for review', () => {
 
     await page.getByRole('button', { name: b.next, exact: true }).click();
     await page.getByLabel(b.basics.title).fill('PlayStation 5 with two controllers');
-    await page.getByRole('radio', { name: 'Electronics' }).check({ force: true });
-    await page.getByRole('radio', { name: 'Game consoles' }).check({ force: true });
-    await page.getByRole('radio', { name: en.listingCondition.LIKE_NEW }).check({ force: true });
+    // Category and subcategory are dropdowns with search since the redesign (owner).
+    await page.getByRole('combobox', { name: b.basics.category, exact: true }).click();
+    await page.getByRole('option', { name: 'Electronics' }).click();
+    await page.getByRole('combobox', { name: b.basics.subcategory }).click();
+    await page.getByRole('option', { name: 'Game consoles' }).click();
+    // The pill (its label) as a person taps it; the radio itself is visually hidden.
+    const likeNew = page.getByRole('radio', { name: en.listingCondition.LIKE_NEW });
+    await page.locator('label').filter({ has: likeNew }).click();
+    await expect(likeNew).toBeChecked();
     await page
       .getByLabel(b.basics.description)
       .fill('A PS5 with two controllers and three games, ready for a weekend of play.');
@@ -175,20 +240,47 @@ test.describe('send for review', () => {
     await page.getByRole('button', { name: b.next, exact: true }).click();
     await page.getByRole('combobox', { name: b.place.search }).fill('Brīvības iela 1');
     await page.getByRole('option', { name: /Brīvības iela 1/ }).click();
-    await expect(page.getByLabel(b.place.district)).toHaveValue('Centrs');
+    // Only the address field since the redesign (owner, B2): city and district come from it.
+    await expect(page.getByText(b.place.pointSet.replace('{place}', 'Rīga, Centrs'))).toBeVisible();
 
     await page.getByRole('button', { name: b.next, exact: true }).click();
-    await page.getByRole('checkbox', { name: en.listingRules.ID_AT_PICKUP }).check({ force: true });
+    // Only the owner's own rules, no ready-made ones (owner).
+    await expect(page.getByRole('checkbox', { name: en.listingRules.ID_AT_PICKUP })).toHaveCount(0);
+    await page.getByRole('button', { name: b.rules.add }).click();
+    await page
+      .getByLabel(new RegExp(`^${b.rules.customLabel.replace('{number}', '1')}`))
+      .fill('Return it charged, please.');
+
+    // Rules is the last step: what is left and Publish stand under it.
     await expect(page.getByText(b.submit.ready)).toBeVisible();
+    const last = page.getByRole('region', { name: b.submit.title, exact: true });
+    await expect(last.getByText(b.submit.intro)).toBeVisible();
+    await expect(last).not.toContainText(/review/i);
     await page.getByRole('button', { name: b.submit.send }).click();
 
     await expect(page).toHaveURL(/\/u\/[^/?]+\?tab=items$/);
+    await expect(page.getByText(b.submit.sent)).toBeVisible();
     const { items } = (await (await page.request.get('/api/v1/me/listings')).json()) as {
-      items: { status: string; title: string }[];
+      items: { id: string; status: string; title: string }[];
     };
     expect(items).toEqual([
-      expect.objectContaining({ status: 'PENDING_REVIEW', title: 'PlayStation 5 with two controllers' }),
+      expect.objectContaining({ status: 'PUBLISHED', title: 'PlayStation 5 with two controllers' }),
     ]);
+    const { listing } = (await (await page.request.get(`/api/v1/listings/${items[0]!.id}`)).json()) as {
+      listing: { city: string; district: string; rules: { preset: string[]; custom: string[] } };
+    };
+    expect(listing).toMatchObject({
+      city: 'Rīga',
+      district: 'Centrs',
+      rules: { preset: [], custom: ['Return it charged, please.'] },
+    });
+    // In the catalog right away, for anyone.
+    const shown = await page.request.get(`/api/v1/catalog/listings/${items[0]!.id}`);
+    expect(((await shown.json()) as { item: { available: boolean } }).item.available).toBe(true);
+    // My items: marked live, with no "in review" anywhere.
+    const card = page.getByRole('article').filter({ hasText: 'PlayStation 5 with two controllers' });
+    await expect(card).toHaveAttribute('data-status', 'PUBLISHED');
+    await expect(page.getByRole('main')).not.toContainText(/in review/i);
   });
 
   test('a change saved in another tab stops this one instead of being overwritten', async ({

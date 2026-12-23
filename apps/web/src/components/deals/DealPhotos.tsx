@@ -72,7 +72,7 @@ function Uploader({
         type="button"
         onClick={() => input.current?.click()}
         disabled={progress !== null}
-        className="rounded-media ease-yoyo border-ink/15 hover:bg-mist grid aspect-square w-24 place-items-center border border-dashed text-center text-xs font-bold transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:scale-[0.96] disabled:opacity-70"
+        className="rounded-media ease-yoyo border-ink/15 hover:bg-ink/[0.06] grid aspect-square w-24 place-items-center border border-dashed text-center text-xs font-bold transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:scale-[0.96] disabled:opacity-70"
       >
         {progress !== null ? (
           <span role="status" className="tabular-nums">

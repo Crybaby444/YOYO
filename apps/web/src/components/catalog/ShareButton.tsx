@@ -4,23 +4,15 @@ import { useTranslations } from 'next-intl';
 import { useToast } from '@/components/ui/Toast';
 
 /**
- * Shares the page: the device's own share sheet where there is one (phones), otherwise the link is
- * copied and a toast says so. A share the person dismisses is not an error.
+ * Sharing the page: the device's own share sheet where there is one (phones), otherwise the link is
+ * copied and a toast says so. A share the person dismisses is not an error. `withoutQuery` shares the
+ * address without `?…` (a profile's open tab is not part of what is shared).
  */
-export function ShareButton({
-  title,
-  className = '',
-  withoutQuery = false,
-}: {
-  title: string;
-  className?: string;
-  /** Share the address without `?…` (a profile's open tab is not part of what is shared). */
-  withoutQuery?: boolean;
-}) {
+export function useShare(title: string, withoutQuery = false): () => Promise<void> {
   const t = useTranslations('item.share');
   const toast = useToast();
 
-  async function onClick() {
+  return async () => {
     const url = withoutQuery ? `${window.location.origin}${window.location.pathname}` : window.location.href;
     if (typeof navigator.share === 'function') {
       try {
@@ -36,14 +28,31 @@ export function ShareButton({
     } catch {
       toast.show(t('failed'));
     }
-  }
+  };
+}
+
+/** The round share button of a page (see `useShare`); `label` names it where the page is not an item. */
+export function ShareButton({
+  title,
+  className = '',
+  withoutQuery = false,
+  label,
+}: {
+  title: string;
+  className?: string;
+  withoutQuery?: boolean;
+  label?: string;
+}) {
+  const t = useTranslations('item.share');
+  const share = useShare(title, withoutQuery);
+  const name = label ?? t('label');
 
   return (
     <button
       type="button"
-      aria-label={t('label')}
-      title={t('label')}
-      onClick={() => void onClick()}
+      aria-label={name}
+      title={name}
+      onClick={() => void share()}
       className={`border-ink bg-surface text-ink ease-yoyo inline-grid size-11 shrink-0 place-items-center rounded-full border transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.9] ${className}`}
     >
       <svg

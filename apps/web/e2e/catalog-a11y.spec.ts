@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { asOwnVisitor, registerByApi } from './support/accounts';
 import { publishListing, uniqueWord, type Published } from './support/catalog';
-import { overflows } from './support/layout';
+import { animationsDone, overflows } from './support/layout';
 
 /**
  * The catalog's screens wherever they are read: three languages, both themes, the smallest phones.
@@ -13,6 +13,7 @@ const PREFIXES = ['', '/lv', '/ru'] as const;
 const CATEGORY = { '': 'tools', '/lv': 'instrumenti', '/ru': 'instrumenty' } as const;
 
 async function seriousAxe(page: Page): Promise<string[]> {
+  await animationsDone(page);
   const { violations } = await new AxeBuilder({ page }).exclude('.leaflet-container').analyze();
   return violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -88,6 +89,8 @@ test.describe('signed in', () => {
       await page.context().addCookies([{ name: 'yoyo-theme', value: theme, url: baseURL! }]);
       await page.goto('/ru/dashboard/favorites');
       await expect(page.locator('h1')).toBeVisible();
+      // The panel fades in: contrast is measured once it is there, as in the test above.
+      await page.waitForLoadState('networkidle');
       expect.soft(await overflows(page), `favourites, ${theme}`).toEqual([]);
       expect.soft(await seriousAxe(page), `favourites, ${theme}`).toEqual([]);
     }

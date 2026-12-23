@@ -23,3 +23,35 @@ describe('GET /api/v1/health when the database is unreachable', () => {
     await app.close();
   });
 });
+
+describe('GET /api/v1/health/live (Render and the keep-awake ping)', () => {
+  it('answers 200 with the database down, asks it nothing and says nothing else', async () => {
+    const touched: PropertyKey[] = [];
+    // Any use of the database client, whatever the method, is noted.
+    const prisma = new Proxy(
+      {},
+      {
+        get(_target, key) {
+          // Nest itself looks for `then` and its lifecycle hooks on every provider.
+          if (typeof key === 'string' && !/^(then|on[A-Z]|beforeApplication)/.test(key)) touched.push(key);
+          return undefined;
+        },
+      },
+    );
+    const moduleRef = await Test.createTestingModule({
+      controllers: [HealthController],
+      providers: [{ provide: PrismaService, useValue: prisma }],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+    configureApp(app, { WEB_ORIGIN: 'http://localhost:3000', TRUST_PROXY_HOPS: 0 });
+    await app.init();
+    touched.length = 0;
+
+    const res = await request(app.getHttpServer()).get('/api/v1/health/live');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: 'ok' });
+    expect(touched).toEqual([]);
+    await app.close();
+  });
+});

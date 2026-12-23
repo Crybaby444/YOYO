@@ -1,11 +1,11 @@
-import { shouldAnimateThemeChange } from '@/components/theme/switch-theme';
+import { shouldAnimateViewTransition } from '@/components/motion/view-transition';
 
 /**
  * Moving between pages plays like the language switch (globals.css): the old page goes out of focus
  * and fades, the new one comes into focus, and the header stays perfectly still. Same rule as
- * the theme and language switches: only when motion is welcome and the browser has View Transitions.
+ * the language switch: only when motion is welcome and the browser has View Transitions.
  */
-export const shouldAnimatePageChange = shouldAnimateThemeChange;
+export const shouldAnimatePageChange = shouldAnimateViewTransition;
 
 /** Longest wait for the new page before the switch stops waiting (the browser's own limit is ~4 s). */
 const NEW_PAGE_TIMEOUT_MS = 3000;

@@ -16,6 +16,10 @@ export async function GET() {
       }))
     : [];
   return new Response(llmsText(origin, roots), {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      // Without the categories it is not the whole text: nobody keeps it.
+      'Cache-Control': tree.ok ? 'public, max-age=3600' : 'no-store',
+    },
   });
 }

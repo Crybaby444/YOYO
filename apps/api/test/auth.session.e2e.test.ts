@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { AuthService } from '../src/auth/auth.service';
 import { resetAccounts } from './support/db';
 import { cookieLine, cookieValue, createTestApp, type TestApp } from './support/test-app';
 import { seedUser, withIdentity } from './support/users';
@@ -227,6 +228,69 @@ describe('sessions: login, refresh, logout and the auth guard', () => {
     });
   });
 
+  describe('the limit on renewals (T-139)', () => {
+    const renew = (refreshToken: string) =>
+      request(t.server).post('/api/v1/auth/refresh').send({ refreshToken });
+
+    /** So many browsers signed in to one account; each renews its own session, as the site does. */
+    async function browsers(count: number) {
+      const { user } = await seedUser(t);
+      const auth = t.app.get(AuthService);
+      const tokens: string[] = [];
+      for (let i = 0; i < count; i++) tokens.push((await auth.startSession(user, {})).refreshToken);
+      const renewAll = () =>
+        Promise.all(
+          tokens.map(async (token, i) => {
+            const res = await renew(token);
+            if (res.status === 200) tokens[i] = res.body.refreshToken;
+            return res.status;
+          }),
+        );
+      return { user, tokens, renewAll };
+    }
+
+    it('is never met by ten browsers of one person in use all the time', async () => {
+      const { renewAll } = await browsers(10);
+      // Each renews when its 15 minutes are over, all ten in the same moment.
+      for (let quarter = 0; quarter < 5; quarter++) {
+        expect(new Set(await renewAll())).toEqual(new Set([200]));
+        t.clock.advance(15 * MINUTE);
+      }
+    });
+
+    it('stops one account at 20 a minute: 429, nobody is signed out, and other people go on', async () => {
+      const { user, tokens, renewAll } = await browsers(60);
+      const statuses = await renewAll();
+      expect(statuses.filter((status) => status === 200)).toHaveLength(20);
+      expect(statuses.filter((status) => status === 429)).toHaveLength(40);
+
+      const waiting = tokens[statuses.indexOf(429)]!;
+      const refused = await request(t.server)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', `yoyo_rt=${waiting}`);
+      expect(refused.status).toBe(429);
+      expect(refused.body.error.code).toBe('RATE_LIMITED');
+      expect(Number(refused.headers['retry-after'])).toBeGreaterThan(0);
+      expect(refused.headers['set-cookie']).toBeUndefined(); // the browser keeps its session
+      expect(await t.prisma.refreshToken.count({ where: { userId: user.id, revokedAt: null } })).toBe(60);
+
+      const other = await browsers(1);
+      expect(await other.renewAll()).toEqual([200]);
+      // The refused session renews a minute later.
+      t.clock.advance(MINUTE);
+      await renew(waiting).expect(200);
+    });
+
+    it('does not count tokens that are made up or used before', async () => {
+      const { tokens, renewAll } = await browsers(1);
+      const old = (await browsers(1)).tokens[0]!;
+      await renew(old).expect(200);
+      for (let i = 0; i < 40; i++) await renew(i % 2 ? `made-up-${i}` : old).expect(401);
+      expect(tokens).toHaveLength(1);
+      expect(await renewAll()).toEqual([200]);
+    });
+  });
+
   describe('logout', () => {
     it('ends the current session and clears both cookies', async () => {
       const { email, password } = await seedUser(t);
@@ -342,7 +406,7 @@ describe('the per-email login limit behind a proxy', () => {
 });
 
 describe('the global daily mail budget (MAIL_DAILY_LIMIT)', () => {
-  it('skips mail once the budget is spent, but registration and password reset still succeed', async () => {
+  it('skips mail once the budget is spent: registration still succeeds, a password reset says 503 (T-136)', async () => {
     const t = await createTestApp({ env: { MAIL_DAILY_LIMIT: '1' } });
     try {
       await resetAccounts(t.prisma);
@@ -352,10 +416,11 @@ describe('the global daily mail budget (MAIL_DAILY_LIMIT)', () => {
           .send(withIdentity({ email, password: 'correct horse', name: 'New' }));
       expect((await register('first@mail.lv')).status).toBe(201);
       expect((await register('second@mail.lv')).status).toBe(201);
-      expect(
-        (await request(t.server).post('/api/v1/auth/forgot-password').send({ email: 'first@mail.lv' }))
-          .status,
-      ).toBe(202);
+      const reset = await request(t.server)
+        .post('/api/v1/auth/forgot-password')
+        .send({ email: 'first@mail.lv' });
+      expect(reset.status).toBe(503);
+      expect(reset.body.error.code).toBe('MAIL_UNAVAILABLE');
       await t.mailSent();
       expect(t.mail.sent).toHaveLength(1);
     } finally {

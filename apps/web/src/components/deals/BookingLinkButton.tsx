@@ -5,13 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { getPathname } from '@/i18n/navigation';
 
-/**
- * Copies the address of the item's page (`/listings/:id`: photos, words, the owner and the booking panel in
- * one place), so the owner can send it to anyone. It used to copy the bare booking page from before the
- * catalog had item pages; that address still works for links already sent. Without a clipboard (an
- * insecure page, an old browser) it opens the page instead.
- */
-export function BookingLinkButton({ listingId }: { listingId: string }) {
+/** The copy behind the button, for a place that offers it as a menu item (the owner's grid tile). */
+export function useCopyItemLink(listingId: string): { path: string; copy(): Promise<void> } {
   const t = useTranslations('booking');
   const locale = useLocale();
   const toast = useToast();
@@ -27,6 +22,18 @@ export function BookingLinkButton({ listingId }: { listingId: string }) {
     }
   }
 
+  return { path, copy };
+}
+
+/**
+ * Copies the address of the item's page (`/listings/:id`: photos, words, the owner and the booking panel in
+ * one place), so the owner can send it to anyone. It used to copy the bare booking page from before the
+ * catalog had item pages; that address still works for links already sent. Without a clipboard (an
+ * insecure page, an old browser) it opens the page instead.
+ */
+export function BookingLinkButton({ listingId }: { listingId: string }) {
+  const t = useTranslations('booking');
+  const { path, copy } = useCopyItemLink(listingId);
   return (
     <Button variant="ghost" onClick={() => void copy()} data-booking-link={path}>
       <svg

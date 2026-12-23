@@ -5,6 +5,7 @@ import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
 import { loadEnv } from './config/env';
+import { keepConnections } from './http-connections';
 import { buildOpenApiDocument } from './openapi';
 
 async function bootstrap(): Promise<void> {
@@ -19,6 +20,7 @@ async function bootstrap(): Promise<void> {
     SwaggerModule.setup('api/docs', app, buildOpenApiDocument(app));
   }
   app.enableShutdownHooks();
+  keepConnections(app.getHttpServer());
   await app.listen(env.PORT);
 }
 

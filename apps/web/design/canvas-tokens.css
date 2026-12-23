@@ -1,0 +1,89 @@
+/*
+ * ARCHIVE (2026-12-14). The colours below are the one cream theme of the Claude Design canvas, frozen on
+ * 2026-12-10. They are history: the app's colours live in src/styles/tokens.css (two themes, one ground each,
+ * written with light-dark()). styles/tokens.test.ts still holds the spacing, sizes and durations equal.
+ */
+/* YOYO canvas tokens: the same names and values as the Design System "YOYO" (tokens.json). Change a value here and every artboard follows. */
+:root {
+  --canvas: #f4f1e6;
+  --surface: #faf8f1;
+  --band: #e9e4d4;
+  --mist: #ece8db;
+  --ink: #0a0b0e;
+  --cta-bg: #0a0b0e;
+  --cta-fg: #f4f1e6;
+  --accent: #0a0b0e;
+  --accent-fg: #f4f1e6;
+  --accent-soft: #e9e4d4;
+  --moment-bg: #e9e4d4;
+  --moment-fg: #0a0b0e;
+  --moment-surface: #faf8f1;
+  --marquee-bg: #0a0b0e;
+  --marquee-fg: #f4f1e6;
+  --sheet-bg: rgba(255, 255, 255, 0.58);
+  --turn-bg: #0a0b0e;
+  --turn-fg: #f4f1e6;
+  --paper: #f4f1e6;
+  --night: #0a0b0e;
+  --night-dim: #a9aeb6;
+  --chrome: #c9cdd4;
+  --danger: #d9472b;
+  --sticker-mint: var(--chrome);
+  --sticker-lavender: #e9e4d4;
+  --sticker-ember: #d9472b;
+  --sticker-sun: #dcd6c4;
+  --sticker-violet: #b9c0cc;
+  --ink-10: rgba(10, 11, 14, 0.1);
+  --ink-15: rgba(10, 11, 14, 0.15);
+  --ink-20: rgba(10, 11, 14, 0.2);
+  --ink-25: rgba(10, 11, 14, 0.25);
+  --ink-30: rgba(10, 11, 14, 0.3);
+  --ink-45: rgba(10, 11, 14, 0.45);
+  --ink-55: rgba(10, 11, 14, 0.55);
+  --ink-60: rgba(10, 11, 14, 0.6);
+  --ink-65: rgba(10, 11, 14, 0.65);
+  --ink-70: rgba(10, 11, 14, 0.7);
+  --ink-75: rgba(10, 11, 14, 0.75);
+  --ink-80: rgba(10, 11, 14, 0.8);
+  --page-gutter: 32px;
+  --page-gutter-phone: 16px;
+  --page-top: 48px;
+  --page-top-phone: 32px;
+  --page-bottom: 80px;
+  --page-bottom-phone: 56px;
+  --page-chapter: 112px;
+  --page-chapter-phone: 80px;
+  --stack-page: 56px;
+  --stack-page-phone: 40px;
+  --stack-section: 20px;
+  --stack-section-phone: 16px;
+  --stack-sheets: 24px;
+  --stack-sheets-phone: 16px;
+  --sheet-pad: 24px;
+  --sheet-pad-phone: 20px;
+  --card-gap: 16px;
+  --card-gap-phone: 12px;
+  --card-row-gap: 32px;
+  --radius-tile: 10px;
+  --radius-media: 14px;
+  --radius-float: 28px;
+  --radius-pill: 9999px;
+  --sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 48px -36px rgba(10, 11, 14, 0.25);
+  --pop-shadow: 0 28px 56px -28px rgba(10, 11, 14, 0.45), 0 2px 6px rgba(10, 11, 14, 0.06);
+  --header-shadow: 0 16px 40px -22px rgba(10, 11, 14, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --bar-shadow: 0 18px 40px -18px rgba(10, 11, 14, 0.45);
+  --lend-shadow: 0 0 0 4px #f4f1e6, 0 12px 24px -8px rgba(10, 11, 14, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --search-shadow: 0 24px 48px -32px rgba(10, 11, 14, 0.45);
+  --thumb-shadow: 0 6px 14px -8px rgba(10, 11, 14, 0.5);
+  --page-max: 1440px;
+  --page-narrow: 768px;
+  --tools-col: 384px;
+  --rail-col: 288px;
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 450ms;
+  --ease-yoyo: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Onest", ui-sans-serif, system-ui, sans-serif;
+}

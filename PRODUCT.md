@@ -16,11 +16,11 @@ Yoyo is a peer-to-peer rental marketplace. A renter finds a thing nearby, books 
 
 ## Positioning
 
-The deposit always comes back. Yoyo holds it until the owner confirms the return, auto-releases it after 48 hours, and a person reviews every listing before it goes live. The name and the mechanism are the same promise: like a yo-yo, it comes back.
+The deposit always comes back. Yoyo holds it until the owner confirms the return, auto-releases it after 48 hours, and a moderator checks every report about a listing (listings go live at once, without review). The name and the mechanism are the same promise: like a yo-yo, it comes back.
 
 ## Capabilities
 
-Accounts (email, Google), listings with photos and moderation, catalog with map search, booking with a calendar, contract, simulated payments with a wallet and a held deposit, chat and reviews (planned), admin moderation. Service fee 0% for the first three months after launch, then 10%.
+Accounts (email, Google), listings with photos that go live at once, moderation of reports, catalog with map search, booking with a calendar, contract, simulated payments with a wallet and a held deposit, chat and reviews (planned), admin moderation. Service fee 0% for the first three months after launch, then 10%.
 
 ## Constraints
 

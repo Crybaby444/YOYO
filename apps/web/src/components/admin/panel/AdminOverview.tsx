@@ -72,11 +72,6 @@ function Body({ data }: { data: Overview }) {
   const money = useMoney();
   const waits = [
     {
-      count: data.listings.pendingReview,
-      label: t('toReview', { count: data.listings.pendingReview }),
-      href: '/admin/listings',
-    },
-    {
       count: data.deals.disputed,
       label: t('disputes', { count: data.deals.disputed }),
       href: '/admin/deals?view=disputes',
@@ -112,7 +107,7 @@ function Body({ data }: { data: Overview }) {
                   className={`group rounded-media ease-yoyo relative flex h-full items-center gap-4 border p-4 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 sm:flex-col sm:items-stretch sm:justify-between sm:gap-6 sm:p-5 ${
                     w.count > 0
                       ? 'admin-glass border-ink/25 hover:border-ink/45'
-                      : 'border-ink/10 text-ink/55'
+                      : 'border-ink/10 text-ink/70'
                   }`}
                 >
                   <span className="sr-only">{`${w.count} ${w.label}`}</span>
@@ -278,9 +273,7 @@ function Trend({ values }: { values: number[] }) {
           />
         )}
       </svg>
-      <span
-        className={`text-xs font-bold whitespace-nowrap tabular-nums ${delta > 0 ? 'text-ink' : 'text-ink/60'}`}
-      >
+      <span className={`text-xs font-bold tabular-nums ${delta > 0 ? 'text-ink' : 'text-ink/60'}`}>
         {t('vsLastWeek', { delta: `${sign}${Math.abs(delta)}` })}
       </span>
     </div>
@@ -387,7 +380,7 @@ function Chart({ series }: { series: Overview['series'] }) {
           <li className="flex items-center gap-2">
             <span aria-hidden="true" className="bg-ink inline-block size-2.5 rounded-full" />
             {t('chartDeals')} · {deals}
-            <span className="text-ink/55 text-xs tabular-nums">
+            <span className="text-ink/70 text-xs tabular-nums">
               {t('vsLastWeek', { delta: signed(dealsWeek.delta) })}
             </span>
           </li>
@@ -397,7 +390,7 @@ function Chart({ series }: { series: Overview['series'] }) {
               className="border-ink inline-block size-2.5 rounded-full border-[1.5px]"
             />
             {t('chartUsers')} · {users}
-            <span className="text-ink/55 text-xs tabular-nums">
+            <span className="text-ink/70 text-xs tabular-nums">
               {t('vsLastWeek', { delta: signed(usersWeek.delta) })}
             </span>
           </li>
@@ -505,7 +498,7 @@ function activityHref(a: AdminActivity): string {
     case 'USER_JOINED':
       return `/admin/users?search=${encodeURIComponent(a.title)}`;
     case 'LISTING_SUBMITTED':
-      return '/admin/listings';
+      return `/listings/${a.id}`;
     default:
       return `/admin/deals/${a.id}`;
   }
@@ -554,7 +547,7 @@ function Activity({ items }: { items: AdminActivity[] }) {
         <div className="flex flex-col gap-6">
           {groups.map((g) => (
             <div key={g.label} className="flex flex-col gap-1">
-              <h3 className="text-ink/55 type-caption">{g.label}</h3>
+              <h3 className="text-ink/70 type-caption">{g.label}</h3>
               <ol className="divide-ink/10 border-ink/10 m-0 list-none divide-y border-y p-0">
                 {g.items.map((a) => (
                   <li key={`${a.kind}-${a.id}-${a.at}`} className="group flex items-center gap-4 py-2.5">

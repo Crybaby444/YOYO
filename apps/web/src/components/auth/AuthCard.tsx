@@ -3,6 +3,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { LetterRise } from '@/components/motion/LetterRise';
 import { displayFit } from '@/lib/display-fit';
+import { Link } from '@/i18n/navigation';
+import { AuthFrame } from './flow/AuthFrame';
 
 type AuthCardProps = {
   title: string;
@@ -16,17 +18,29 @@ type AuthCardProps = {
    * says nothing about the outcome.
    */
   focusTitle?: boolean;
+  /**
+   * The password forms: inside the focused frame of the sign-in flow (no site header; ✕ leads to
+   * `next`). The other account pages keep the site around them.
+   */
+  focused?: { next: string | null; aside?: ReactNode };
 };
 
 /**
  * The calm frame of the sign-in screens (v16): no card, a centred column on the paper — the mark on its
  * string, a big display title, the form under a hairline. Motion: the column rises in, the letters follow.
  */
-export function AuthCard({ title, subtitle, children, footer, focusTitle = false }: AuthCardProps) {
+export function AuthCard({ title, subtitle, children, footer, focusTitle = false, focused }: AuthCardProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (focusTitle) titleRef.current?.focus();
   }, [focusTitle]);
+
+  if (focused)
+    return (
+      <AuthFrame next={focused.next} aside={focused.aside} title={title} subtitle={subtitle} footer={footer}>
+        {children}
+      </AuthFrame>
+    );
 
   return (
     <main className="page page-y flex flex-1 justify-center">
@@ -54,3 +68,29 @@ export function AuthCard({ title, subtitle, children, footer, focusTitle = false
 
 /** An inline text link inside the auth screens: underlined, bold, with the focus ring. */
 export const TEXT_LINK = 'font-bold underline underline-offset-4 decoration-1 hover:decoration-2 rounded-sm';
+
+/**
+ * The way back from a password form to the email code: beside the form on a computer, with one line on
+ * why; above the title on a phone, where the stepper of the code flow stands.
+ */
+export function BackToCode({ href, label, note }: { href: string; label: string; note: string }) {
+  return (
+    <div className="flex flex-col gap-2 sm:max-lg:items-center">
+      <Link
+        href={href}
+        className={`${TEXT_LINK} inline-flex min-h-11 items-center gap-2`}
+        data-back-to-code=""
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="size-4 shrink-0 fill-none stroke-current [stroke-width:2] [stroke-linecap:round] [stroke-linejoin:round]"
+        >
+          <path d="M19 12H5m6-6-6 6 6 6" />
+        </svg>
+        {label}
+      </Link>
+      <p className="text-ink/60 hidden text-sm leading-snug lg:block">{note}</p>
+    </div>
+  );
+}

@@ -1,50 +1,60 @@
 'use client';
 
-import { THEME_COOKIE, resolveTheme, type ResolvedTheme, type ThemePreference } from '@yoyo/shared';
+import { THEME_COOKIE, type ResolvedTheme, type ThemePreference } from '@yoyo/shared';
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { applyThemeInstantly, shouldAnimateThemeChange, switchTheme, type Point } from './switch-theme';
+import { prefersReducedMotion } from '@/lib/motion';
+import {
+  applyThemeInstantly,
+  setThemeAttribute,
+  shouldAnimateThemeChange,
+  storedTheme,
+  subscribeToScreenTheme,
+  switchTheme,
+  themeOnScreen,
+  type Point,
+} from './switch-theme';
 
 const ONE_YEAR_S = 365 * 24 * 60 * 60;
-const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+export type SetThemeOptions = {
+  /** Where the circle grows from (the control used); the middle of the screen without one. */
+  origin?: Point;
+  /** False: no circle, e.g. when the profile's theme is applied on sign-in. */
+  animate?: boolean;
+};
 
 type ThemeContextValue = {
+  /** What the person chose: light or dark; "system" = no choice yet (or an old stored "system"): the OS theme. */
   preference: ThemePreference;
+  /** What is on screen. */
   resolved: ResolvedTheme;
-  setPreference: (preference: ThemePreference, origin?: Point) => void;
+  /** Stores a choice (cookie) and puts it on screen. There is no way back to "no choice": two values only. */
+  setPreference: (preference: ResolvedTheme, options?: SetThemeOptions) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-/** <html data-theme> is the single source of truth for the theme on screen. */
-function readDomTheme(): ResolvedTheme {
-  return document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light';
+/** Writes the choice for the server, which renders `<html data-theme>` from it on the next request. */
+export function writeThemeCookie(theme: ResolvedTheme): void {
+  document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${ONE_YEAR_S}; samesite=lax`;
 }
 
-function subscribeToDomTheme(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-}
-
-function setDomTheme(theme: ResolvedTheme): void {
-  applyThemeInstantly(() => {
-    document.documentElement.dataset['theme'] = theme;
-  });
-}
-
-function viewportCenter(): Point {
-  return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-}
-
+/**
+ * The theme toggle's state. The server already rendered
+ * `<html data-theme>` from the `yoyo-theme` cookie (none without a choice, or for an old "system" value:
+ * CSS follows the OS, live), so the first paint is right without any script; this provider only knows
+ * what is on screen and stores a new choice.
+ */
 export function ThemeProvider({
   initialPreference,
   children,
@@ -53,33 +63,53 @@ export function ThemeProvider({
   children: ReactNode;
 }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(initialPreference);
-  // The server cannot see the OS theme; the head script already put the real one on <html>.
-  const resolved = useSyncExternalStore(subscribeToDomTheme, readDomTheme, () =>
+  // The server cannot see the OS theme; for "system" it guesses light until the browser says.
+  const resolved = useSyncExternalStore(subscribeToScreenTheme, themeOnScreen, () =>
     initialPreference === 'dark' ? 'dark' : 'light',
   );
 
-  // While following the system, follow the OS switching between light and dark.
-  useEffect(() => {
-    if (preference !== 'system') return;
-    const media = window.matchMedia(DARK_QUERY);
-    const onChange = () => setDomTheme(media.matches ? 'dark' : 'light');
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, [preference]);
+  // The choice this tab last stored or took: its own cookie write is not "another tab's choice", even before
+  // the circle has put it on <html>.
+  const known = useRef<ThemePreference>(initialPreference);
 
-  const setPreference = useCallback((next: ThemePreference, origin?: Point) => {
-    // "System" is no choice at all: drop the cookie, so the server and the head script follow the OS.
-    document.cookie =
-      next === 'system'
-        ? `${THEME_COOKIE}=; path=/; max-age=0; samesite=lax`
-        : `${THEME_COOKIE}=${next}; path=/; max-age=${ONE_YEAR_S}; samesite=lax`;
-    const nextTheme = resolveTheme(next, window.matchMedia(DARK_QUERY).matches);
-    const animate = shouldAnimateThemeChange(
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      typeof document.startViewTransition === 'function',
-    );
-    switchTheme(() => setDomTheme(nextTheme), origin ?? viewportCenter(), animate);
+  const setPreference = useCallback((next: ResolvedTheme, options: SetThemeOptions = {}) => {
+    known.current = next;
+    writeThemeCookie(next);
     setPreferenceState(next);
+    const animate =
+      options.animate !== false &&
+      themeOnScreen() !== next &&
+      shouldAnimateThemeChange(prefersReducedMotion(), typeof document.startViewTransition === 'function');
+    const origin = options.origin ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    switchTheme(() => setThemeAttribute(next), origin, animate);
+  }, []);
+
+  // The cookie is the whole site's: a choice made in another tab is what the server renders here on the next
+  // language switch, which then changed the theme half-way through the switch. The tab takes such a
+  // choice as soon as it changes (CookieStore, where there is one) or the tab comes back (focus, visibility,
+  // back/forward cache), without the circle.
+  useEffect(() => {
+    const follow = () => {
+      const stored = storedTheme();
+      if (!stored || stored === known.current) return;
+      known.current = stored;
+      setPreferenceState(stored);
+      applyThemeInstantly(() => setThemeAttribute(stored));
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') follow();
+    };
+    const cookieStore = (window as { cookieStore?: EventTarget }).cookieStore;
+    window.addEventListener('focus', follow);
+    window.addEventListener('pageshow', follow);
+    document.addEventListener('visibilitychange', onVisible);
+    cookieStore?.addEventListener('change', follow);
+    return () => {
+      window.removeEventListener('focus', follow);
+      window.removeEventListener('pageshow', follow);
+      document.removeEventListener('visibilitychange', onVisible);
+      cookieStore?.removeEventListener('change', follow);
+    };
   }, []);
 
   const value = useMemo(

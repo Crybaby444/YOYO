@@ -63,7 +63,7 @@ export function MyShops({ embedded = false }: { embedded?: boolean }) {
               <div className="flex flex-1 flex-col gap-1 p-4 sm:p-5">
                 <Link
                   href={`/shops/${s.id}`}
-                  className="font-display text-3xl leading-none font-black [overflow-wrap:anywhere] uppercase after:absolute after:inset-0 after:content-['']"
+                  className="text-lg leading-snug font-bold [overflow-wrap:anywhere] after:absolute after:inset-0 after:content-['']"
                 >
                   {s.name}
                 </Link>
@@ -219,7 +219,7 @@ function ShopEditor({ shop, onClose }: { shop: MyShop | null; onClose(): void })
                   // eslint-disable-next-line @next/next/no-img-element -- a thumbnail from the photo store
                   <img src={l.cover.thumb} alt="" className="rounded-tile size-10 object-cover" />
                 ) : (
-                  <span className="bg-mist rounded-tile size-10" />
+                  <span className="border-ink/15 rounded-tile size-10 border" />
                 )}
                 <label htmlFor={`pick-${l.id}`} className="min-w-0 flex-1 truncate">
                   {l.title || t('untitled')}

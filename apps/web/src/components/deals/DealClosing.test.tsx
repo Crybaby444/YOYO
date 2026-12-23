@@ -20,7 +20,7 @@ describe('DealClosing', () => {
     });
     renderWithSession(<DealClosing booking={booking} />, { client: api.client });
     expect(screen.getByRole('heading', { name: t.title })).toBeVisible();
-    expect(screen.getByText(/is back in your Yoyo wallet/)).toBeVisible();
+    expect(screen.getByText(/went back the way you paid/)).toBeVisible();
     expect(await screen.findByRole('link', { name: t.review })).toHaveAttribute('href', '#deal-reviews');
     // The same item again, one click away.
     expect(screen.getByRole('link', { name: t.again })).toHaveAttribute(

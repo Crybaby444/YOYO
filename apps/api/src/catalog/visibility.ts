@@ -27,7 +27,7 @@ export function isCatalogVisible(
 
 /**
  * Where a listing someone asks for stands (W03 §G): `available`; `away` — it was public and is not now
- * (hidden, back in review, owner blocked), so its page stays with similar items; `gone` — deleted, or
+ * (hidden, taken down, owner blocked), so its page stays with similar items; `gone` — deleted, or
  * its owner left (410); `missing` — it never was public (404).
  */
 type CatalogState = 'available' | 'away' | 'gone' | 'missing';

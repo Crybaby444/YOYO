@@ -32,7 +32,7 @@ export class ProfilesService {
       this.catalog.ownerSummary(user),
       this.prisma.listing.findMany({
         where: { ...CATALOG_VISIBLE_WHERE, ownerId: id },
-        include: { photos: true },
+        include: { photos: true, owner: { select: { identityVerifiedAt: true } } },
         orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
         take: PROFILE_ITEMS,
       }),

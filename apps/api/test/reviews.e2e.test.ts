@@ -132,7 +132,7 @@ describe('reviews (plan 10)', () => {
     t.clock.advance(14 * DAY + 1);
     stranger = await again(t, stranger);
     const page = (await stranger.get(`/users/${owner.user.id}/reviews`).expect(200)).body;
-    expect(page).toMatchObject({ total: 1, average: 4 });
+    expect(page).toMatchObject({ total: 1, average: 4, breakdown: { 1: 0, 2: 0, 3: 0, 4: 1, 5: 0 } });
     expect(page.items[0]).toMatchObject({
       rating: 4,
       authorRole: 'RENTER',
@@ -158,7 +158,7 @@ describe('reviews (plan 10)', () => {
     expect(item).toMatchObject({ rating: 3, reviewCount: 1 });
     expect(item.owner).toMatchObject({ rating: 4, reviewCount: 1 });
     const itemReviews = (await stranger.get(`/catalog/listings/${listingId}/reviews`).expect(200)).body;
-    expect(itemReviews).toMatchObject({ total: 1, average: 3 });
+    expect(itemReviews).toMatchObject({ total: 1, average: 3, breakdown: { 1: 0, 2: 0, 3: 1, 4: 0, 5: 0 } });
     expect(itemReviews.items[0]).toMatchObject({ itemRating: 3, authorRole: 'RENTER' });
 
     const card = (await stranger.get('/catalog/listings').expect(200)).body.items.find(
@@ -166,4 +166,56 @@ describe('reviews (plan 10)', () => {
     );
     expect(card).toMatchObject({ rating: 3, reviewCount: 1 });
   });
+  it('counts the stars 5 to 1 over every public review, on any page, with zeros where none', async () => {
+    const empty = (await stranger.get(`/users/${owner.user.id}/reviews`).expect(200)).body;
+    expect(empty).toMatchObject({ total: 0, average: 0, breakdown: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } });
+
+    const deals: { rating: number; itemRating: number; listingId: string }[] = [];
+    for (const [rating, itemRating] of [
+      [5, 4],
+      [5, 2],
+      [2, 2],
+    ] as const) {
+      const id = await completedDeal();
+      await renter.post(`/bookings/${id}/reviews`).send({ rating, itemRating, text: GOOD }).expect(201);
+      await owner
+        .post(`/bookings/${id}/reviews`)
+        .send({ rating: 3, text: 'Kind and careful renter.' })
+        .expect(201);
+      const { listingId } = await t.prisma.booking.findUniqueOrThrow({ where: { id } });
+      deals.push({ rating, itemRating, listingId });
+    }
+    // A hidden review leaves the counts, as it leaves the average.
+    const hidden = await completedDeal();
+    await renter
+      .post(`/bookings/${hidden}/reviews`)
+      .send({ rating: 1, itemRating: 1, text: GOOD })
+      .expect(201);
+    await owner
+      .post(`/bookings/${hidden}/reviews`)
+      .send({ rating: 3, text: 'Kind and careful renter.' })
+      .expect(201);
+    await t.prisma.review.updateMany({
+      where: { bookingId: hidden, authorRole: 'RENTER' },
+      data: { hiddenAt: t.clock.now() },
+    });
+
+    const ownerReviews = (await stranger.get(`/users/${owner.user.id}/reviews`).expect(200)).body;
+    expect(ownerReviews).toMatchObject({ total: 3, average: 4, breakdown: { 1: 0, 2: 1, 3: 0, 4: 0, 5: 2 } });
+    const later = (await stranger.get(`/users/${owner.user.id}/reviews?page=2`).expect(200)).body;
+    expect(later.items).toEqual([]);
+    expect(later.breakdown).toEqual(ownerReviews.breakdown);
+
+    const renterReviews = (await stranger.get(`/users/${renter.user.id}/reviews`).expect(200)).body;
+    expect(renterReviews).toMatchObject({ total: 4, breakdown: { 1: 0, 2: 0, 3: 4, 4: 0, 5: 0 } });
+
+    // An item counts its renters' item stars, not the stars given to the person.
+    const byListing = new Map<string, number[]>();
+    for (const d of deals) byListing.set(d.listingId, [...(byListing.get(d.listingId) ?? []), d.itemRating]);
+    for (const [listingId, stars] of byListing) {
+      const item = (await stranger.get(`/catalog/listings/${listingId}/reviews`).expect(200)).body;
+      const count = (n: number) => stars.filter((s) => s === n).length;
+      expect(item.breakdown).toEqual({ 1: count(1), 2: count(2), 3: count(3), 4: count(4), 5: count(5) });
+    }
+  }, 30_000); // four whole deals, start to finish
 });

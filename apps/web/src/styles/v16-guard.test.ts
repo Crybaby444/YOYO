@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * badges, no outlined "paper cards". Add a folder here when its stage ships.
  */
 const PORTED = [
-  'components/home',
+  'components/home-slides',
   'components/catalog',
   'components/item',
   'app/[locale]/c',

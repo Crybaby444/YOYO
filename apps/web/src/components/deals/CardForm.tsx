@@ -47,15 +47,20 @@ export function TestModeNotice({ onUse }: { onUse(number: string): void }) {
       <p className="text-sm">{t('testModeBody')}</p>
       <ul aria-label={t('testCards')} className="flex flex-col gap-1">
         {TEST_CARDS.map((card) => (
-          <li key={card.key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+          <li
+            key={card.key}
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm max-sm:flex-nowrap"
+          >
             <span>
-              <span className="font-bold tabular-nums">{card.number}</span> · {t(`cards.${card.key}`)}
+              <span className="font-bold tabular-nums">{card.number}</span>
+              <span className="max-sm:hidden"> · </span>
+              <span className="max-sm:block">{t(`cards.${card.key}`)}</span>
             </span>
             <button
               type="button"
               onClick={() => onUse(card.number)}
               aria-label={`${t('use')}: ${card.number}, ${t(`cards.${card.key}`)}`}
-              className="rounded-pill ease-yoyo border-canvas/30 bg-canvas text-ink min-h-8 border px-3 text-xs font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
+              className="rounded-pill ease-yoyo border-canvas/30 bg-canvas text-ink min-h-11 shrink-0 border px-4 text-xs font-bold tracking-[0.03em] uppercase transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] sm:min-h-8 sm:px-3"
             >
               {t('use')}
             </button>
@@ -67,8 +72,8 @@ export function TestModeNotice({ onUse }: { onUse(number: string): void }) {
 }
 
 const BRAND_STYLE = {
-  visa: 'bg-[var(--glow)] text-black',
-  mastercard: 'bg-[var(--danger)] text-black',
+  visa: 'bg-[var(--chrome)] text-black',
+  mastercard: 'bg-[var(--danger)] text-canvas',
   amex: 'bg-ink text-canvas',
 } as const;
 
@@ -120,11 +125,12 @@ export function CardForm({
             disabled={disabled}
             aria-invalid={error('number') ? true : undefined}
             aria-describedby={error('number') ? `${id}-number-error` : undefined}
-            className={`${INPUT_CLASS} pr-36 tracking-wider tabular-nums`}
+            className={`${INPUT_CLASS} tracking-wider tabular-nums sm:pr-36`}
           />
+          {/* On a phone the whole field is for the number: the brand stands on the label's line, over its end. */}
           <span
             aria-live="polite"
-            className={`rounded-pill ease-yoyo pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 border px-2.5 py-0.5 text-xs font-bold transition-[opacity,transform] duration-250 ${
+            className={`rounded-pill ease-yoyo pointer-events-none absolute right-0 bottom-[calc(100%+4px)] border px-2.5 py-0.5 text-xs font-bold transition-[opacity,transform] duration-250 sm:top-1/2 sm:right-2 sm:bottom-auto sm:-translate-y-1/2 ${
               brand
                 ? `border-ink/15 opacity-100 ${BRAND_STYLE[brand]}`
                 : 'scale-90 border-transparent opacity-0'

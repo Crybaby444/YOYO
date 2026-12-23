@@ -48,6 +48,22 @@ describe('SessionProvider', () => {
     expect(calls).toHaveLength(0);
   });
 
+  it('is a visitor from the very first render when the server saw no session hint (T-114)', () => {
+    const { client, calls } = fakeApi(meRoute(testUser()));
+    renderWithSession(<Probe />, { client, hasSession: false, hinted: false });
+
+    expect(screen.getByTestId('status')).toHaveTextContent('anonymous');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('still asks GET /me when the server saw the session hint', async () => {
+    const { client } = fakeApi(meRoute(testUser()));
+    renderWithSession(<Probe />, { client, hinted: true });
+
+    expect(screen.getByTestId('status')).toHaveTextContent('loading');
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('in:Anna Bērziņa'));
+  });
+
   it('keeps the user through a passing API failure (only a 401 means signed out)', async () => {
     let fail = false;
     const { client } = fakeApi({

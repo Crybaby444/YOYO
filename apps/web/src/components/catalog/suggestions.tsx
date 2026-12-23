@@ -54,7 +54,7 @@ function optionsOf(answer: Suggested | null, locale: Locale): SuggestOption[] {
 }
 
 /**
- * Categories by their name in any language, items by title and people by name or @username for what is
+ * Categories by their name in any language, items by title and people by @username only for what is
  * typed (owner, 2026-11-28: finding people moved from the profile into the one search): 200 ms after the
  * last key, each new request cancelling the last, answers kept per text. Text that starts with @ looks
  * only for people.
@@ -125,6 +125,7 @@ export function SuggestionList({
   onPick,
   hidden,
   className = '',
+  sheet = false,
 }: {
   id: string;
   options: SuggestOption[];
@@ -133,6 +134,11 @@ export function SuggestionList({
   onPick(href: string): void;
   hidden: boolean;
   className?: string;
+  /**
+   * The home's search: a flat hairline sheet on the page's ground, no shadow, as if drawn on the page
+   * under the box, not a card lifted over it.
+   */
+  sheet?: boolean;
 }) {
   const t = useTranslations('catalog.search');
   const categories = options.filter((o) => o.kind === 'category');
@@ -155,14 +161,14 @@ export function SuggestionList({
         {option.kind === 'person' ? (
           <span
             aria-hidden="true"
-            className={`font-display grid size-[30px] shrink-0 place-items-center rounded-full text-base font-black ${selected ? 'bg-cta-fg text-cta' : 'bg-accent-soft text-accent'}`}
+            className={`font-display grid size-[30px] shrink-0 place-items-center rounded-full text-base font-black ${selected ? 'bg-cta-fg text-cta' : 'bg-canvas text-ink ring-ink ring-[1.5px]'}`}
           >
             {option.initials}
           </span>
         ) : option.kind === 'category' ? (
           <span
             aria-hidden="true"
-            className="size-2 shrink-0 rounded-full bg-[var(--glow)] ring-1 ring-black/15"
+            className="size-2 shrink-0 rounded-full bg-[var(--chrome)] ring-1 ring-black/15"
           />
         ) : option.cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- a 160×120 thumbnail from the API's storage
@@ -195,7 +201,10 @@ export function SuggestionList({
   return (
     <div
       hidden={hidden}
-      className={`border-ink/15 bg-surface rounded-media animate-pop-in shadow-pop absolute z-30 origin-top border p-2 ${className}`}
+      data-suggestion-sheet={sheet ? '' : undefined}
+      className={`rounded-media animate-pop-in absolute z-30 origin-top border p-2 ${
+        sheet ? 'border-ink/20 bg-canvas text-left' : 'border-ink/15 bg-surface shadow-pop'
+      } ${className}`}
     >
       <ul id={id} role="listbox" aria-label={t('label')} className="flex flex-col gap-1">
         {categories.length > 0 && (

@@ -14,7 +14,7 @@ type ChipProps = {
   className?: string;
 };
 
-/** Pill toggle (filters, categories). A pressed chip is filled with the blue (what is chosen). */
+/** Pill toggle (filters, categories). A pressed chip is filled with the accent, ink (what is chosen). */
 export function Chip({
   children,
   pressed,
@@ -29,14 +29,14 @@ export function Chip({
   void tilt;
   const fill = pressed
     ? 'bg-accent text-accent-fg border-accent'
-    : 'bg-transparent text-ink border-ink hover:bg-mist';
+    : 'bg-transparent text-ink border-ink hover:bg-ink/[0.06]';
 
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={() => onPressedChange(!pressed)}
-      className={`rounded-pill ease-yoyo inline-flex min-h-10 items-center gap-2 border px-4 text-sm font-bold transition-[transform,background-color,color] duration-250 active:scale-[0.96] ${fill} ${className}`}
+      className={`rounded-pill ease-yoyo inline-flex min-h-11 items-center gap-2 border px-4 text-sm font-bold transition-[transform,background-color,color] duration-250 active:scale-[0.96] sm:min-h-10 ${fill} ${className}`}
     >
       {icon}
       {children}

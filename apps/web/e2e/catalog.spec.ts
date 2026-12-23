@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import deals from '../messages/deals/en.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
-import { asOwnVisitor, registerByApi } from './support/accounts';
+import { asOwnVisitor, registerByApi, signInWithForm } from './support/accounts';
 import { publishListing, uniqueWord, type Published } from './support/catalog';
 
 const m = en.catalog;
@@ -22,8 +22,16 @@ function dayFromToday(days: number): string {
 /** The booking calendar's button of a day (plan 8b's picker marks each with `data-date`). */
 const dayButton = (page: Page, day: string) => page.locator(`[data-booking-panel] [data-date="${day}"]`);
 
-/** The panel loads the booking terms itself: wait for its calendar before paging it. */
-const calendarReady = (page: Page) => expect(page.locator('[data-range-status]')).toBeVisible();
+/**
+ * The panel loads the booking terms itself: wait for it, then open the calendar from the From field
+ * (the item page's booking box keeps it folded until then).
+ */
+async function calendarReady(page: Page) {
+  await expect(page.locator('[data-range-status]')).toBeVisible();
+  const from = page.locator('[data-booking-panel] [data-open-calendar="from"]');
+  if ((await from.getAttribute('aria-expanded')) === 'false') await from.click();
+  await expect(page.locator('[data-booking-panel] [role="grid"]').first()).toBeVisible();
+}
 
 /**
  * Pages the booking calendar to the month of `day`, back or forward. Forward only failed near a month's
@@ -63,7 +71,6 @@ test('catalog → search with suggestions → filter → item → calculator →
 
   // The header's combobox (the site's one search, stretched out in the bar) suggests the item while typing;
   // Enter on the text searches.
-  await page.getByRole('banner').getByRole('button', { name: en.nav.search }).click();
   const box = page.getByRole('banner').getByRole('combobox', { name: en.nav.search });
   await box.fill(word);
   const suggestion = page.getByRole('option', { name: new RegExp(word) });
@@ -102,8 +109,8 @@ test('catalog → search with suggestions → filter → item → calculator →
 
   await page.getByRole('link', { name: drill.title }).click();
   await expect(page).toHaveURL(new RegExp(`/listings/${drill.id}-${drill.slug}$`));
-  // The rules every rental keeps sit under the item (2026-11-16).
-  await expect(page.getByRole('heading', { level: 2, name: /^Renting .+ on Yoyo$/ })).toBeVisible();
+  // No "Renting … on Yoyo" block on the item page (owner; seo.spec checks the same).
+  await expect(page.getByRole('heading', { level: 2, name: /^Renting .+ on Yoyo$/ })).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: drill.title })).toBeVisible();
   await expect(page.locator('[data-range-status]')).toHaveText(book.pickStart);
 
@@ -115,7 +122,9 @@ test('catalog → search with suggestions → filter → item → calculator →
     servicePercent: number;
   };
   const fee = Math.round((9450 * terms.servicePercent) / 100);
-  await expect(page.locator('[data-total]')).toHaveText(`€${((9450 + fee + 5000) / 100).toFixed(2)}`);
+  await expect(page.locator('[data-booking-panel] [data-total]')).toHaveText(
+    `€${((9450 + fee + 5000) / 100).toFixed(2)}`,
+  );
 
   await page.getByRole('link', { name: book.signIn }).click();
   await expect(page).toHaveURL(
@@ -177,13 +186,44 @@ test('the heart saves an item at once, and Favourites lists it', async ({ page }
     page.getByRole('button', { name: en.favorites.remove.replace('{title}', drill.title) }),
   ).toHaveAttribute('aria-pressed', 'true');
 
-  // Reaching the heart scrolled the page down and the bar stepped away; on the way up it comes back.
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.getByRole('button', { name: /^Account menu/ }).click();
-  // Favourites live in My profile (owner, 2026-11-16).
-  await page.getByRole('menuitem', { name: en.mySpace.menu }).click();
-  await page.getByRole('tab', { name: en.profile.favorites }).click();
+  // Favourites are private and live on the Saved page (owner D7, 2026-12-11), Items first.
+  await page.goto('/saved');
+  await expect(
+    page.getByRole('tab', { name: new RegExp(`^${en.saved.items}`), selected: true }),
+  ).toBeVisible();
   await expect(page.getByRole('tabpanel').getByRole('link', { name: drill.title })).toBeVisible();
+});
+
+test('a heart pressed just before leaving the page is kept, and so is one taken off (T-139)', async ({
+  page,
+}) => {
+  await registerByApi(page.request);
+  // The request is on its way for 300 ms, so the page is gone before it arrives.
+  const sent: { method: string; bytes: number }[] = [];
+  await page.route('**/api/v1/me/favorites/*', async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.continue();
+    sent.push({ method: request.method(), bytes: request.postDataBuffer()?.length ?? 0 });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  const saved = async () =>
+    ((await (await page.request.get('/api/v1/me/favorites/ids')).json()) as { ids: string[] }).ids;
+
+  await page.goto(`/search?q=${word}`);
+  await page.getByRole('button', { name: en.favorites.add.replace('{title}', drill.title) }).click();
+  await page.goto('/faq');
+  await expect.poll(saved).toEqual([drill.id]);
+
+  await page.goto(`/search?q=${word}`);
+  await page.getByRole('button', { name: en.favorites.remove.replace('{title}', drill.title) }).click();
+  await page.goto('/faq');
+  await expect.poll(saved).toEqual([]);
+  // A browser carries at most 64 KB for pages that are gone; these requests have no body.
+  expect(sent).toEqual([
+    { method: 'PUT', bytes: 0 },
+    { method: 'DELETE', bytes: 0 },
+  ]);
 });
 
 test('a visitor who presses the heart is asked to sign in and brought back', async ({ page }) => {
@@ -203,14 +243,69 @@ test('the item page holds no recently viewed strip: those live on the home (owne
 
 test('the owner’s public profile lists the item and has no reviews yet', async ({ page }) => {
   await page.goto(`/listings/${drill.id}-${drill.slug}`);
-  await page.getByRole('link', { name: /^More from @janis\./ }).click();
+  // The owner's name in their block is the way to the profile (owner, 2026-12-10: no "More from").
+  await page
+    .getByRole('link', { name: /^@janis\./ })
+    .first()
+    .click();
   await expect(page).toHaveURL(new RegExp(`/u/${drill.ownerId}$`));
-  await expect(page.getByRole('heading', { level: 1, name: /^@janis\./ })).toBeVisible();
+  // The first name big, the handle small under it, never the surname (owner, 2026-12-11).
+  const header = page.locator('[data-profile-header]');
+  await expect(header.getByRole('heading', { level: 1, name: 'Jānis', exact: true })).toBeVisible();
+  await expect(header.getByText(/^@janis\./)).toBeVisible();
   await expect(page.getByRole('link', { name: drill.title })).toBeVisible();
-  await page.getByRole('tab', { name: en.profile.reviews }).click();
-  await expect(
-    page.getByRole('tabpanel').getByText(en.profile.noReviewsTitle, { exact: true }),
-  ).toBeVisible();
+  // Nothing empty for show: a visitor gets no Reviews and no Shops tab before there are some.
+  await expect(page.getByRole('tab', { name: new RegExp(`^${en.profile.itemsTab}`) })).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(1);
+});
+
+test('a guest who follows someone signs in, comes back to the profile and follows', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const other = await browser.newContext({ baseURL });
+  await asOwnVisitor(other);
+  const { email, password } = await registerByApi(other.request);
+  await other.close();
+
+  const header = page.locator('[data-profile-header]');
+  const stats = header.locator('[data-profile-stats]').getByRole('listitem');
+  await page.goto(`/u/${drill.ownerId}`);
+  // Items, followers, deals, zeros too; whom they follow is nobody's business.
+  await expect(stats).toHaveText([/^[1-9]\d*\s*items?$/, /^0\s*followers$/, /^0\s*deals$/]);
+  await expect(page.getByText(/following/i)).toHaveCount(0);
+
+  // Reporting waits in the "⋯" menu.
+  await expect(page.getByText(deals.report.user)).toHaveCount(0);
+  await header.getByRole('button', { name: en.profile.more }).click();
+  await expect(page.getByRole('menuitem', { name: deals.report.user })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await header.getByRole('link', { name: en.people.follow, exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await signInWithForm(page, email, password, en.auth.login.submit);
+  await expect(page).toHaveURL(new RegExp(`/u/${drill.ownerId}$`));
+
+  await header.getByRole('button', { name: /^Follow @janis\./ }).click();
+  await expect(stats.nth(1)).toHaveText(/^1\s*follower$/);
+  await stats.nth(1).getByRole('button').click();
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+
+  // Back shows the page as it was kept, but the number is today's: after a follow and after an unfollow.
+  const visitItemAndBack = async () => {
+    await page.getByRole('link', { name: drill.title }).first().click();
+    await expect(page).toHaveURL(/\/listings\//);
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`/u/${drill.ownerId}$`));
+  };
+  await visitItemAndBack();
+  await expect(stats.nth(1)).toHaveText(/^1\s*follower$/);
+  await header.getByRole('button', { name: /^Following @janis\./ }).click();
+  await expect(stats.nth(1)).toHaveText(/^0\s*followers$/);
+  await visitItemAndBack();
+  await expect(stats.nth(1)).toHaveText(/^0\s*followers$/);
 });
 
 test('the catalog is one page, reached from the header, not the footer (owner, 2026-11-16, 2026-11-29)', async ({

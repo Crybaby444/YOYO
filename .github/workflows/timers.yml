@@ -1,7 +1,8 @@
 # Fires due deal deadlines (requests that expire, 48-hour inspections, damage replies…) and sends the
-# reminders, every 10 minutes. The main caller is an external cron (cron-job.org, set up 2026-11-28, same
+# reminders, once an hour at minute 0 (all callers together, so the database can sleep in between; owner,
+# 2026-12-22). The main caller is an external cron (cron-job.org, set up 2026-11-28, same
 # address and secret); this workflow is the backup. GitHub runs schedules as a best effort (hours apart at
-# times), and an awake API also runs the same work every 10 minutes on its own (TimersService).
+# times), and an awake API also runs the same work every full hour on its own (TimersService).
 # The API on Render's free tier sleeps when idle and keeps no timers in memory: deadlines live in the
 # database and POST /api/v1/internal/timers/run fires the due ones. This call also wakes the server.
 #
@@ -12,7 +13,7 @@ name: Run due timers
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 permissions: {}

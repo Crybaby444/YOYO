@@ -17,11 +17,13 @@ export type CatalogParams = {
   to?: string;
   /** A city of the country, by slug (owner, 2026-11-16: search by city, not by district). */
   city?: string;
+  /** A district, by slug (the District pill; the city sits inside it). */
+  district?: string;
   sort?: Sort;
 };
 
 /** The order parameters are written in, so one selection has exactly one address. */
-const ORDER = ['q', 'price_min', 'price_max', 'from', 'to', 'city', 'sort', 'page'] as const;
+const ORDER = ['q', 'price_min', 'price_max', 'from', 'to', 'city', 'district', 'sort', 'page'] as const;
 
 type Raw = Record<string, string | string[] | undefined> | URLSearchParams;
 
@@ -36,6 +38,8 @@ function wholeNumber(text: string | undefined, max: number): number | undefined 
   const value = Number(text);
   return value <= max ? value : undefined;
 }
+
+const isSlug = (text: string) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(text) && text.length <= CATALOG_LIMITS.place;
 
 /** Highest price a filter can name, in euros (the domain allows 10 000 € a day). */
 const MAX_EUROS = 10_000;
@@ -60,8 +64,9 @@ export function parseCatalogParams(raw: Raw): CatalogParams {
     }
   }
   const city = read(raw, 'city');
-  if (city && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(city) && city.length <= CATALOG_LIMITS.place)
-    params.city = city;
+  if (city && isSlug(city)) params.city = city;
+  const district = read(raw, 'district');
+  if (district && isSlug(district)) params.district = district;
   const sort = read(raw, 'sort');
   if ((SORTS as readonly string[]).includes(sort ?? '')) params.sort = sort as Sort;
   return params;
@@ -79,6 +84,7 @@ export function catalogSearch(params: CatalogParams, patch: Partial<CatalogParam
     from: next.from && next.to ? next.from : undefined,
     to: next.from && next.to ? next.to : undefined,
     city: next.city,
+    district: next.district,
     sort: next.sort,
     page: next.page > 1 ? String(next.page) : undefined,
   };
@@ -99,6 +105,7 @@ export function hasFilters(params: CatalogParams): boolean {
     params.priceMax !== undefined ||
     params.from !== undefined ||
     params.city !== undefined ||
+    params.district !== undefined ||
     params.sort !== undefined
   );
 }
@@ -108,7 +115,7 @@ export function filterCount(params: CatalogParams): number {
   return [
     params.priceMin !== undefined || params.priceMax !== undefined,
     params.from !== undefined,
-    params.city !== undefined,
+    params.city !== undefined || params.district !== undefined,
   ].filter(Boolean).length;
 }
 
@@ -122,6 +129,7 @@ export function toApiQuery(params: CatalogParams, category?: string): CatalogQue
     ...(params.priceMax !== undefined && { priceMax: params.priceMax * 100 }),
     ...(params.from !== undefined && params.to !== undefined && { start: params.from, end: params.to }),
     ...(params.city !== undefined && { city: params.city }),
+    ...(params.district !== undefined && { district: params.district }),
     ...(params.sort !== undefined && { sort: params.sort }),
   };
 }

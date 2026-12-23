@@ -7,7 +7,7 @@ import { useReducedMotion, useScrollFallback } from './hooks';
  * Page tones (tokens.css): the three paper bands (canvas, surface, band) or a sticker colour softened
  * for a full-page background.
  */
-export type Tone = 'canvas' | 'surface' | 'band' | 'blue' | 'mint' | 'lavender' | 'sun' | 'ember' | 'violet';
+export type Tone = 'canvas' | 'surface' | 'band' | 'mint' | 'lavender' | 'sun' | 'ember' | 'violet';
 
 type ToneSectionProps = {
   tone: Tone;

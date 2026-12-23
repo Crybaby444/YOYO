@@ -3,7 +3,13 @@
 import type { StickerColor } from '@yoyo/shared';
 import { useId, type ReactNode } from 'react';
 
-type Choice<T extends string> = { value: T; label: ReactNode; color?: StickerColor };
+type Choice<T extends string> = {
+  value: T;
+  label: ReactNode;
+  color?: StickerColor;
+  /** A quiet second fact at the end of a card (`variant="cards"`), such as "4 days". */
+  detail?: ReactNode;
+};
 
 type ChoicePillsProps<T extends string> = {
   legend: string;
@@ -18,6 +24,10 @@ type ChoicePillsProps<T extends string> = {
   /** A note after the legend, such as "required". */
   note?: string;
   name?: string;
+  /** `lg`: at least 44px high, for a control a visitor taps on a phone (the home's calculator). */
+  size?: 'md' | 'lg';
+  /** `cards`: two columns of rounded cards with a quiet detail at the end, for choices with a fact each. */
+  variant?: 'pills' | 'cards';
 };
 
 /**
@@ -35,7 +45,10 @@ export function ChoicePills<T extends string>({
   disabled = false,
   note,
   name,
+  size = 'md',
+  variant = 'pills',
 }: ChoicePillsProps<T>) {
+  const cards = variant === 'cards';
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
@@ -44,7 +57,7 @@ export function ChoicePills<T extends string>({
         {legend}
         {note && <span className="ml-2 font-medium tracking-normal normal-case">· {note}</span>}
       </legend>
-      <div className="flex flex-wrap gap-2">
+      <div className={cards ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>
         {choices.map((choice) => {
           const checked = choice.value === value;
           const fill = false // v16: no sticker fills; the chosen pill is the only filled one
@@ -54,7 +67,7 @@ export function ChoicePills<T extends string>({
             <label
               key={choice.value}
               style={fill}
-              className={`rounded-pill ease-yoyo has-focus-visible:outline-accent relative inline-flex min-h-10 cursor-pointer items-center gap-2 border px-4 py-2 text-left text-sm leading-snug font-bold transition-[transform,background-color,color] duration-250 select-none hover:-translate-y-0.5 active:scale-[0.96] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-disabled:cursor-default has-disabled:opacity-55 ${checked ? 'border-accent bg-accent text-accent-fg' : fill ? 'border-ink/15' : 'border-ink bg-surface text-ink'}`}
+              className={`${cards ? 'rounded-media min-h-14 flex-col items-start justify-center gap-0.5 px-3.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4' : `rounded-pill items-center gap-2 px-4 py-2 ${size === 'lg' ? 'min-h-11' : 'min-h-10'}`} ease-yoyo has-focus-visible:outline-accent relative inline-flex cursor-pointer border text-left text-sm leading-snug font-bold transition-[transform,background-color,color] duration-250 select-none hover:-translate-y-0.5 active:scale-[0.96] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-disabled:cursor-default has-disabled:opacity-55 ${checked ? 'border-accent bg-accent text-accent-fg' : fill ? 'border-ink/15' : 'border-ink bg-surface text-ink'}`}
             >
               <input
                 type="radio"
@@ -64,7 +77,7 @@ export function ChoicePills<T extends string>({
                 onChange={() => onChange(choice.value)}
                 className="sr-only"
               />
-              {checked && (
+              {checked && !cards && (
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 shrink-0">
                   <path
                     d="m5 12.5 4.5 4.5L19 7.5"
@@ -76,7 +89,16 @@ export function ChoicePills<T extends string>({
                   />
                 </svg>
               )}
-              {choice.label}
+              {cards ? (
+                <span className="min-w-0 [overflow-wrap:break-word]">{choice.label}</span>
+              ) : (
+                choice.label
+              )}
+              {cards && choice.detail && (
+                <span className="shrink-0 text-[0.8125rem] font-medium whitespace-nowrap opacity-75">
+                  {choice.detail}
+                </span>
+              )}
             </label>
           );
         })}

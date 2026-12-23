@@ -85,7 +85,7 @@ export function xmlResponse(xml: string, status = 200): Response {
     status,
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      'cache-control': 'public, max-age=0, s-maxage=3600',
+      'cache-control': status === 200 ? 'public, max-age=0, s-maxage=3600' : 'no-store',
     },
   });
 }

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
+import { completeProfileHref } from '@/components/settings/sections';
 import { useSession } from '@/lib/session/SessionProvider';
 
 /**
@@ -24,7 +25,7 @@ export function ProfileIncompleteBanner() {
       {/* On a phone the full sentence took three lines over every page: the short one, the details are on the settings page. */}
       <span className="sm:hidden">{t('completeShort')}</span>
       <span className="hidden sm:inline">{t('complete')}</span>
-      <Link href="/settings" className="font-bold underline decoration-1 underline-offset-4">
+      <Link href={completeProfileHref(user)} className="font-bold underline decoration-1 underline-offset-4">
         {t('completeLink')}
       </Link>
     </div>

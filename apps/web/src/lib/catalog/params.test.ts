@@ -46,6 +46,18 @@ describe('catalogSearch', () => {
   });
 });
 
+describe('district (T-100: the District pill, the city inside it)', () => {
+  it('reads and writes a district slug after the city, and counts city and district as one filter', () => {
+    const params = parse('district=centrs&city=riga&q=drill');
+    expect(params).toEqual({ q: 'drill', city: 'riga', district: 'centrs', page: 1 });
+    expect(catalogSearch(params)).toBe('?q=drill&city=riga&district=centrs');
+    expect(parse('district=Centrs!')).toEqual({ page: 1 });
+    expect(filterCount(params)).toBe(1);
+    expect(hasFilters(parse('district=centrs'))).toBe(true);
+    expect(toApiQuery(params)).toEqual({ page: 1, q: 'drill', city: 'riga', district: 'centrs' });
+  });
+});
+
 describe('filters', () => {
   it('knows what narrows the results', () => {
     expect(hasFilters(parse('page=2'))).toBe(false);

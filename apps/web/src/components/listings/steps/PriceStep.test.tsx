@@ -24,6 +24,13 @@ function renderPrice(listing = ownerListing()) {
 }
 
 describe('PriceStep', () => {
+  it('says what the deposit is for, and does not promise it back in full', () => {
+    renderPrice();
+    expect(screen.getByLabelText(pr.deposit)).toHaveAccessibleDescription(
+      'What a repair or replacement costs. Yoyo holds it during the rental. 0 for none.',
+    );
+  });
+
   it('saves euros typed with a comma as cents', async () => {
     const user = userEvent.setup();
     const { patches } = renderPrice();

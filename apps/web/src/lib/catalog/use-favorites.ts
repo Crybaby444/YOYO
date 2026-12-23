@@ -49,11 +49,13 @@ export function useToggleFavorite(listingId: string) {
   return useMutation({
     scope: { id: `favorite-${listingId}` },
     mutationFn: async (on: boolean) => {
-      const params = { params: { path: { listingId } } };
+      // keepalive: the request goes on when the person leaves the page at once. It has no body, so the
+      // browser's 64 KB for such requests is not touched.
+      const options = { params: { path: { listingId } }, keepalive: true };
       await unwrap(
         on
-          ? client.PUT('/api/v1/me/favorites/{listingId}', params)
-          : client.DELETE('/api/v1/me/favorites/{listingId}', params),
+          ? client.PUT('/api/v1/me/favorites/{listingId}', options)
+          : client.DELETE('/api/v1/me/favorites/{listingId}', options),
       );
     },
     onMutate: async (on) => {

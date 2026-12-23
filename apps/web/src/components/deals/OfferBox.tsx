@@ -15,6 +15,7 @@ import { useMakeOffer, useOfferStep } from '@/lib/deals/offers';
 import { priceRange } from '@/lib/deals/price';
 import { useErrorText } from '@/lib/forms/error-text';
 import { parseEuros } from '@/lib/listings/money';
+import { SERVICE_FACTS } from '@/lib/site';
 import { useDurationText } from './Countdown';
 import type { Range } from './DateRangePicker';
 
@@ -177,7 +178,7 @@ export function OfferForm({
       <Button variant="ghost" onClick={onBack}>
         {t('back')}
       </Button>
-      <p className="text-sm">{t('note')}</p>
+      <p className="text-sm">{t('note', { requestHours: SERVICE_FACTS.requestHours })}</p>
     </form>
   );
 }
@@ -204,7 +205,7 @@ export function AgreedNotice({
     <div className="border-ink/15 flex items-start gap-3 border-b pb-5" data-offer-agreed="">
       <span
         aria-hidden="true"
-        className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--glow)] shadow-[0_0_0_4px_rgb(158_210_255/0.28)]"
+        className="bg-ink mt-1.5 size-2.5 shrink-0 rounded-full shadow-[0_0_0_4px_var(--ink-15)]"
       />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="font-bold">{t('agreed', { price: money(offer.dailyCents), name: offer.owner.name })}</p>

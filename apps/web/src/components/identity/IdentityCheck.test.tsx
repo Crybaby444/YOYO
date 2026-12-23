@@ -16,12 +16,12 @@ const none: IdentityState = {
   decidedAt: null,
 };
 
-function show(state: IdentityState) {
+function show(state: IdentityState, locale: 'en' | 'lv' | 'ru' = 'en') {
   const { client } = fakeApi({
     ...meRoute(testUser()),
     'GET /api/v1/me/identity': { status: 200, body: state },
   });
-  renderWithSession(<IdentityCheck />, { client });
+  renderWithSession(<IdentityCheck />, { client, locale });
 }
 
 describe('IdentityCheck (owner, 2026-11-16)', () => {
@@ -69,12 +69,22 @@ describe('IdentityCheck (owner, 2026-11-16)', () => {
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: m.submit }));
     await waitFor(() => expect(send).toHaveBeenCalledOnce());
-    expect(await screen.findByText(/^Sent on/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Sent on 16 Nov 2026\./)).toBeInTheDocument();
   });
 
   it('shows the moderator’s reason after a refusal, and a confirmed identity plainly', async () => {
     show({ ...none, status: 'REJECTED', refusal: 'The photo is blurry' });
     expect(await screen.findByRole('alert')).toHaveTextContent('The photo is blurry');
+  });
+
+  it('puts one full stop after a date that ends with one', async () => {
+    show({ ...none, status: 'PENDING', submittedAt: '2026-12-23T10:00:00Z' }, 'ru');
+    expect(await screen.findByText(/^Отправлено 23 дек\. 2026 г\. Модератор/)).toBeInTheDocument();
+  });
+
+  it('puts one full stop after a reason the moderator already ended with one', async () => {
+    show({ ...none, status: 'REJECTED', refusal: 'The name cannot be read. ' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('The name cannot be read. Send new photos.');
   });
 
   it('lays the form across a wide column: what and why with the sending on the left, the two photos on the right (owner, 2026-11-29)', async () => {
@@ -88,7 +98,7 @@ describe('IdentityCheck (owner, 2026-11-16)', () => {
 
   it('says a sent check and a confirmed identity on a quiet row with a mark, never a block of ink', async () => {
     show({ ...none, status: 'PENDING', documentType: 'ID_CARD', submittedAt: '2026-11-16T10:00:00.000Z' });
-    const pending = (await screen.findByText(/A moderator will look at it/)).closest(
+    const pending = (await screen.findByText(/A moderator checks it/)).closest(
       '[role="status"]',
     ) as HTMLElement;
     expect(pending.className).not.toMatch(/bg-ink/);

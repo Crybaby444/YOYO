@@ -87,8 +87,12 @@ describe('ListingBuilder', () => {
       {},
       ownerListing({ categoryId: 'cat-consoles', attributes: { model: 'ps5' } }),
     );
-    await user.click(await screen.findByRole('radio', { name: 'Tools' }));
-    expect(await screen.findByRole('radio', { name: 'Power tools' })).toBeInTheDocument();
+    // Category and subcategory are type-ahead dropdowns since the redesign (owner), not pills.
+    await choose(user, await screen.findByRole('combobox', { name: b.basics.category }), 'Tools');
+    const subcategory = screen.getByRole('combobox', { name: b.basics.subcategory });
+    expect(subcategory).toBeEnabled();
+    await user.click(subcategory);
+    expect(await screen.findByRole('option', { name: 'Power tools' })).toBeInTheDocument();
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true), { timeout: 3000 });
     expect(calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({
       categoryId: 'cat-tools',
@@ -124,9 +128,14 @@ describe('ListingBuilder', () => {
   it('opens the preview in a dialog on a phone', async () => {
     const user = userEvent.setup();
     renderBuilder({});
+    const privacy = 'Renters see the city and district, never the exact point.';
+    const aside = screen.getByRole('complementary', { name: b.preview.title });
+    expect(within(aside).getByText(privacy)).toBeVisible();
     await user.click(screen.getByRole('button', { name: b.preview.open }));
     const dialog = screen.getByRole('dialog', { name: b.preview.title });
     expect(within(dialog).getByRole('figure', { name: b.preview.label })).toBeVisible();
+    // The builder's one promise that the address stays private; the Where step has no note (owner).
+    expect(within(dialog).getByText(privacy)).toBeVisible();
     await act(async () => {
       await user.click(within(dialog).getByRole('button', { name: b.preview.close }));
     });

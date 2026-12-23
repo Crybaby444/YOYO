@@ -74,7 +74,7 @@ function HereWithQuery({ children }: { children(href: string): ReactNode }) {
  * Gives `children` the address of this page in another language. useSearchParams needs a Suspense
  * boundary on static pages; until it resolves, the links keep the path only.
  */
-function Here({ children }: { children(href: string): ReactNode }) {
+export function Here({ children }: { children(href: string): ReactNode }) {
   return (
     <Suspense fallback={<HerePath>{children}</HerePath>}>
       <HereWithQuery>{children}</HereWithQuery>
@@ -214,11 +214,11 @@ function LanguageSticker() {
   );
 }
 
-/** The check of the current choice (a language, a country): a small sticker in the light; the others keep its room, empty. */
+/** The check of the current choice (a language, a country): a small chrome sticker; the others keep its room, empty. */
 export function CheckSticker({ visible }: { visible: boolean }) {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true" className={`size-5 shrink-0 ${visible ? '' : 'invisible'}`}>
-      <circle cx="10" cy="10" r="8.5" fill="var(--glow)" stroke="#000" strokeWidth="1" />
+      <circle cx="10" cy="10" r="8.5" fill="var(--chrome)" stroke="#000" strokeWidth="1" />
       <path
         d="m6 10.3 2.7 2.7L14 7.6"
         fill="none"

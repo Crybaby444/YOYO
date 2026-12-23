@@ -4,17 +4,18 @@ import { ImageResponse } from 'next/og';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-// The DESIGN.md palette, written out: the image renderer has no CSS variables.
+// The palette of styles/tokens.css, written out: the image renderer has no CSS variables. One light theme,
+// cream and ink with the chrome, no blue and no yellow (owner, 2026-12-09 / 2026-12-10).
 const C = {
-  sky: '#dceeff',
-  ink: '#000000',
-  white: '#ffffff',
-  blue: '#4da2ff',
-  shade: '#2a78d6',
-  light: '#a9d2ff',
-  sun: '#ffd731',
-  lavender: '#e9ccff',
-  ember: '#fb4903',
+  sky: '#f4f1e6', // canvas
+  ink: '#0a0b0e',
+  white: '#f4f1e6', // surface
+  chrome: '#c9cdd4', // the string
+  shade: '#a9aeb6', // night-dim: its shadow
+  light: '#f4f1e6', // its lit edge
+  sun: '#dcd6c4', // sticker-sun
+  lavender: '#e9e4d4', // sticker-lavender
+  ember: '#d9472b', // danger
 };
 
 /** Font files (OFL) shipped with the site; next/og cannot read the woff2 that the pages use. */
@@ -74,7 +75,7 @@ export async function ogImage({ title, kicker }: { title: string; kicker: string
         <path
           d="M-40 170C160 90 320 230 520 160S880 100 1040 170S1240 150 1260 130"
           fill="none"
-          stroke={C.blue}
+          stroke={C.chrome}
           strokeWidth="47"
           strokeLinecap="round"
         />

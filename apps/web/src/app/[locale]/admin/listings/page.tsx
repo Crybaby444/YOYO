@@ -19,10 +19,5 @@ export default async function ModerationPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const page = Number(first(query['page']));
-  return (
-    <ModerationQueue
-      page={Number.isInteger(page) && page >= 1 ? page : 1}
-      queue={first(query['queue']) === 'other' ? 'other' : 'review'}
-    />
-  );
+  return <ModerationQueue page={Number.isInteger(page) && page >= 1 ? page : 1} />;
 }

@@ -35,7 +35,6 @@
       "hello": "Hello, {name}",
       "waiting": "Waiting for you",
       "allClear": "Nothing waits for you. All clear.",
-      "toReview": "{count, plural, one {listing to review} other {listings to review}}",
       "disputes": "{count, plural, one {dispute to decide} other {disputes to decide}}",
       "requests": "{count, plural, one {request waits for an owner} other {requests wait for owners}}",
       "open": "Open",
@@ -63,7 +62,7 @@
       "noActivity": "No activity yet.",
       "kind": {
         "USER_JOINED": "{who} joined",
-        "LISTING_SUBMITTED": "{who} sent “{title}” for review",
+        "LISTING_SUBMITTED": "{who} published “{title}”",
         "DEAL_REQUESTED": "{who} asked to rent “{title}”",
         "DISPUTE_OPENED": "Dispute opened on “{title}”"
       },
@@ -200,7 +199,12 @@
       "dismiss": "Nothing to do",
       "done": "Closed.",
       "failed": "Not closed.",
-      "viewUser": "Find the person"
+      "viewUser": "Find the person",
+      "intro": "Listings go live without review. This is where a moderator looks at what people report: take a listing down, or close the report.",
+      "takeDown": "Take the listing down",
+      "takenDown": "Taken down. The owner gets the reason by email, and every open report about it is closed.",
+      "takeDownFailed": "Not taken down.",
+      "hint": "For “Take the listing down”, the text above is the reason the owner gets."
     },
     "signOut": "Sign out",
     "traffic": {
@@ -416,7 +420,7 @@
       "notePlaceholder": "What happened, what was agreed…",
       "takedown": "Take down",
       "takedownTitle": "Take “{title}” down?",
-      "takedownBody": "It leaves the catalog and the owner is told the reason; they can fix it and send it for review again.",
+      "takedownBody": "It leaves the catalog and the owner is told the reason by email; they can fix it and publish it again.",
       "reason": "Reason",
       "confirm": "Take down",
       "hide": "Hide",
@@ -645,7 +649,7 @@
         "PROFILE_UPDATED": "Updated their profile",
         "IDENTITY_SUBMITTED": "Sent an identity check",
         "LISTING_CREATED": "Started a listing",
-        "LISTING_SUBMITTED": "Sent a listing for review",
+        "LISTING_SUBMITTED": "Published a listing",
         "LISTING_DELETED": "Deleted a listing",
         "BOOKING_REQUESTED": "Asked to rent",
         "BOOKING_STEP": "Deal step",

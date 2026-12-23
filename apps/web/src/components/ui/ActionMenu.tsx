@@ -1,11 +1,22 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+
+/** The phone's left edge (DESIGN.md "Phone"), px. */
+const PAGE_EDGE = 20;
 
 type MenuAction = { label: string; onSelect(): void; disabled?: boolean };
 
 const ITEM =
-  'flex min-h-10 w-full items-center rounded-pill px-4 text-left text-sm font-bold whitespace-nowrap transition-colors duration-150 ease-yoyo hover:bg-mist focus-visible:bg-mist disabled:opacity-55';
+  'flex min-h-11 sm:min-h-10 w-full items-center rounded-pill px-4 text-left text-sm font-bold whitespace-nowrap transition-colors duration-150 ease-yoyo hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] disabled:opacity-55';
 
 /**
  * A small WAI-ARIA menu button: the trigger opens a list of actions; arrows, Home and End move,
@@ -17,6 +28,7 @@ export function ActionMenu({
   children,
   className = '',
   align = 'right',
+  triggerSize = 'size-11 sm:size-10',
 }: {
   /** The trigger's accessible name. */
   label: string;
@@ -25,6 +37,8 @@ export function ActionMenu({
   children: ReactNode;
   className?: string;
   align?: 'left' | 'right';
+  /** The round trigger's size class; a profile's row of 44px actions takes `size-11`. */
+  triggerSize?: string;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -33,6 +47,13 @@ export function ActionMenu({
   const id = useId();
   const items = () =>
     Array.from(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? []);
+
+  // From a tile at the left of a phone's screen the menu would run out of it: it starts on the page's edge then.
+  useLayoutEffect(() => {
+    if (!open || align !== 'right' || !root.current || !list.current) return;
+    const left = root.current.getBoundingClientRect().right - list.current.offsetWidth;
+    list.current.style.right = left < PAGE_EDGE ? `${left - PAGE_EDGE}px` : '';
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,7 +100,7 @@ export function ActionMenu({
             setOpen(true);
           }
         }}
-        className="border-ink bg-surface text-ink rounded-pill ease-yoyo inline-grid size-10 place-items-center border transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
+        className={`border-ink bg-surface text-ink rounded-pill ease-yoyo inline-grid ${triggerSize} place-items-center border transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]`}
       >
         {children}
       </button>

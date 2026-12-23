@@ -1,12 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useUnreadCount } from '@/lib/chat/queries';
 import { useDealsSummary } from '@/lib/deals/queries';
+import { useStandalone } from '@/lib/pwa/use-standalone';
 import { useSession } from '@/lib/session/SessionProvider';
-import { AccountSheet } from './AccountSheet';
 
 function TabFace({
   label,
@@ -72,9 +72,9 @@ const youIcon = (
 );
 
 /**
- * Phones and tablets (owner, 2026-11-16: the navigation must adapt): a bar at the bottom, where the thumb
- * is — Home, Catalog (its one page), Lend (the raised button), Messages, You. You opens the account sheet
- * (owner, 2026-11-29: one place for each thing; the slim header has no second account button). The bar
+ * The installed app only (owner, 2026-12-10: a phone website has no tab bar, its header's menu carries the
+ * navigation): a bar at the bottom, where the thumb is — Home, Catalog, Lend (the raised button), Messages,
+ * You (your profile, with how many deals wait for you; lit on your profile, deals, wallet, Saved and settings). Shown in `display-mode: standalone`, below lg. The bar
  * never moves.
  */
 export function MobileTabBar() {
@@ -83,19 +83,20 @@ export function MobileTabBar() {
   const pathname = usePathname();
   const { status, user } = useSession();
   const unread = useUnreadCount().data ?? 0;
-  const [account, setAccount] = useState(false);
+  const standalone = useStandalone();
   const signedIn = status === 'authenticated' && !!user;
   // Counted for the You tab's mark: what waits for you in your deals.
-  const summary = useDealsSummary(signedIn && user?.role !== 'ADMIN');
+  const summary = useDealsSummary(standalone && signedIn && user?.role !== 'ADMIN');
   const waiting = (summary.data?.renter.needsAction ?? 0) + (summary.data?.owner.needsAction ?? 0);
 
-  if (user?.role === 'ADMIN') return null;
+  if (!standalone || user?.role === 'ADMIN') return null;
   const at = (p: string) => (p === '/' ? pathname === '/' : pathname === p || pathname.startsWith(`${p}/`));
   const youActive =
     (signedIn && at(`/u/${user.id}`)) ||
     at('/dashboard') ||
     at('/bookings') ||
     at('/wallet') ||
+    at('/saved') ||
     at('/settings') ||
     at('/login');
 
@@ -104,7 +105,7 @@ export function MobileTabBar() {
       <nav
         aria-label={t('tabs')}
         data-tab-bar=""
-        className="border-ink/10 bg-canvas/90 rounded-float fixed inset-x-4 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 flex items-stretch border px-1 shadow-[0_18px_40px_-18px_rgba(10,11,14,0.45)] backdrop-blur-xl lg:hidden"
+        className="border-ink/15 bg-canvas rounded-float fixed inset-x-5 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 flex items-stretch border px-1 lg:hidden"
       >
         <Tab href="/" label={t('home')} active={at('/')}>
           <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
@@ -120,7 +121,7 @@ export function MobileTabBar() {
           <Link
             href={signedIn ? '/listings/new' : '/login?next=%2Flistings%2Fnew'}
             aria-label={th('lendItem')}
-            className="bg-ink text-canvas -mt-6 grid size-14 place-items-center rounded-full shadow-[0_12px_24px_-8px_rgba(10,11,14,0.7),inset_0_1px_0_rgba(255,255,255,0.25)] ring-4 ring-[var(--canvas)] transition-transform active:scale-95"
+            className="bg-ink text-canvas -mt-6 grid size-14 place-items-center rounded-full ring-4 ring-[var(--canvas)] transition-transform active:scale-95"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6">
               <path
@@ -144,26 +145,15 @@ export function MobileTabBar() {
           </svg>
         </Tab>
         {signedIn ? (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={account}
-            onClick={() => setAccount(true)}
-            className="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-xs font-semibold"
-          >
-            <TabFace label={t('you')} active={youActive} badge={waiting}>
-              {youIcon}
-            </TabFace>
-          </button>
+          <Tab href={`/u/${user.id}`} label={t('you')} active={youActive} badge={waiting}>
+            {youIcon}
+          </Tab>
         ) : (
           <Tab href="/login" label={th('signIn')} active={at('/login')}>
             {youIcon}
           </Tab>
         )}
       </nav>
-      {signedIn && (
-        <AccountSheet user={user} open={account} onClose={() => setAccount(false)} waiting={waiting} />
-      )}
     </>
   );
 }

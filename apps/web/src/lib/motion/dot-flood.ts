@@ -1,16 +1,22 @@
 /**
  * The dot flood (owner, 2026-11-16: the loader's flood of dots, on every page change). On a click to
- * another page, night dots grow from the click outward until they cover the screen; when the new page is
- * there, they shrink away from the middle and show it. Drawn on one canvas above everything.
+ * another page, ink dots grow from the click outward until they cover the screen; when the new page is
+ * there, they shrink away in the same order, from the same click, so it is ONE wave that sweeps across
+ * the screen (owner, 2026-12-18: one wave, not two). Drawn on one canvas above everything.
  */
+import { resolveColor } from '@/lib/theme/resolve-color';
 
 type Dot = { x: number; y: number; delay: number };
 type Phase = 'cover' | 'reveal';
 
-/** The night of the flood, the same in both themes. */
-const FLOOD_COLOR = '#0a0b0e';
-const COVER_MS = 520;
-const REVEAL_MS = 620;
+/**
+ * The flood is the theme's ink (the accent): night dots on the cream ground, light dots on the dark one
+ * (owner, 2026-12-14: one ground per theme, the accent is the type's colour). This is its colour where the
+ * tokens cannot be read.
+ */
+export const FLOOD_FALLBACK = '#0a0b0e';
+const COVER_MS = 400;
+const REVEAL_MS = 480;
 /** Each dot takes this share of the run to grow or shrink. */
 const SPAN = 0.4;
 
@@ -104,6 +110,8 @@ export function createFlood(): {
   c.height = H * dpr;
   g?.scale(dpr, dpr);
   const sp = W < 640 ? 26 : 34;
+  // Read once per flood: the theme cannot change while the screen is covered.
+  const colour = resolveColor('--ink', FLOOD_FALLBACK);
   let dots: Dot[] = [];
 
   const run = (phase: Phase, ms: number) =>
@@ -113,7 +121,7 @@ export function createFlood(): {
       const step = (now: number) => {
         const t = Math.min(1, (now - start) / ms);
         g.clearRect(0, 0, W, H);
-        g.fillStyle = FLOOD_COLOR;
+        g.fillStyle = colour;
         g.beginPath();
         for (const d of dots) {
           const r = sp * 0.66 * dotScale(t, d.delay, phase);
@@ -134,7 +142,7 @@ export function createFlood(): {
       return run('cover', COVER_MS);
     },
     reveal() {
-      dots = dotGrid(W, H, { x: W / 2, y: H / 2 });
+      // The same dots, the same origin: the wave keeps its direction and leaves the page behind it.
       return run('reveal', REVEAL_MS).then(() => c.remove());
     },
     remove() {

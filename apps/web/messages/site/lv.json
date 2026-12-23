@@ -1,19 +1,20 @@
 {
   "pages": {
     "home": {
-      "title": "Yoyo — nomājiet lietas no cilvēkiem tuvumā",
-      "description": "Nomājiet lietas uz dienu vai nedēļu no cilvēkiem tuvumā un nopelniet ar to, ko lietojat reti. Līgums pirms maksājuma un depozīts, kas atgriežas."
+      "title": "Yoyo – lietu noma no cilvēkiem Baltijā",
+      "description": "Nomājiet instrumentus, kameras un sporta lietas no cilvēkiem Latvijā, Lietuvā un Igaunijā vai iznomājiet savas. Vienmēr ar līgumu un drošības naudu pie Yoyo."
     },
     "howItWorks": {
-      "title": "Kā notiek noma"
+      "title": "Kā darbojas Yoyo: noma un iznomāšana soli pa solim",
+      "description": "Pieprasījums, līgums, maksājums, nodošana, atdošana: kā notiek noma Yoyo, kurš ko dara un kad pārskaita nomas maksu un drošības naudu."
     },
     "faq": {
-      "title": "Jautājumi un atbildes",
-      "description": "Īsas un godīgas atbildes par nomu Yoyo: nauda, depozīts, drošība, konts un jūsu dati."
+      "title": "Jautājumi par nomu un iznomāšanu Yoyo",
+      "description": "Drošības nauda, maksājums, nodošana, bojājumi, konts un personas pārbaude: atbildes par lietu nomu un iznomāšanu Yoyo."
     },
     "terms": {
       "title": "Lietošanas noteikumi",
-      "description": "Yoyo lietošanas noteikumi: konti, sludinājumi, darījumi, depozīts, maksas, atsauksmes un kas notiek, ja kaut kas noiet greizi."
+      "description": "Yoyo lietošanas noteikumi: konti, sludinājumi, darījumi, drošības nauda, maksas, atsauksmes un kas notiek, ja kaut kas noiet greizi."
     },
     "privacy": {
       "title": "Privātuma politika",
@@ -21,19 +22,15 @@
     },
     "cookies": {
       "title": "Sīkdatnes",
-      "description": "Yoyo izmanto tikai tās sīkdatnes, bez kurām vietne nedarbojas: ne reklāmu, ne izsekošanu. Šeit ir pilns saraksts."
-    },
-    "whatIs": {
-      "title": "Kas ir Yoyo: īrējiet no cilvēkiem tuvumā, izīrējiet to, ko lietojat reti",
-      "description": "Tirgus starp cilvēkiem eirozonā: īrējiet lietas uz dienu vai nedēļu vai izīrējiet savas un pelniet. Abu parakstīts līgums, depozīts atgriežas."
+      "description": "Sīkdatnes, bez kurām vietne nedarbojas, un Google Analytics tikai tad, ja to atļaujat. Pilns saraksts."
     }
   },
   "footer": {
-    "tagline": "Paņemiet, izmantojiet, atdodiet. Lietas atgriežas kā jojo.",
+    "tagline": "Paņemiet, izmantojiet, atdodiet.",
     "pagesLabel": "Vietnes lapas",
     "links": {
       "catalog": "Katalogs",
-      "whatIsYoyo": "Kas ir Yoyo",
+      "howItWorks": "Kā tas darbojas",
       "faq": "Jautājumi un atbildes",
       "terms": "Lietošanas noteikumi",
       "privacy": "Privātuma politika",
@@ -42,289 +39,194 @@
     "languageLabel": "Vietnes valoda",
     "copyright": "© {year} Yoyo. Noma starp cilvēkiem Baltijā."
   },
-  "landing": {
-    "hero": {
-      "line": "Īrējiet no cilvēkiem tuvumā. Izīrējiet to, ko lietojat reti. Viss atgriežas."
-    },
-    "night": {
-      "rent": "Paņemiet",
-      "use": "Izīrējiet",
-      "back": "Saņemiet atpakaļ",
-      "line": "Lielākā daļa lietu lielāko laiku stāv. Yoyo tās aiziet pie kāda tuvumā, padara savu darbu un atgriežas.",
-      "catalog": "Atvērt katalogu"
-    },
-    "what": {
-      "label": "Kas ir Yoyo",
-      "statement": "Yoyo ir tirgus starp cilvēkiem. Paņemiet, kas vajag, tik ilgi, cik vajag, izīrējiet to, ko lietojat reti, un viss atrod ceļu atpakaļ."
-    },
-    "finale": {
-      "line1": "Tas vienmēr",
-      "line2": "atgriežas.",
-      "home": "Atpakaļ uz Yoyo"
-    },
-    "people": {
-      "title": "Cilvēki, nevis noliktava",
-      "lead": "Ikvienam Yoyo ir seja: publisks profils, atsauksmes no pabeigtiem darījumiem, sekotāji un savi veikali.",
-      "profile": {
-        "title": "Profili, kuriem var sekot",
-        "body": "Atsauksmes nāk tikai no īstiem darījumiem. Sekojiet tiem, kuru lietas jums patīk.",
-        "follow": "Sekot"
-      },
-      "shop": {
-        "title": "Savi veikali",
-        "body": "Sakārto savas lietas kolekcijās: darbnīca, kempinga komplekts, svētku kaste."
-      },
-      "chat": {
-        "title": "Ziņas un darījumu čati",
-        "body": "Rakstiet jebkuram no viņa profila. Katram darījumam ir savs čats blakus līgumam.",
-        "ask": "Vai sestdien ir brīvs?",
-        "answer": "Jā, rezervē."
-      }
-    },
-    "sides": {
-      "title": "Divas puses. Viens Yoyo.",
-      "lead": "Tas pats darījums, skatīts no katra auklas gala. Izvēlieties savu pusi un izejiet tam cauri.",
-      "switch": "Kura puse",
-      "rent": {
-        "tab": "Man vajag",
-        "cta": "Atrast lietu",
-        "shield": {
-          "title": "Kas jūs sargā",
-          "a": "Nekas netiek iekasēts, pirms abi parakstāt.",
-          "b": "Foto darījumā rāda, kādā stāvoklī lieta aizgāja.",
-          "c": "Ja nevienojaties par bojājumiem, izlemj Yoyo."
-        }
-      },
-      "lend": {
-        "tab": "Man ir",
-        "cta": "Izīrēt lietu",
-        "shield": {
-          "title": "Kas jūs sargā",
-          "a": "Jūsu noteiktais depozīts sargā lietu, kamēr tā ir prom.",
-          "b": "Parakstīts līgums ar īrnieka vārdu.",
-          "c": "Atsauksmes no īstiem darījumiem, pirms kādam piekrīti."
-        }
-      }
-    },
-    "inside": {
-      "title": "Vēl Yoyo",
-      "lead": "Sīkumi, kas ikdienā visu padara vienkāršu.",
-      "live": {
-        "title": "Jaunumi uzreiz",
-        "body": "Pieprasījumi, paraksti un ziņas parādās bez lapas pārlādes, ar paziņojumiem."
-      },
-      "map": {
-        "title": "Rajoni un karte",
-        "body": "Meklējiet pēc rajona un redziet, kur lietu saņemt."
-      },
-      "favorites": {
-        "title": "Izlase",
-        "body": "Saglabājiet lietas ar sirsniņu un atgriezieties pie tām vēlāk."
-      },
-      "wallet": {
-        "title": "Maks",
-        "body": "Nopelnītā īre nonāk jūsu Yoyo makā; no tā var arī maksāt."
-      }
-    }
-  },
-  "howItWorks": {
-    "title": "Kā tas strādā",
-    "lead": "Noma Yoyo notiek dažos skaidros soļos, un abas puses vienmēr redz, kurā solī ir darījums un kas notiks tālāk.",
-    "renter": {
-      "heading": "Ja jūs nomājat",
-      "steps": {
-        "find": {
-          "title": "Atrodiet lietu",
-          "body": "Meklējiet pēc tā, kas vajadzīgs, un vietas. Katrā sludinājumā redzama cena dienā, depozīts, īpašnieka noteikumi un brīvās dienas."
-        },
+  "howItWorksPage": {
+    "title": "Kā tas darbojas",
+    "lead": "No pieprasījuma līdz drošības naudas atgriešanai: kurš ko dara, līdz kuram brīdim un kad tiek pārskaitīta nauda.",
+    "switchLabel": "Nomāt vai iznomāt",
+    "rent": {
+      "tab": "Nomāt",
+      "heading": "Nomāt",
+      "lead": "Jūs izvēlaties dienas, parakstāt, samaksājat, paņemat un atdodat.",
+      "stepsLabel": "Noma četros soļos",
+      "facts": {
         "request": {
-          "title": "Nosūtiet pieprasījumu",
-          "body": "Izvēlieties veselas dienas un nosūtiet pieprasījumu, ja vēlaties, ar ziņu. Īpašniekam ir {requestHours} stundas, lai to apstiprinātu; pēc tam pieprasījums beidzas un nekas netiek iekasēts. Ja cena šķiet augsta, piedāvājiet savu: īpašnieks atbildēs 24 stundu laikā."
-        },
-        "contract": {
-          "title": "Parakstiet līgumu",
-          "body": "Yoyo sagatavo nomas līgumu ar abu vārdiem, lietu, datumiem, cenu, depozītu un noteikumiem. Vispirms parakstāt jūs, tad īpašnieks; pirms abiem parakstiem nekas netiek samaksāts."
+          "a": "Varat piedāvāt savu cenu – no puses no sludinājuma cenas.",
+          "b": "Kamēr nav samaksāts, no jūsu kartes nekas netiek norakstīts."
         },
         "pay": {
-          "title": "Samaksājiet nomu un depozītu",
-          "body": "Jūs maksājat nomu un {fee}% servisa maksu. Depozīts nomas laikā tiek iesaldēts, nevis nodots īpašniekam."
+          "a": "Līgumā ir jūs abi, lieta, dienas, cena, drošības nauda un noteikumi.",
+          "b": "Ja {paymentHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā nav samaksāts, rezervācija beidzas un dienas atbrīvojas."
         },
         "handover": {
-          "title": "Satiecieties un paņemiet",
-          "body": "Laiku un vietu norunājiet sarakstē. Kad paņemat lietu, jūs abi atzīmējat nodošanu."
+          "a": "Publisks ir tikai īpašnieka rajons; precīzo vietu norunājat sarakstē.",
+          "b": "Pievienojiet lietas stāvokļa fotogrāfijas: ja vēlāk nevienojaties, administrators tās apskata."
         },
         "return": {
-          "title": "Atdodiet atpakaļ",
-          "body": "Atdodiet lietu līdz pēdējai dienai, un jūs abi atzīmējat atgriešanu. Kad īpašnieks apstiprina, ka viss kārtībā, viss depozīts atgriežas pie jums."
+          "a": "Atzīmējiet atdošanu Yoyo; īpašnieks to apstiprina.",
+          "b": "Ja īpašnieks {checkHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā neko nesaka, viss ir kārtībā."
         }
       }
     },
-    "owner": {
-      "heading": "Ja jūs izīrējat",
-      "steps": {
-        "list": {
-          "title": "Izveidojiet sludinājumu",
-          "body": "Pievienojiet foto, nosaukumu, kategoriju, cenu dienā, ja vēlaties, atlaidi no 7 dienām, depozītu un savus noteikumus. Publiski redzams tikai rajons, nekad jūsu adrese."
-        },
-        "review": {
-          "title": "Pagaidiet pārbaudi",
-          "body": "Katru jaunu sludinājumu izskata cilvēks. Ja kaut kas jālabo, jūs uzzināsiet iemeslu un varēsiet to izlabot."
-        },
-        "accept": {
-          "title": "Atbildiet uz pieprasījumiem",
-          "body": "Jūs redzat, kas jautā un uz kurām dienām. Apstipriniet {requestHours} stundu laikā vai atsakiet."
-        },
-        "handover": {
-          "title": "Nododiet lietu",
-          "body": "Satiecieties ar nomnieku, nofotografējiet lietas stāvokli un atzīmējiet nodošanu. Nomas maksa ir jūsu, tiklīdz nodošana ir apstiprināta."
-        },
-        "check": {
-          "title": "Pārbaudiet, kad tā ir atpakaļ",
-          "body": "Jums ir {checkHours} stundas, lai nospiestu “Viss kārtībā” vai ziņotu par bojājumu ar aprakstu un foto. Ja neko nedarāt, lieta tiek uzskatīta par kārtībā esošu."
-        }
-      }
+    "promise": {
+      "heading": "Kas ir katrā darījumā"
     },
     "deposit": {
-      "heading": "Depozīta noteikums",
-      "lead": "Depozītam ir viens noteikums, visiem vienāds:",
-      "fine": "Viss kārtībā: viss depozīts atgriežas pie nomnieka.",
-      "agreed": "Ir bojājums, un nomnieks piekrīt: viss depozīts pāriet īpašniekam.",
-      "disputed": "Ir bojājums, bet nomnieks nepiekrīt: mūsu komanda izskata foto no nodošanas un atgriešanas, saraksti un darījuma vēsturi un izlemj, kurš saņem depozītu.",
-      "timeouts": "Lai neviens depozīts neiestrēgtu: ja īpašnieks {checkHours} stundu laikā lietu nepārbauda, tā tiek uzskatīta par kārtībā esošu, bet, ja nomnieks {checkHours} stundu laikā neatbild uz ziņojumu par bojājumu, lietu pārņem mūsu komanda.",
-      "notReturned": "Ja lieta pēc pēdējās dienas netiek atdota, īpašnieks var atvērt strīdu, un tālāk to risina mūsu komanda."
+      "heading": "Drošības nauda",
+      "covers": {
+        "title": "Ko tā sedz",
+        "body": "Bojājumu vai to, ka lieta netiek atdota. Summu nosaka īpašnieks; jūs to redzat pirms pieprasījuma. Yoyo to glabā visu nomas laiku.",
+        "note": "Apdrošināšanas nav: aizsardzība ir drošības nauda."
+      },
+      "claim": {
+        "title": "Kā izskata prasību",
+        "check": "Pēc atdošanas īpašniekam ir {checkHours, plural, zero {# stundu} one {# stunda} other {# stundas}}, lai nospiestu “Viss kārtībā” vai ziņotu par bojājumu ar foto.",
+        "fine": "Viss kārtībā vai īpašnieks laikā neatbild: visa drošības nauda atgriežas.",
+        "agreed": "Ir bojājums, un nomnieks piekrīt: drošības nauda pāriet īpašniekam.",
+        "disputed": "Ir bojājums, bet nomnieks nepiekrīt vai neatbild {checkHours, plural, one {# stundas laikā} other {# stundu laikā}}: Yoyo administrators izskata foto no nodošanas un atdošanas, saraksti un darījuma vēsturi un izlemj."
+      }
     },
-    "cancel": {
-      "heading": "Ja pārdomājat",
-      "body": "Jebkura puse var atcelt darījumu, kamēr lieta nav nodota. Ja jau samaksāts, nomnieks saņem atpakaļ nomu, maksu un depozītu. Pēc nodošanas atcelt vairs nevar: lietu atdod, un darījums noslēdzas kā parasti."
+    "lend": {
+      "tab": "Iznomāt",
+      "heading": "Iznomāt",
+      "lead": "Ievietojiet to, ko lietojat reti. Jūs izlemjat, kas to nomā un kad.",
+      "stepsLabel": "Iznomāšana četros soļos",
+      "facts": {
+        "list": {
+          "a": "Pirms pirmā sludinājuma moderators vienreiz pārbauda jūsu personas dokumentu.",
+          "b": "Paslēpiet sludinājumu, kad lieta vajadzīga jums pašiem."
+        },
+        "answer": {
+          "a": "Pieprasīt var tikai nomnieki ar pārbaudītu personas dokumentu.",
+          "b": "Pieprasījums, uz kuru neatbildat {requestHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā, beidzas."
+        },
+        "handover": {
+          "a": "Naudu no Yoyo maka izmaksājat uz bankas kontu eiro zonā.",
+          "b": "Nodošanas brīdī pievienojiet lietas stāvokļa fotogrāfijas."
+        },
+        "return": {
+          "a": "Ziņojums par bojājumu: nomniekam ir {checkHours, plural, zero {# stundu} one {# stunda} other {# stundas}}, lai to atzītu vai apstrīdētu.",
+          "b": "Strīdā administrators apskata fotogrāfijas, saraksti un darījumu un izlemj."
+        }
+      },
+      "fee": {
+        "title": "Nauda",
+        "keep": "Ievietot ir bez maksas. Visa nomas maksa paliek jums.",
+        "percent": "Nomnieks papildus maksā {percent}% servisa maksu.",
+        "welcome": "Jauna konta {days, plural, zero {pirmajās # dienās} =1 {pirmajā dienā} one {pirmajās # dienās} other {pirmajās # dienās}} servisa maksas nav."
+      },
+      "cta": "Iznomāt lietu"
     },
-    "reviews": {
-      "heading": "Atsauksmes",
-      "body": "Kad darījums noslēgts, abām pusēm ir {reviewDays} dienas, lai novērtētu viena otru ar 1–5 zvaigznēm un uzrakstītu dažus vārdus. Nomnieks novērtē arī lietu. Atsauksmes var atstāt tikai par īstiem darījumiem."
-    },
-    "today": {
-      "heading": "Kur Yoyo ir šodien",
-      "body": "Mēs atveram Yoyo pakāpeniski, tāpēc daži no šiem soļiem vietnē parādīsies vēlāk nekā citi. Kamēr tiešsaistes maksājumi nedarbojas, caur Yoyo nauda neplūst, un darījuma ekrānā tas vienmēr būs skaidri pateikts."
-    },
-    "cta": {
-      "title": "Kad būsiet gatavi",
-      "faq": "Lasīt BUJ"
-    },
-    "rulesTitle": "Katra darījuma noteikumi",
-    "rulesLead": "Vieni noteikumi abām pusēm. Tos ievēro vietne, lai nevienam nav jāatceras."
+    "faq": {
+      "heading": "Īpašnieku jautājumi",
+      "all": "Visi jautājumi"
+    }
   },
   "faq": {
     "title": "Jautājumi un atbildes",
-    "lead": "Īsas un godīgas atbildes. Ja jūsu jautājuma šeit nav, rakstiet mums.",
-    "askUs": "Vēl kaut kas nav skaidrs? Rakstiet uz <mail>{email}</mail>.",
+    "lead": "Ja jūsu jautājuma šeit nav, rakstiet uz <mail>{email}</mail>.",
+    "beforeYouWrite": "Pirms rakstāt: <link>lielākā daļa atbilžu ir šeit</link>.",
+    "navLabel": "Tēmas",
     "groups": {
-      "renting": {
-        "title": "Noma",
-        "items": {
-          "who": {
-            "q": "Kas var nomāt Yoyo?",
-            "a": "Ikviens, kam ir vismaz 18 gadi un apstiprināta e-pasta adrese. Viens konts der abiem virzieniem: no viena profila var gan nomāt, gan izīrēt."
-          },
-          "days": {
-            "q": "Vai var nomāt uz dažām stundām?",
-            "a": "Nē, noma tiek skaitīta veselās dienās. Jūs izvēlaties pirmo un pēdējo dienu, un abas tiek ieskaitītas."
-          },
-          "offer": {
-            "q": "Vai var piedāvāt savu cenu?",
-            "a": "Jā. Izvēlieties dienas lietas lapā un nospiediet “Piedāvāt savu cenu”. Īpašnieks piedāvājumu pieņems vai noraidīs 24 stundu laikā. Piedāvājumam jābūt vismaz pusei no sludinājuma cenas. Pieņemtā cena pati tiek ievietota pieprasījumā uz šīm dienām. Kamēr īpašnieks domā, dienas paliek pieejamas citiem."
-          },
-          "meet": {
-            "q": "Kā es saņemu lietu?",
-            "a": "Jūs satiekaties ar īpašnieku klātienē, laikā un vietā, ko norunājat sarakstē. Yoyo lietas nepiegādā. Publiski redzams tikai īpašnieka rajons; precīzo vietu norunājat jūs abi."
-          },
-          "longer": {
-            "q": "Ko darīt, ja lieta vajadzīga ilgāk?",
-            "a": "Pajautājiet īpašniekam sarakstē pirms pēdējās dienas. Papildu dienas ir jauns pieprasījums, lai kalendārs visiem būtu pareizs."
-          }
-        }
+      "finding": {
+        "title": "Lietas meklēšana"
       },
-      "lending": {
-        "title": "Izīrēšana",
-        "items": {
-          "what": {
-            "q": "Ko es varu izīrēt?",
-            "a": "Lietas, kas pieder jums vai kuras jums ir tiesības izīrēt un kuras ir droši un likumīgi lietot. Ieroči, nelegālas, zagtas vai viltotas preces, bīstamas vielas un dzīvnieki nav atļauti. Pilns saraksts ir lietošanas noteikumos."
-          },
-          "price": {
-            "q": "Kā izvēlēties cenu un depozītu?",
-            "a": "Abus nosakāt jūs. Godīga cena dienā parasti ir neliela daļa no jaunas lietas cenas. Depozītam jāsedz remonts vai aizstāšana, ja kaut kas noiet greizi."
-          },
-          "hidden": {
-            "q": "Kāpēc mans sludinājums vēl nav redzams?",
-            "a": "Katru jaunu sludinājumu pirms publicēšanas pārbauda cilvēks. Ja kaut kas jāmaina, jūs uzzināsiet iemeslu un varēsiet to izlabot."
-          },
-          "decline": {
-            "q": "Vai man jāpieņem katrs pieprasījums?",
-            "a": "Nē. Jūs paši izlemjat, kam izīrēt savas lietas. Pieprasījums, uz kuru neatbildat 24 stundu laikā, vienkārši beidzas."
-          }
-        }
+      "requests": {
+        "title": "Pieprasījumi un apmaksa"
       },
-      "money": {
-        "title": "Nauda un depozīts",
-        "items": {
-          "cost": {
-            "q": "Cik maksā Yoyo?",
-            "a": "Konta izveide un sludinājumi ir bez maksas. Nomnieks papildus nomai maksā 10% servisa maksu. Īpašnieki nemaksā neko. Pirmajās 30 dienās pēc reģistrācijas servisa maksa nav jāmaksā."
-          },
-          "payNow": {
-            "q": "Vai jau tagad var maksāt caur Yoyo?",
-            "a": "Jā. Jūs rezervējat dienas, abi parakstāt līgumu, un nomu, servisa maksu un drošības naudu samaksājat ar karti Yoyo. Pagaidām maksājumi darbojas testa režīmā: lapā tas ir norādīts, un īsta nauda netiek kustināta."
-          },
-          "deposit": {
-            "q": "Kas notiek ar depozītu?",
-            "a": "Nomas laikā tas ir iesaldēts un netiek izmaksāts īpašniekam. Ja viss kārtībā, tas pilnībā atgriežas pie nomnieka. Ja ir bojājums un nomnieks piekrīt, tas pāriet īpašniekam; ja nepiekrīt, lemj mūsu komanda."
-          },
-          "paid": {
-            "q": "Kad īpašnieks saņem naudu?",
-            "a": "Tiklīdz abas puses apstiprina nodošanu. Servisa maksa tajā pašā brīdī pāriet Yoyo."
-          }
-        }
+      "handover": {
+        "title": "Nodošana un atdošana"
       },
-      "safety": {
-        "title": "Drošība un strīdi",
-        "items": {
-          "broken": {
-            "q": "Ko darīt, ja lieta salūst?",
-            "a": "Uzreiz pastāstiet īpašniekam sarakstē. Kad lieta ir atpakaļ, īpašnieks var ziņot par bojājumu ar foto, un tālāko nosaka depozīta noteikums. Ja nepiekrītat, mūsu komanda izskata foto, saraksti un darījuma vēsturi un pieņem lēmumu."
-          },
-          "notReturned": {
-            "q": "Ko darīt, ja lieta netiek atdota?",
-            "a": "Pēc pēdējās dienas īpašnieks var atvērt strīdu. Mūsu komanda izskata darījumu un lemj par depozītu. Zādzības gadījumā vērsieties arī policijā."
-          },
-          "report": {
-            "q": "Kā ziņot par sludinājumu vai cilvēku?",
-            "a": "Nospiediet «Ziņot» pie lietas, profilā vai sarakstē: moderators izskata katru ziņojumu, un cilvēkam netiek pateikts, kas ziņoja. Par visu pārējo rakstiet uz support@yoyo.rent."
-          },
-          "insurance": {
-            "q": "Vai mana lieta ir apdrošināta?",
-            "a": "Nē, Yoyo apdrošināšanu nepiedāvā. Aizsardzība ir depozīts, tāpēc nosakiet to pietiekami lielu, lai segtu remontu vai aizstāšanu."
-          }
-        }
+      "disputes": {
+        "title": "Drošības nauda un strīdi"
       },
       "account": {
-        "title": "Konts un dati",
-        "items": {
-          "delete": {
-            "q": "Kā izdzēst savu kontu?",
-            "a": "Atveriet Iestatījumi, tad Drošība, tad Dzēst kontu. Jūsu vārds, e-pasts, tālrunis, sesijas un nepublicētie sludinājumi tiek dzēsti uzreiz, publicētie sludinājumi tiek noņemti. Ja jums ir neslēgts darījums vai nauda Yoyo makā, vispirms pabeidziet darījumu vai izmaksājiet naudu. Sīkāk to apraksta privātuma politika."
-          },
-          "data": {
-            "q": "Ko jūs darāt ar maniem datiem?",
-            "a": "Tikai to, kas vajadzīgs pakalpojuma darbībai. Nekādas reklāmas, izsekošanas vai datu pārdošanas. Privātuma politikā ir uzskaitīts, ko mēs glabājam, kāpēc un cik ilgi."
-          },
-          "language": {
-            "q": "Vai Yoyo var lietot latviski vai krieviski?",
-            "a": "Jā. Visa vietne darbojas angļu, latviešu un krievu valodā; valodu var pārslēgt jebkuras lapas augšā vai apakšā. E-pasti pienāk jūsu konta valodā."
-          },
-          "contact": {
-            "q": "Kā ar jums sazināties?",
-            "a": "Rakstiet uz support@yoyo.rent. Katru vēstuli izlasa īsts cilvēks."
-          }
-        }
+        "title": "Konts un ID"
+      },
+      "lenders": {
+        "title": "Īpašniekiem"
+      }
+    },
+    "questions": {
+      "who": {
+        "q": "Kas var nomāt Yoyo?",
+        "a": "Ikviens no 18 gadiem. Pirms pirmā pieprasījuma vai sludinājuma moderators vienreiz pārbauda jūsu personas dokumentu. Ar vienu kontu var gan nomāt, gan iznomāt."
+      },
+      "offer": {
+        "q": "Vai var piedāvāt savu cenu?",
+        "a": "Jā. Lietas lapā nospiediet “Piedāvāt savu cenu”; piedāvāt var no puses no sludinājuma cenas. Īpašnieks atbild {requestHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā; līdz tam dienas paliek pieejamas citiem."
+      },
+      "cost": {
+        "q": "Cik maksā Yoyo?",
+        "a": "Konts un sludinājumi ir bez maksas. Nomnieks papildus nomai maksā {percent}% servisa maksu.{days, plural, =0 {} =1 { Jauna konta pirmajā dienā servisa maksas nav.} other { Jauna konta pirmajās # dienās servisa maksas nav.}}"
+      },
+      "payNow": {
+        "q": "Vai jau tagad var maksāt caur Yoyo?",
+        "a": "Jā, ar karti vai no Yoyo maka, kad abi esat parakstījuši. Pagaidām maksājumi darbojas testa režīmā: īsta nauda netiek pārskaitīta."
+      },
+      "meet": {
+        "q": "Kā es saņemu lietu?",
+        "a": "Klātienē, laikā un vietā, ko norunājat sarakstē. Yoyo nepiegādā."
+      },
+      "longer": {
+        "q": "Ko darīt, ja lieta vajadzīga ilgāk?",
+        "a": "Pajautājiet īpašniekam sarakstē pirms pēdējās dienas. Papildu dienas ir jauns pieprasījums, lai kalendārs visiem būtu pareizs."
+      },
+      "deposit": {
+        "q": "Kas notiek ar drošības naudu?",
+        "a": "Nomas laikā to glabā Yoyo. Ja pēc atdošanas viss kārtībā, tā atgriežas pilnībā. Ja ir bojājums, tā pāriet īpašniekam, ja jūs piekrītat, citādi lemj administrators.",
+        "more": "Kā darbojas drošības nauda"
+      },
+      "broken": {
+        "q": "Ko darīt, ja lieta salūst?",
+        "a": "Uzreiz pastāstiet īpašniekam sarakstē. Pēc atdošanas īpašnieks var ziņot par bojājumu ar foto. Ja nepiekrītat, Yoyo administrators izskata foto, saraksti un darījumu un lemj par drošības naudu."
+      },
+      "notReturned": {
+        "q": "Ko darīt, ja lieta netiek atdota?",
+        "a": "Pēc pēdējās dienas īpašnieks atver strīdu, un Yoyo administrators lemj par drošības naudu. Zādzības gadījumā vērsieties arī policijā."
+      },
+      "report": {
+        "q": "Kā ziņot par sludinājumu vai cilvēku?",
+        "a": "Nospiediet “Ziņot” pie lietas, profilā vai sarakstē: moderators izskata katru ziņojumu, un cilvēkam netiek pateikts, kas ziņoja. Par visu pārējo rakstiet uz support@yoyo.rent."
+      },
+      "insurance": {
+        "q": "Vai mana lieta ir apdrošināta?",
+        "a": "Nē, Yoyo apdrošināšanu nepiedāvā. Aizsardzība ir drošības nauda, tāpēc nosakiet to pietiekami lielu, lai segtu remontu vai aizstāšanu."
+      },
+      "delete": {
+        "q": "Kā izdzēst savu kontu?",
+        "a": "Atveriet Iestatījumi, tad Konts, tad Dzēst kontu. Jūsu vārds, e-pasts, tālrunis, sesijas un nepublicētie sludinājumi tiek dzēsti uzreiz, publicētie sludinājumi tiek noņemti. Ja jums ir neslēgts darījums vai nauda Yoyo makā, vispirms pabeidziet darījumu vai izmaksājiet naudu. Sīkāk to apraksta privātuma politika."
+      },
+      "data": {
+        "q": "Ko jūs darāt ar maniem datiem?",
+        "a": "Tikai to, kas vajadzīgs pakalpojuma darbībai. Nekādas reklāmas un datu pārdošanas; Google Analytics darbojas tikai ar jūsu atļauju. Privātuma politikā ir uzskaitīts, ko mēs glabājam, kāpēc un cik ilgi."
+      },
+      "language": {
+        "q": "Vai Yoyo var lietot latviski vai krieviski?",
+        "a": "Jā. Visa vietne darbojas angļu, latviešu un krievu valodā; valodu var pārslēgt jebkuras lapas galvenē. E-pasti pienāk jūsu konta valodā."
+      },
+      "contact": {
+        "q": "Kā ar jums sazināties?",
+        "a": "Rakstiet uz support@yoyo.rent. Katru vēstuli izlasa īsts cilvēks."
+      },
+      "what": {
+        "q": "Ko es varu iznomāt?",
+        "a": "Lietas, kas pieder jums vai kuras jums ir tiesības iznomāt un kuras ir droši un likumīgi lietot. Ieroči, nelegālas, zagtas vai viltotas preces, bīstamas vielas un dzīvnieki nav atļauti. Pilns saraksts ir lietošanas noteikumos."
+      },
+      "price": {
+        "q": "Kā izvēlēties cenu un drošības naudu?",
+        "a": "Abus nosakāt jūs. Dienas cenu lieciet kā nelielu daļu no jaunas lietas cenas, bet drošības naudu – cik maksā remonts vai aizstāšana."
+      },
+      "hidden": {
+        "q": "Kāpēc mans sludinājums vēl nav redzams?",
+        "a": "Sludinājumi parādās uzreiz pēc publicēšanas. Ja jūsējais nav redzams, pārbaudiet, vai neesat to paslēpis. Ja moderators to izņēma pēc ziņojuma, iemeslu redzat pie sludinājuma un varat to izlabot."
+      },
+      "decline": {
+        "q": "Vai man jāpieņem katrs pieprasījums?",
+        "a": "Nē. Pieprasījums, uz kuru neatbildat {requestHours, plural, zero {# stundu} one {# stundas} other {# stundu}} laikā, beidzas, un nekas netiek iekasēts."
+      },
+      "paid": {
+        "q": "Kad īpašnieks saņem naudu?",
+        "a": "Kad nodošana apstiprināta, nomas maksa nonāk jūsu Yoyo makā. No turienes to izmaksājat uz savu bankas kontu."
       }
     }
   },
@@ -336,28 +238,39 @@
   },
   "categoryIntro": {
     "roots": {
-      "electronics": "Spēļu konsoles nedēļas nogalei, projektors filmu vakaram, klēpjdators, kamēr jūsējais ir remontā, droni un rācijas ceļojumam. Īrējiet elektroniku no cilvēkiem tuvumā uz vajadzīgajām dienām un atdodiet, kad tā vairs nav vajadzīga.",
+      "electronics": "Spēļu konsoles nedēļas nogalei, projektors filmu vakaram, klēpjdators, kamēr jūsējais ir remontā, droni un rācijas ceļojumam. Nomājiet elektroniku uz vajadzīgajām dienām un atdodiet, kad tā vairs nav vajadzīga.",
       "photo-video": "Kameras, objektīvi, sporta kameras, statīvi un studijas gaismas fotosesijai, kāzām vai atvaļinājumam. Izmēģiniet objektīvu pirms pirkšanas vai paņemiet visu komplektu vienai nedēļas nogalei.",
-      "tools": "Urbjmašīnas, perforatori, slīpmašīnas, zāģi un tīrīšanas iekārtas darbiem, ko darāt reizi vai divas gadā. Īrējiet instrumentu no kāda savā rajonā, pabeidziet darbu un atdodiet.",
+      "tools": "Urbjmašīnas, perforatori, slīpmašīnas, zāģi un tīrīšanas iekārtas darbiem, ko darāt reizi vai divas gadā. Nomājiet instrumentu uz darba dienām un atdodiet.",
       "construction": "Blietes, betona maisītāji, flīžu griezēji, ģeneratori, mitruma savācēji, kāpnes un sastatnes remontam. Dārga tehnika, ko reti vajag, uz tik dienām, cik ilgst darbs.",
-      "garden": "Zāles pļāvēji, trimmeri, augstspiediena mazgātāji, motorzāģi, sniega metēji un batuti. Sezonas lietas dārzam un pagalmam, īrētas uz nedēļas nogali, nevis glabātas visu gadu.",
-      "home-kitchen": "Putekļsūcēji, ventilatori, sildītāji un virtuves tehnika pārvākšanās, viesu nedēļas vai lielas gatavošanas dienai. Īrējiet uz dažām dienām, nevis pērciet vēl vienu lietu skapim.",
+      "garden": "Zāles pļāvēji, trimmeri, augstspiediena mazgātāji, motorzāģi, sniega frēzes un batuti. Sezonas lietas dārzam un pagalmam, nomātas uz nedēļas nogali, nevis glabātas visu gadu.",
+      "home-kitchen": "Putekļu sūcēji, ventilatori, sildītāji un virtuves tehnika pārvākšanās dienai, nedēļai ar viesiem vai lielai gatavošanai. Nomājiet uz dažām dienām, nevis pērciet vēl vienu lietu skapim.",
       "sports": "Velosipēdi, elektriskie skrejriteņi, skrituļslidas, slēpes, snovborda dēļi un ragavas. Izmēģiniet sportu pirms ekipējuma pirkšanas vai paņemiet vajadzīgo vienam braucienam.",
-      "camping": "Teltis, guļammaisi, kempinga mēbeles, plītiņas, mugursomas, laivas un kāpšanas ekipējums. Viss nedēļas nogalei dabā no cilvēkiem tuvumā, kuri savējo pašlaik nelieto.",
-      "kids": "Ratiņi, autosēdeklīši, līdzsvara velosipēdi, rotaļu mājiņas, rotaļlietas un bērnu mēbeles. Bērni ātri izaug: īrējiet uz tiem mēnešiem, kad der, vai mazbērnu ciemošanās laikam.",
-      "events-party": "Pasākumu teltis, galdi un krēsli, skaņa un gaismas, kostīmi un dekorācijas. Viss dzimšanas dienai, kāzām vai dārza ballītei, īrēts uz vienu dienu.",
+      "camping": "Teltis, guļammaisi, kempinga mēbeles, plītiņas, mugursomas, laivas un kāpšanas ekipējums. Viss nedēļas nogalei dabā no cilvēkiem, kuri savējo pašlaik nelieto.",
+      "kids": "Ratiņi, autokrēsli, balansēšanas velosipēdi, rotaļu mājiņas, rotaļlietas un bērnu mēbeles. Bērni ātri izaug: nomājiet uz tiem mēnešiem, kad der, vai mazbērnu ciemošanās laikam.",
+      "events-party": "Pasākumu teltis, galdi un krēsli, skaņa un gaismas, kostīmi un dekorācijas. Viss dzimšanas dienai, kāzām vai dārza ballītei, nomāts uz vienu dienu.",
       "music": "Mūzikas instrumenti un DJ aprīkojums koncertam, ballītei vai lai saprastu, vai nodarbības patiks, pirms pērkat.",
-      "car-travel": "Jumta kastes, bagāžnieki, velosipēdu turētāji, videoreģistratori un akumulatoru lādētāji ceļojumam ar auto. Īrējiet uz braucienu un atdodiet, kad esat mājās."
+      "car-travel": "Jumta kastes, bagāžnieki, velosipēdu turētāji, videoreģistratori un akumulatoru lādētāji ceļojumam ar auto. Nomājiet uz braucienu un atdodiet, kad esat mājās."
     },
-    "about": {
-      "title": "{name} noma Yoyo",
-      "points": {
-        "a": "Katrā sludinājumā redzama cena dienā, depozīts un brīvās dienas.",
-        "b": "Jūs un īpašnieks parakstāt līgumu tiešsaistē, pirms kas tiek samaksāts: vispirms jūs, tad īpašnieks.",
-        "c": "Depozīts tiek turēts darījuma laikā un atgriežas, kad īpašnieks pārbaudījis atgriešanu ({hours} stundu laikā).",
-        "d": "Katru sludinājumu pirms publicēšanas pārbauda cilvēks, un atsauksmes nāk tikai no pabeigtiem darījumiem."
-      },
-      "more": "Kā notiek noma"
-    }
+    "seoTitle": {
+      "electronics": "Elektronikas noma",
+      "photo-video": "Fotokameru un objektīvu noma",
+      "tools": "Instrumentu noma",
+      "construction": "Būvtehnikas un remonta instrumentu noma",
+      "garden": "Dārza tehnikas noma",
+      "home-kitchen": "Sadzīves un virtuves tehnikas noma",
+      "sports": "Sporta inventāra noma",
+      "camping": "Kempinga inventāra noma",
+      "kids": "Bērnu preču noma",
+      "events-party": "Pasākumu inventāra noma",
+      "music": "Mūzikas instrumentu un DJ aprīkojuma noma",
+      "car-travel": "Jumta kastu un auto piederumu noma",
+      "other": "Citas lietas nomai"
+    },
+    "seoTitleSub": "{name} nomai",
+    "seoPlace": {
+      "baltics": "{what} Baltijā",
+      "city": "{what}: {city}"
+    },
+    "seoPage": "{title}, {page}. lapa"
   }
 }

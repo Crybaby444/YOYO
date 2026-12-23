@@ -78,7 +78,7 @@ export function CategoryIndex({
                     decoding="async"
                     style={{ '--k': k, zIndex: peek.length - k } as React.CSSProperties}
                     // Two on a phone, so the subcategories keep their room; three from 640px.
-                    className={`border-canvas bg-mist rounded-tile size-10 rotate-[calc((var(--k)-1)*3deg)] border-2 object-cover shadow-[0_6px_14px_-8px_rgb(10_11_14/0.5)] transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] not-first:-ml-4 group-hover/row:translate-x-[calc(var(--k)*0.375rem)] group-hover/row:rotate-[calc((var(--k)-1)*7deg)] motion-reduce:transition-none sm:size-14 sm:not-first:-ml-5 ${k === 2 ? 'max-sm:hidden' : ''}`}
+                    className={`border-canvas bg-mist rounded-tile size-10 rotate-[calc((var(--k)-1)*3deg)] border-2 object-cover transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] not-first:-ml-4 group-hover/row:translate-x-[calc(var(--k)*0.375rem)] group-hover/row:rotate-[calc((var(--k)-1)*7deg)] motion-reduce:transition-none sm:size-14 sm:not-first:-ml-5 ${k === 2 ? 'max-sm:hidden' : ''}`}
                   />
                 ))}
               </span>

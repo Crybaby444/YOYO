@@ -148,6 +148,8 @@ describe('catalog search', () => {
         'district',
         'id',
         'ownerId',
+        'ownerVerified',
+        'photoCount',
         'publishedAt',
         'rating',
         'reviewCount',
@@ -156,6 +158,21 @@ describe('catalog search', () => {
       ].sort(),
     );
     expect(JSON.stringify(res.body)).not.toMatch(/"lat"|"lng"|version|rejectionReason/);
+  });
+
+  it("says whether the owner's ID is checked and how many photos each item has (T-100)", async () => {
+    // Anna has her ID checked (the test default); Carla does not.
+    const carla = await signedInClient(t, { name: 'Carla', identityVerified: false });
+    const plain = await seedListing(t, carla.user, { status: 'PUBLISHED', title: 'Plain drill', photos: 3 });
+    const checked = await live({ title: 'Checked drill', photos: 1 });
+    const items = (await get().expect(200)).body.items as {
+      id: string;
+      ownerVerified: boolean;
+      photoCount: number;
+    }[];
+    const byId = new Map(items.map((item) => [item.id, item]));
+    expect(byId.get(plain.id)).toMatchObject({ ownerVerified: false, photoCount: 3 });
+    expect(byId.get(checked.id)).toMatchObject({ ownerVerified: true, photoCount: 1 });
   });
 
   describe('text', () => {

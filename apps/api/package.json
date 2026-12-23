@@ -50,6 +50,7 @@
     "@swc/core": "1.16.21",
     "@types/cookie-parser": "1.4.10",
     "@types/express": "5.0.6",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
     "@types/supertest": "7.2.1",
     "fast-check": "4.10.2",

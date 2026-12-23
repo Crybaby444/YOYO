@@ -160,6 +160,11 @@ describe('the admin account from ADMIN_EMAIL / ADMIN_PASSWORD at API start', () 
     await setup.prisma.oAuthAccount.create({
       data: { userId: squatter.id, provider: 'google', providerAccountId: 'squatter-sub', createdAt: now },
     });
+    // From before two-step sign-in asked for a confirmed email: it would shut the administrator out.
+    await setup.prisma.user.update({
+      where: { id: squatter.id },
+      data: { totpSecret: 'sealed', totpEnabledAt: now },
+    });
     await setup.prisma.emailToken.create({
       data: {
         userId: squatter.id,

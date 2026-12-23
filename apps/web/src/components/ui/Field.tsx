@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, useId, type ReactElement } from 'react';
+import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react';
 
 type InputLikeProps = {
   id?: string;
@@ -15,6 +15,8 @@ type FieldProps = {
   className?: string;
   /** A unit shown inside the end of the input (€, %, days); give the input room for it (pr-16). */
   suffix?: string;
+  /** Something small inside the bottom right corner of a textarea (a counter); give it room (pb-9). */
+  corner?: ReactNode;
 };
 
 function ErrorIcon() {
@@ -30,7 +32,7 @@ function ErrorIcon() {
  * Label + control + optional hint and error, wired for assistive tech.
  * The error icon is Ember; its text stays ink so it meets AA contrast on every surface.
  */
-export function Field({ label, hint, error, children, className = '', suffix }: FieldProps) {
+export function Field({ label, hint, error, children, className = '', suffix, corner }: FieldProps) {
   const generatedId = useId();
   if (!isValidElement(children)) throw new Error('Field expects a single input element');
 
@@ -60,6 +62,11 @@ export function Field({ label, hint, error, children, className = '', suffix }: 
           >
             {suffix}
           </span>
+        </div>
+      ) : corner !== undefined ? (
+        <div className="relative">
+          {control}
+          <span className="pointer-events-none absolute right-4 bottom-2.5 text-sm">{corner}</span>
         </div>
       ) : (
         control

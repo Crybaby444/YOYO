@@ -18,10 +18,12 @@ export async function fontsReady(page: Page): Promise<void> {
 /** Every horizontal overflow on the page: the page itself, any h1, any display-face text. */
 export async function overflows(page: Page): Promise<Overflow[]> {
   await fontsReady(page);
-  return page.evaluate(() => {
+  // The screen's own width: a phone zooms out over a page that is too wide, and `innerWidth` grows with it.
+  const screen = page.viewportSize()!.width;
+  return page.evaluate((screen) => {
     const found: { what: string; scrollWidth: number; clientWidth: number }[] = [];
     const root = document.documentElement;
-    if (root.scrollWidth > window.innerWidth) {
+    if (root.scrollWidth > screen) {
       // Name the innermost elements that stick out past the right edge, so a failure says what to fix.
       const clipped = (el: HTMLElement) => {
         for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
@@ -30,7 +32,7 @@ export async function overflows(page: Page): Promise<Overflow[]> {
         return false;
       };
       const out = [...document.body.querySelectorAll<HTMLElement>('*')].filter(
-        (el) => el.getBoundingClientRect().right > window.innerWidth + 0.5 && !clipped(el),
+        (el) => el.getBoundingClientRect().right > screen + 0.5 && !clipped(el),
       );
       const culprits = out
         .filter((el) => !out.some((other) => other !== el && el.contains(other)))
@@ -42,7 +44,7 @@ export async function overflows(page: Page): Promise<Overflow[]> {
       found.push({
         what: `page (sticking out: ${culprits.join(', ')})`,
         scrollWidth: root.scrollWidth,
-        clientWidth: window.innerWidth,
+        clientWidth: screen,
       });
     }
     // Text kept for screen readers only (a 1px clipped box, `sr-only`) cannot stick out of anything.
@@ -58,6 +60,9 @@ export async function overflows(page: Page): Promise<Overflow[]> {
       'h1, .font-display, .type-hero, .type-title, .type-section, .type-block',
     )) {
       if (visuallyHidden(el)) continue;
+      // A running row (What is Yoyo's night: two identical halves sliding sideways, hidden from readers) runs
+      // past both edges by design and is cut by its section; the page check above still catches it leaking.
+      if (el.getAttribute('aria-hidden') === 'true' && el.querySelector(':scope > [data-track]')) continue;
       // Inline display text (the wordmark inside the hero h1) is measured through its block.
       if (getComputedStyle(el).display === 'inline') continue;
       if (el.scrollWidth > el.clientWidth) {
@@ -66,5 +71,24 @@ export async function overflows(page: Page): Promise<Overflow[]> {
       }
     }
     return found;
-  });
+  }, screen);
+}
+
+/**
+ * Waits until nothing with an end is moving: pages fade in and grow a little as they open, so a measurement
+ * taken on the way is not the page's own (axe read text at 2.8:1 to 4.3:1, an edge stood 1 px off, run to run).
+ * Endless animations (a loading pulse) do not count, nor do those tied to the scroll position (`.reveal`): they
+ * stand still, still "running", until the person scrolls.
+ */
+export async function animationsDone(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== 'running' ||
+          a.timeline !== document.timeline ||
+          a.effect?.getComputedTiming().endTime === Infinity,
+      ),
+  );
 }

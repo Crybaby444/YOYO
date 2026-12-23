@@ -211,9 +211,8 @@ describe('listings', () => {
       await anna.patch(`/listings/${body.listing.id}`).send({ title: 'No version' }).expect(400);
     });
 
-    it('sends a published listing back to review when its content changes', async () => {
+    it('keeps a published listing published when its content changes: no re-review (owner, 2026-12-18)', async () => {
       const listing = await seedListing(t, anna.user, { status: 'PUBLISHED' });
-      const before = t.clock.now();
       t.clock.advance(5000);
 
       const res = await anna
@@ -222,10 +221,20 @@ describe('listings', () => {
         .expect(200);
 
       expect(res.body.listing).toMatchObject({
-        status: 'PENDING_REVIEW',
+        status: 'PUBLISHED',
         title: 'Bosch drill, two batteries',
+        version: listing.version + 1,
       });
-      expect(new Date(res.body.listing.submittedAt).getTime()).toBeGreaterThan(before.getTime());
+      // The change is public at once.
+      const item = (await boris.get(`/catalog/listings/${listing.id}`).expect(200)).body.item;
+      expect(item.listing.title).toBe('Bosch drill, two batteries');
+      // A hidden listing stays hidden: an edit does not put it back in the catalog.
+      const hidden = await seedListing(t, anna.user, { status: 'HIDDEN' });
+      const edited = await anna
+        .patch(`/listings/${hidden.id}`)
+        .send({ version: hidden.version, description: 'A strong drill with two batteries and a case.' })
+        .expect(200);
+      expect(edited.body.listing.status).toBe('HIDDEN');
     });
 
     it('keeps a published listing published when only the price, ready-made rules, point or dates change', async () => {
@@ -251,7 +260,7 @@ describe('listings', () => {
       });
     });
 
-    it('sends a published listing back to review when text the public reads changes: own rules, city or district', async () => {
+    it('keeps a published listing published when text the public reads changes: own rules, city or district', async () => {
       const ads = 'Cheap pills, write to t.me/somebody';
       for (const change of [
         { rules: { preset: [], custom: [ads] } },
@@ -263,7 +272,7 @@ describe('listings', () => {
           .patch(`/listings/${listing.id}`)
           .send({ version: listing.version, ...change })
           .expect(200);
-        expect(res.body.listing.status, JSON.stringify(change)).toBe('PENDING_REVIEW');
+        expect(res.body.listing.status, JSON.stringify(change)).toBe('PUBLISHED');
       }
       // Ticking a ready-made rule while keeping the own ones is still only a term.
       const kept = await seedListing(t, anna.user, {
@@ -277,7 +286,7 @@ describe('listings', () => {
       expect(res.body.listing.status).toBe('PUBLISHED');
     });
 
-    it('treats a change of category or attributes as content, and setting the same title again as no change', async () => {
+    it('keeps a listing published when its attributes change, and setting the same title again is no change', async () => {
       const published = await seedListing(t, anna.user, { status: 'PUBLISHED' });
       const same = await anna
         .patch(`/listings/${published.id}`)
@@ -289,7 +298,7 @@ describe('listings', () => {
         .patch(`/listings/${published.id}`)
         .send({ version: published.version, attributes: { power: 'mains', watts: 750 } })
         .expect(200);
-      expect(changed.body.listing.status).toBe('PENDING_REVIEW');
+      expect(changed.body.listing).toMatchObject({ status: 'PUBLISHED', version: published.version + 1 });
     });
 
     it('clears the attributes of the old category when the category changes', async () => {

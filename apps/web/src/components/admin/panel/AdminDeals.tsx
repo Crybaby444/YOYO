@@ -103,7 +103,8 @@ export function AdminDeals({ view }: { view: DealsView }) {
             <tbody>
               {deals.data.items.map((d) => (
                 <tr key={d.id} className="hover:bg-ink/[0.03]">
-                  <td className={`${TD} max-w-[18rem]`}>
+                  {/* The title takes the room the other columns leave, so the total is never past the card's edge. */}
+                  <td className={`${TD} w-full max-w-0 min-w-40`}>
                     <Link
                       href={`/admin/deals/${d.id}`}
                       className="block truncate font-semibold underline decoration-1 underline-offset-2"

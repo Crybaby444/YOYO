@@ -8,3 +8,10 @@ export const CurrentUser = createParamDecorator((_data: unknown, context: Execut
   if (!user) throw new AppError('AUTH_UNAUTHENTICATED', 401);
   return user;
 });
+
+/** The session (refresh-token family) of the request AuthGuard let through. Only on routes behind AuthGuard. */
+export const CurrentSession = createParamDecorator((_data: unknown, context: ExecutionContext): string => {
+  const sessionId = context.switchToHttp().getRequest<{ sessionId?: string }>().sessionId;
+  if (!sessionId) throw new AppError('AUTH_UNAUTHENTICATED', 401);
+  return sessionId;
+});

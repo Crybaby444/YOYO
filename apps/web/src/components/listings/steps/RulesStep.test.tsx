@@ -22,20 +22,12 @@ function renderRules(listing = ownerListing()) {
 }
 
 describe('RulesStep', () => {
-  it('saves ticked ready-made rules', async () => {
+  it('shows no ready-made rules; one saved earlier can be removed', async () => {
     const user = userEvent.setup();
-    const patches = renderRules();
-    await user.click(screen.getByRole('checkbox', { name: en.listingRules.ID_AT_PICKUP }));
-    await user.click(screen.getByRole('checkbox', { name: en.listingRules.NO_SMOKING }));
-    await waitFor(
-      () =>
-        expect(patches().at(-1)).toMatchObject({
-          rules: { preset: ['ID_AT_PICKUP', 'NO_SMOKING'], custom: [] },
-        }),
-      {
-        timeout: 3000,
-      },
-    );
+    const patches = renderRules(ownerListing({ rules: { preset: ['ID_AT_PICKUP'], custom: [] } }));
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    await user.click(screen.getByRole('button', { name: `Remove “${en.listingRules.ID_AT_PICKUP}”` }));
+    await waitFor(() => expect(patches().at(-1)).toMatchObject({ rules: { preset: [] } }), { timeout: 3000 });
   });
 
   it('adds own rules up to five and checks their length', async () => {
@@ -61,6 +53,13 @@ describe('RulesStep', () => {
         }),
       { timeout: 3000 },
     );
+  });
+
+  it('names the cancellation policies with the texts the listing reads', () => {
+    renderRules(ownerListing({ cancellationPolicy: 'MODERATE' }));
+    expect(screen.getByText(en.cancellation.MODERATE)).toBeVisible();
+    for (const name of Object.values(en.cancellation.names))
+      expect(screen.getByText(name)).toBeInTheDocument();
   });
 
   it('removes a rule', async () => {

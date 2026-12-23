@@ -6,7 +6,7 @@ import type { Rating } from '../reviews/reviews.service';
 
 /** A listing as its catalog card shows it. Fields one by one: never the point, the version or review data. */
 export function serializeCatalogItem(
-  listing: Listing & { photos: ListingPhoto[] },
+  listing: Listing & { photos: ListingPhoto[]; owner: { identityVerifiedAt: Date | null } },
   urlFor: UrlFor,
   rating: Rating = { rating: null, reviewCount: 0 },
 ): CatalogItem {
@@ -30,5 +30,7 @@ export function serializeCatalogItem(
     rating: rating.rating,
     reviewCount: rating.reviewCount,
     demo: listing.demo,
+    ownerVerified: listing.owner.identityVerifiedAt !== null,
+    photoCount: listing.photos.length,
   };
 }

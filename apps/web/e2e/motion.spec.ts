@@ -95,33 +95,31 @@ test.describe('motion on', () => {
     }
   }
 
-  test('the hero letters rise in, and the auth card and its title animate in', async ({ page }) => {
+  test('the home’s wordmark stands still (T-115), and the auth card and its title animate in', async ({
+    page,
+  }) => {
     const errors = watchErrors(page);
-    await page.goto('/what-is-yoyo');
-    await expect(page.getByRole('heading', { level: 1, name: 'Yoyo' })).toBeVisible();
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: en.market.hero.title })).toBeVisible();
+    expect(await page.locator('h1 [data-letter], h1 [data-word]').count()).toBe(0);
     expect(
-      await page
-        .locator('[data-letter]')
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationName),
-    ).toBe('letter-in');
+      await page.locator('[data-hero-wordmark]').evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe('none');
 
-    await page.goto('/login');
-    await expect(page.getByRole('heading', { level: 1, name: en.auth.login.title })).toBeVisible();
+    await page.goto('/forgot-password');
+    await expect(page.getByRole('heading', { level: 1, name: en.auth.forgot.title })).toBeVisible();
     expect(await page.locator('[data-letter]').count()).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 
-  test('the v16 home under automation is its plain sections: every scene, nothing staged, no errors', async ({
+  test('the home has no stage at all: no canvas, no loader, no scroll scenes, no errors (T-112)', async ({
     page,
   }) => {
-    // The WebGL stage skips itself under navigator.webdriver (CI has no GPU); its motion is checked by eye.
     const errors = watchErrors(page);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/what-is-yoyo');
-    for (const scene of ['hero', 'night', 'what', 'finale']) {
-      await expect(page.locator(`[data-home="${scene}"]`)).toBeVisible();
-    }
+    await page.goto('/');
+    await expect(page.locator('[data-hero-wordmark]')).toBeVisible();
+    await expect(page.locator('canvas, [data-home-loader], [data-home], [data-hero-yoyo]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-staged'))).toBe(false);
     expect(errors).toEqual([]);
   });
@@ -129,7 +127,7 @@ test.describe('motion on', () => {
   test('during a language or page switch nothing on the new page moves (the transition stays geometry-free)', async ({
     page,
   }) => {
-    await page.goto('/login');
+    await page.goto('/forgot-password');
     const running = () =>
       page
         .locator('[data-card-rise], [data-rise-word], [data-letter], [data-bob]')
@@ -146,7 +144,7 @@ test.describe('motion on', () => {
   test('load animations play once, on a fresh load, and never replay after a language switch', async ({
     page,
   }) => {
-    await page.goto('/login');
+    await page.goto('/forgot-password');
     const card = page.locator('[data-card-rise]');
     expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('card-rise');
     await page
@@ -165,6 +163,76 @@ test.describe('motion on', () => {
           .evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName)),
       ),
     ).toEqual(new Set(['none']));
+  });
+
+  test('the page-change flood is one wave, dark (#0a0b0e) in the light theme and cream (#f4f1e6) in the dark one', async ({
+    page,
+  }) => {
+    // The flood skips itself under automation; let it run.
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    });
+    const sampled = async () => {
+      await page.goto('/');
+      await page.waitForLoadState('load');
+      await page.evaluate(() => {
+        const w = window as unknown as { __flood: string[]; __waves: Set<Element>[]; __asked: number };
+        w.__flood = [];
+        w.__waves = [];
+        w.__asked = 0;
+        setInterval(() => {
+          const c = document.querySelector<HTMLCanvasElement>('canvas[data-dot-flood]');
+          const g = c?.getContext('2d');
+          if (!c || !g) return;
+          w.__waves.at(-1)?.add(c);
+          const px = g.getImageData(0, 0, c.width, c.height).data;
+          for (let i = 0; i < px.length; i += 4 * 7)
+            if (px[i + 3] === 255) {
+              w.__flood.push(
+                '#' + [px[i], px[i + 1], px[i + 2]].map((n) => n!.toString(16).padStart(2, '0')).join(''),
+              );
+              return;
+            }
+        }, 30);
+      });
+      // Click until the flood's listener is hydrated and a flood runs.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const w = window as unknown as { __flood: string[]; __waves: Set<Element>[]; __asked: number };
+              // A busy machine sees a whole wave in a sample or two: then change the page again, each wave
+              // counted on its own.
+              const over =
+                !document.querySelector('canvas[data-dot-flood]') && performance.now() - w.__asked > 1500;
+              if (w.__flood.length <= 5 && over) {
+                w.__asked = performance.now();
+                w.__waves.push(new Set());
+                const link = location.pathname === '/c' ? 'a[href="/"]' : 'a[href="/c"]';
+                document.querySelector<HTMLAnchorElement>(link)!.click();
+              }
+              return w.__flood.length;
+            }),
+          { timeout: 20_000 },
+        )
+        .toBeGreaterThan(5);
+      // One wave per page change: cover and reveal share one canvas, and it is gone when the run ends.
+      await expect(page.locator('canvas[data-dot-flood]')).toHaveCount(0, { timeout: 5000 });
+      const waves = await page.evaluate(() =>
+        (window as unknown as { __waves: Set<Element>[] }).__waves.map((canvases) => canvases.size),
+      );
+      expect(Math.max(...waves), `canvases of each wave: ${waves}`).toBe(1);
+      return page.evaluate(() => (window as unknown as { __flood: string[] }).__flood);
+    };
+    const near = (hex: string, want: string) =>
+      [1, 3, 5].every(
+        (i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(want.slice(i, i + 2), 16)) <= 3,
+      );
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    expect((await sampled()).every((c) => near(c, '#0a0b0e'))).toBe(true);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    expect((await sampled()).every((c) => near(c, '#f4f1e6'))).toBe(true);
   });
 
   test('the auth title is in the page once, so a field with the same name stays unique', async ({ page }) => {
@@ -218,29 +286,27 @@ test.describe('reduced motion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the home is still: not staged, every word of the statement fully there', async ({ page }) => {
+  test('the home is still: not staged, the first block after the hero fully there', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('/what-is-yoyo');
+    await page.goto('/');
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-staged'))).toBe(false);
-    const words = await page
-      .locator('[data-home="what"] [data-word]')
-      .evaluateAll((list) => list.map((word) => Number(getComputedStyle(word).opacity)));
-    expect(Math.min(...words)).toBe(1);
+    const statement = page.locator('#home-near');
+    await statement.scrollIntoViewIfNeeded();
+    expect(await statement.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
     expect(errors).toEqual([]);
   });
 
   test('home and sign-in render with the letters already in place', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('/what-is-yoyo');
-    await expect(page.getByRole('heading', { level: 1, name: 'Yoyo' })).toBeVisible();
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: en.market.hero.title })).toBeVisible();
+    // The home's wordmark never moves: no letters to hold, no animation.
+    expect(await page.locator('h1 [data-letter]').count()).toBe(0);
     expect(
-      await page
-        .locator('[data-letter]')
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationName),
+      await page.locator('[data-hero-wordmark]').evaluate((el) => getComputedStyle(el).animationName),
     ).toBe('none');
-    await page.goto('/login');
-    await expect(page.getByRole('heading', { level: 1, name: en.auth.login.title })).toBeVisible();
+    await page.goto('/forgot-password');
+    await expect(page.getByRole('heading', { level: 1, name: en.auth.forgot.title })).toBeVisible();
     expect(
       await page
         .locator('[data-letter]')

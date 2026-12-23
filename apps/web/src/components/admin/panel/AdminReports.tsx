@@ -7,14 +7,17 @@ import { Button } from '@/components/ui/Button';
 import { TEXTAREA_CLASS } from '@/components/ui/inputs';
 import { useToast } from '@/components/ui/Toast';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useAdminReports, useCloseReport } from '@/lib/admin/queries';
+import { useAdminPersonAction, useAdminReports, useCloseReport } from '@/lib/admin/queries';
 import { AdminEmpty, AdminPageHeader, Pager } from './parts';
 
 const STATUSES: ReportStatus[] = ['OPEN', 'RESOLVED', 'DISMISSED'];
 
 /**
- * The complaints queue (spec §5): open ones oldest first, each with what it is about (a link to the item,
- * the person or the message's words), who sent it and why; closed with a note as resolved or dismissed.
+ * The complaints queue (spec §5) and, since listings go live without review (owner, 2026-12-18), the
+ * moderators' main queue: open ones oldest first, each with what it is about (a link to the item, the
+ * person or the message's words), who sent it and why; closed with a note as resolved or dismissed. A
+ * listing can be taken down from here: the note is the reason its owner gets, and the API closes every
+ * open report about it. Reports never hide anything by themselves.
  */
 export function AdminReports({ status, page }: { status: ReportStatus; page: number }) {
   const t = useTranslations('admin');
@@ -33,7 +36,11 @@ export function AdminReports({ status, page }: { status: ReportStatus; page: num
 
   return (
     <div className="flex flex-col gap-6">
-      <AdminPageHeader title={t('reports.title')} count={reports.data ? reports.data.total : undefined} />
+      <AdminPageHeader
+        title={t('reports.title')}
+        note={t('reports.intro')}
+        count={reports.data ? reports.data.total : undefined}
+      />
       <nav
         aria-label={t('reports.title')}
         className="border-ink/15 rounded-pill inline-flex self-start border p-1"
@@ -81,6 +88,8 @@ function ReportCard({ report: r }: { report: AdminReport }) {
   const locale = useLocale();
   const toast = useToast();
   const close = useCloseReport();
+  const act = useAdminPersonAction();
+  const busy = close.isPending || act.isPending;
   const [resolution, setResolution] = useState('');
   const when = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
@@ -133,12 +142,29 @@ function ReportCard({ report: r }: { report: AdminReport }) {
               className={`${TEXTAREA_CLASS} min-h-20`}
             />
           </label>
+          {r.target === 'LISTING' && <p className="text-ink/70 text-sm">{t('hint')}</p>}
           <div className="flex flex-wrap gap-2">
+            {r.target === 'LISTING' && (
+              <Button
+                disabled={resolution.trim().length < 3 || busy}
+                onClick={() =>
+                  act.mutate(
+                    { kind: 'takedown', listingId: r.subject.id, reason: resolution.trim() },
+                    {
+                      onSuccess: () => toast.show(t('takenDown')),
+                      onError: () => toast.show(t('takeDownFailed')),
+                    },
+                  )
+                }
+              >
+                {t('takeDown')}
+              </Button>
+            )}
             {(['RESOLVED', 'DISMISSED'] as const).map((status) => (
               <Button
                 key={status}
-                variant={status === 'RESOLVED' ? 'primary' : 'ghost'}
-                disabled={resolution.trim().length === 0 || close.isPending}
+                variant={status === 'RESOLVED' && r.target !== 'LISTING' ? 'primary' : 'ghost'}
+                disabled={resolution.trim().length === 0 || busy}
                 onClick={() =>
                   close.mutate(
                     { id: r.id, status, resolution: resolution.trim() },

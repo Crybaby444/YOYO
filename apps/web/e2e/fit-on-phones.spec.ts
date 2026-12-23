@@ -53,9 +53,12 @@ for (const { locale, prefix, m } of LOCALES) {
         }
 
         await page.goto(`${prefix}/login`);
+        await fits(page, 'sign in with a code', m.auth.flow.email.title);
+
+        await page.goto(`${prefix}/login/password`);
         await fits(page, 'login', m.auth.login.title);
 
-        await page.goto(`${prefix}/register`);
+        await page.goto(`${prefix}/register/password`);
         await fits(page, 'register', m.auth.register.title);
 
         await page.goto(`${prefix}/forgot-password`);
@@ -95,7 +98,7 @@ for (const { locale, prefix, m } of LOCALES) {
         for (const step of ['photos', 'basics', 'attributes', 'price', 'place', 'rules'] as const) {
           await page.goto(`${prefix}/listings/${listing.id}/edit?step=${step}`);
           await expect(page.getByRole('heading', { level: 2, name: m.builder.steps[step] })).toBeVisible();
-          // A draft keeps the new listing's title ("Lend an item") until it is sent for review.
+          // A draft keeps the new listing's title ("Lend an item") until it is published.
           await fits(page, `builder: ${step}`, m.builder.titleNew);
         }
         await page.goto(`${prefix}/dashboard/lending`);
@@ -114,6 +117,57 @@ for (const { locale, prefix, m } of LOCALES) {
         await admin.close();
       });
 
+      test('the phone menu of a signed-in person fits: the public name, no tile alone on a row, Saved and Settings', async ({
+        page,
+      }) => {
+        const { username } = await registerByApi(page.request, { locale });
+        await page.goto(`${prefix}/`);
+        // "Open the menu", or "Open the menu, 1 new" once the welcome notification has come.
+        await page.getByRole('button', { name: new RegExp(`^${m.header.openMenu}`) }).click();
+        const menu = page.getByRole('dialog', { name: m.header.menu });
+        await expect(menu).toBeVisible();
+        // The same name the profile shows, not the full name.
+        await expect(menu.getByRole('link', { name: new RegExp(m.mySpace.menu) })).toContainText(
+          `@${username}`,
+        );
+        await expect(menu.getByRole('link', { name: m.saved.title })).toHaveAttribute(
+          'href',
+          `${prefix}/saved`,
+        );
+        await expect(menu.getByRole('link', { name: m.header.settings })).toHaveAttribute(
+          'href',
+          `${prefix}/settings`,
+        );
+
+        const tiles = await menu.locator('ul.grid > li').evaluateAll((items) =>
+          items.map((li) => {
+            const r = li.getBoundingClientRect();
+            const label = li.querySelector('a > span:last-child') as HTMLElement;
+            return {
+              top: Math.round(r.top),
+              left: Math.round(r.left),
+              width: Math.round(r.width),
+              labelFits: label.scrollWidth <= label.clientWidth + 0.5,
+            };
+          }),
+        );
+        expect(tiles).toHaveLength(6);
+        // Rows of two equal tiles: every row full, none alone.
+        const rows = new Map<number, number>();
+        for (const t of tiles) rows.set(t.top, (rows.get(t.top) ?? 0) + 1);
+        expect([...rows.values()]).toEqual([2, 2, 2]);
+        expect(new Set(tiles.map((t) => t.width)).size).toBe(1);
+        expect(
+          tiles.every((t) => t.labelFits),
+          'every tile label fits its tile',
+        ).toBe(true);
+        expect.soft(await overflows(page), `phone menu overflows at ${width}px (${locale})`).toEqual([]);
+
+        await menu.getByRole('link', { name: m.saved.title }).click();
+        await expect(page).toHaveURL(new RegExp(`${prefix}/saved$`));
+        await fits(page, 'saved', m.saved.title);
+      });
+
       test('screens reached from real emails, and the settings, fit', async ({ page, context }) => {
         const { email } = await registerByApi(page.request, { locale });
         const verifyLink = linkFrom(await latestTo(email), '/verify-email');
@@ -125,9 +179,11 @@ for (const { locale, prefix, m } of LOCALES) {
         await fits(page, 'verify email: link used', m.auth.verify.used.title);
 
         await page.goto(`${prefix}/settings`);
-        await fits(page, 'settings', m.settings.title);
-        await page.goto(`${prefix}/settings/security`);
-        await fits(page, 'security settings', m.settings.title);
+        await fits(page, 'settings: the list of sections', m.settings.title);
+        for (const key of ['profile', 'account', 'security', 'notifications'] as const) {
+          await page.goto(`${prefix}/settings/${key}`);
+          await fits(page, `settings: ${key}`, m.settings.nav[key].label);
+        }
 
         await context.clearCookies();
         await page.goto(`${prefix}/forgot-password`);
@@ -155,3 +211,22 @@ for (const { locale, prefix, m } of LOCALES) {
     });
   }
 }
+
+test('a table of a legal page is read on a phone without moving it sideways', async ({ page, context }) => {
+  await asOwnVisitor(context);
+  const cut: string[] = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const { prefix } of LOCALES)
+      for (const path of ['/privacy', '/cookies']) {
+        await page.goto(`${prefix}${path}`);
+        const tables = page.getByRole('region').filter({ has: page.getByRole('table') });
+        await expect(tables.first()).toBeVisible();
+        for (const [at, hidden] of (
+          await tables.evaluateAll((all) => all.map((el) => el.scrollWidth - el.clientWidth))
+        ).entries())
+          if (hidden > 0) cut.push(`${prefix}${path} at ${width}, table ${at + 1}: ${hidden}px out of sight`);
+      }
+  }
+  expect(cut).toEqual([]);
+});

@@ -45,7 +45,7 @@ export function NotificationList({
   };
 
   if (notifications.isPending)
-    return <div aria-busy="true" className={compact ? 'h-40' : 'bg-mist rounded-media h-64'} />;
+    return <div aria-busy="true" className={compact ? 'h-40' : 'bg-ink/10 rounded-media h-64'} />;
   if (notifications.isError) {
     return (
       <div role="alert" className="flex flex-col items-start gap-3 p-4">
@@ -71,7 +71,7 @@ export function NotificationList({
           <button
             type="button"
             onClick={() => read.mutate('all')}
-            className="min-h-9 text-sm font-bold underline decoration-1 underline-offset-4"
+            className="min-h-11 text-sm font-bold underline decoration-1 underline-offset-4 sm:min-h-9"
           >
             {t('markAll')}
           </button>
@@ -96,7 +96,7 @@ export function NotificationList({
                   if (!n.readAt) read.mutate(n.id);
                   onNavigate?.();
                 }}
-                className="hover:bg-mist flex items-start gap-3 px-4 py-3"
+                className="hover:bg-ink/[0.06] flex items-start gap-3 px-4 py-3"
               >
                 <span
                   aria-hidden="true"

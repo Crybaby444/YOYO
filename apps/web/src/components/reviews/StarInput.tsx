@@ -38,9 +38,13 @@ export function StarInput({
       <legend id={`${id}-legend`} className="type-label mb-1 p-0">
         {legend}
       </legend>
-      <div className="flex items-center gap-1" onPointerLeave={() => setHover(0)}>
+      <div className="flex items-center gap-1 max-sm:-ml-1 max-sm:gap-0" onPointerLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="group relative cursor-pointer" onPointerEnter={() => setHover(n)}>
+          <label
+            key={n}
+            className="group relative cursor-pointer max-sm:grid max-sm:size-11 max-sm:place-items-center"
+            onPointerEnter={() => setHover(n)}
+          >
             <input
               type="radio"
               name={`${id}-${name}`}
@@ -53,7 +57,7 @@ export function StarInput({
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
-              className={`ease-yoyo size-9 transition-transform duration-200 group-hover:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-current ${n <= lit ? 'text-accent' : 'text-ink/30'}`}
+              className={`ease-yoyo size-9 transition-transform duration-200 group-hover:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-current ${n <= lit ? 'text-accent' : 'text-ink/60'}`}
             >
               <path
                 d={STAR}

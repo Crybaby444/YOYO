@@ -16,11 +16,13 @@ export function MessageOwnerButton({
   about,
   label,
   size = 'lg',
+  className = '',
 }: {
   ownerId: string;
   about?: { id: string; title: string } | undefined;
   label?: string;
   size?: 'lg' | 'md';
+  className?: string;
 }) {
   const t = useTranslations('chat');
   const { status, user } = useSession();
@@ -33,23 +35,30 @@ export function MessageOwnerButton({
   // While the session is being read the button waits; only a visitor is sent to sign in.
   if (status === 'loading') {
     return (
-      <Button variant="ghost" size={size} disabled>
+      <Button variant="ghost" size={size} disabled className={className}>
         {text}
       </Button>
     );
   }
   if (status !== 'authenticated') {
     return (
-      <Button variant="ghost" size={size} href={`/login?next=${encodeURIComponent(pathname)}`}>
+      <Button
+        variant="ghost"
+        size={size}
+        href={`/login?next=${encodeURIComponent(pathname)}`}
+        className={className}
+      >
         {text}
       </Button>
     );
   }
   return (
-    <div className="flex flex-col gap-2">
+    // No box around the button: in a row (a profile's actions) it is one of the buttons, as it is for a guest.
+    <>
       <Button
         variant="ghost"
         size={size}
+        className={className}
         loading={open.isPending || open.isSuccess}
         onClick={() =>
           open.mutate(ownerId, {
@@ -63,10 +72,10 @@ export function MessageOwnerButton({
         {text}
       </Button>
       {open.isError && (
-        <p role="alert" className="text-sm font-semibold">
+        <p role="alert" className="w-full text-sm font-semibold">
           {t('sendFailed')}
         </p>
       )}
-    </div>
+    </>
   );
 }

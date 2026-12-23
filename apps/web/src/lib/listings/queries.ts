@@ -11,7 +11,7 @@ export const listingKeys = {
   all: ['listings'] as const,
   one: (id: string) => ['listings', 'one', id] as const,
   mine: (status: ListingStatus | 'ALL') => ['listings', 'mine', status] as const,
-  queue: (page: number, queue: ModerationQueueName = 'review') => ['listings', 'queue', queue, page] as const,
+  queue: (page: number) => ['listings', 'queue', 'other', page] as const,
 };
 
 /** The category tree with attributes (public, changes rarely). */
@@ -58,24 +58,21 @@ export function useMyListings(status: ListingStatus | 'ALL' | null) {
   });
 }
 
-/** `review`: listings waiting for a decision; `other`: everything filed under «Other», to re-file. */
-export type ModerationQueueName = 'review' | 'other';
-
 /** The category whose listings the «Other» queue shows (C02: the catch-all root). */
 export const OTHER_CATEGORY = 'other';
 
-/** The moderation queue (administrators only), oldest first. */
-export function useModerationQueue(page: number, queue: ModerationQueueName = 'review') {
+/**
+ * Everything filed under «Other», to re-file (administrators only), oldest first. There is no review
+ * queue: listings go live without review and moderators work from reports (owner, 2026-12-18).
+ */
+export function useModerationQueue(page: number) {
   const client = useApiClient();
   return useQuery({
-    queryKey: listingKeys.queue(page, queue),
+    queryKey: listingKeys.queue(page),
     queryFn: async () =>
       unwrap(
         client.GET('/api/v1/admin/listings', {
-          params: {
-            query:
-              queue === 'other' ? { category: OTHER_CATEGORY, page } : { status: 'PENDING_REVIEW', page },
-          },
+          params: { query: { category: OTHER_CATEGORY, page } },
         }),
       ),
     placeholderData: keepPreviousData,

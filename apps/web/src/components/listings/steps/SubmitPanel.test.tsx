@@ -79,18 +79,25 @@ describe('SubmitPanel', () => {
     expect(screen.getByLabelText(en.builder.basics.title)).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('sends a complete listing and goes to my items', async () => {
+  it('publishes a complete listing at once (no review step) and goes to my items', async () => {
     const user = userEvent.setup();
     const calls = renderSubmit(ready, {
       'POST /api/v1/listings/listing-1/submit': {
         status: 200,
-        body: { listing: { ...ready, status: 'PENDING_REVIEW' } },
+        body: { listing: { ...ready, status: 'PUBLISHED', publishedAt: '2026-12-18T10:00:00.000Z' } },
       },
     });
     expect(await screen.findByText(s.ready)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: s.send }));
+    // The last step says it goes live now: no review (cut the report line, said on the listing).
+    const panel = screen.getByRole('region', { name: s.title });
+    expect(within(panel).getByRole('heading', { name: 'Publish' })).toBeVisible();
+    expect(within(panel).getByText('It goes live as soon as you publish.')).toBeVisible();
+    expect(within(panel).queryByText(/review/i)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(push).toHaveBeenCalledWith(expect.stringMatching(/^\/u\/[^/?]+\?tab=items$/)));
     expect(calls.some((c) => c.path === '/api/v1/listings/listing-1/submit')).toBe(true);
+    expect(await screen.findByText(s.sent)).toBeVisible();
+    expect(s.sent).toMatch(/live/i);
   });
 
   it('turns the API’s LISTING_INCOMPLETE into links to its steps', async () => {
@@ -108,7 +115,7 @@ describe('SubmitPanel', () => {
 });
 
 describe('listing states in the builder', () => {
-  it('shows a rejected listing’s reason and a way to send it again', () => {
+  it('shows a rejected listing’s reason and a way to publish it again', () => {
     renderSubmit({ ...ready, status: 'REJECTED', rejectionReason: 'The photos show a different console.' });
     const banner = screen.getByRole('region', { name: en.listingStatus.REJECTED });
     expect(within(banner).getByText('The photos show a different console.')).toBeVisible();
@@ -116,9 +123,10 @@ describe('listing states in the builder', () => {
       'href',
       '?step=rules',
     );
+    expect(within(banner).queryByText(/review/i)).toBeNull();
   });
 
-  it('warns what sends a published listing back to review, and hides it on request', async () => {
+  it('says a published listing’s changes go live at once (no re-review), and hides it on request', async () => {
     const user = userEvent.setup();
     const calls = renderSubmit(
       { ...ready, status: 'PUBLISHED', publishedAt: '2026-11-03T10:00:00.000Z' },
@@ -131,6 +139,8 @@ describe('listing states in the builder', () => {
     );
     const banner = screen.getByRole('region', { name: en.listingStatus.PUBLISHED });
     expect(within(banner).getByText(en.builder.status.PUBLISHED)).toBeVisible();
+    expect(en.builder.status.PUBLISHED).toMatch(/Changes show at once/);
+    expect(within(banner).queryByText(/review/i)).toBeNull();
     expect(screen.queryByRole('button', { name: s.send })).toBeNull();
     await user.click(within(banner).getByRole('button', { name: en.listingActions.hide }));
     expect(await screen.findByRole('region', { name: en.listingStatus.HIDDEN })).toBeVisible();

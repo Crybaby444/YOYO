@@ -29,8 +29,10 @@ test('owner lists, renter books, pays, handover, return, deposit released', asyn
 
   // The renter picks today and tomorrow and sends a request; the price comes from the domain rules.
   const r = renter.page;
-  await r.goto(`/items/${listingId}/book`);
+  await r.goto(`/listings/${listingId}`);
   await expect(r.getByRole('heading', { level: 1, name: new RegExp(title, 'i') })).toBeVisible();
+  // The booking box opens its calendar from the From field.
+  await r.locator('[data-open-calendar="from"]').click();
   await r.locator(`[data-date="${rigaDay(0)}"]`).click();
   await r.locator(`[data-date="${rigaDay(1)}"]`).click();
   await expect(r.locator('[data-range-status]')).toContainText('2 days');
@@ -39,7 +41,7 @@ test('owner lists, renter books, pays, handover, return, deposit released', asyn
     servicePercent: number;
   };
   const total = `€${(30 + Math.round(30 * terms.servicePercent) / 100 + 100).toFixed(2)}`;
-  await expect(r.locator('[data-total]')).toHaveText(total);
+  await expect(r.locator('[data-booking-panel] [data-total]')).toHaveText(total);
   await r.getByLabel('Message to the owner (optional)').fill('Could I pick it up after 18:00?');
   await r.getByRole('button', { name: 'Send request' }).click();
   await expect(r).toHaveURL(/\/bookings\/[^/]+$/);
@@ -188,7 +190,7 @@ test('damage claimed with a photo, rejected by the renter, decided by Yoyo', asy
   await reject.getByLabel('What happened').fill('It was cracked when I got it.');
   await reject.getByRole('button', { name: 'Send' }).click();
   await expect(r.locator('[data-deal][data-deal-status="DISPUTED"]')).toBeVisible();
-  await expect(r.locator('[data-dispute]')).toContainText('An administrator will decide');
+  await expect(r.locator('[data-dispute]')).toContainText('An admin decides');
   await expect(r.locator('[data-deposit-state="frozen"]')).toBeVisible();
 
   // An administrator decides (the admin screens are plan 11); both sides see the decision.

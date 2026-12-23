@@ -1,9 +1,28 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { isLeaf } from '@/lib/listings/categories';
 import { BUILDER_STEPS, stepOf, type BuilderStep } from '@/lib/listings/listing-checks';
+import { capsEm } from '@/lib/display-fit';
 import { useBuilder } from './BuilderContext';
+
+/**
+ * The room a step's name has in the 210px column, between its number and its tick (136px, less a little: not
+ * every system draws a letter at the same width), and the names' full size.
+ */
+const NAME_PX = 132;
+const FULL_PX = 30;
+
+/**
+ * One size for all the names of the list: the full one, or, when a language has a longer word ("Характеристики"),
+ * the one at which that word ends before the tick.
+ */
+function namesSize(names: string[], locale: string): number | undefined {
+  const widest = Math.max(...names.flatMap((name) => name.split(/\s+/)).map((word) => capsEm(word, locale)));
+  const fit = NAME_PX / widest;
+  // Within 3% of the full size the word already fits (capsEm rounds up).
+  return fit < FULL_PX * 0.97 ? Math.floor(fit * 10) / 10 : undefined;
+}
 
 /**
  * The steps as links (`?step=…`) with `aria-current="step"` on the open one. A step whose fields
@@ -13,6 +32,11 @@ import { useBuilder } from './BuilderContext';
  */
 export function StepNav({ current, onSelect }: { current: BuilderStep; onSelect(step: BuilderStep): void }) {
   const t = useTranslations('builder.steps');
+  const locale = useLocale();
+  const size = namesSize(
+    BUILDER_STEPS.map((step) => t(step)),
+    locale,
+  );
   const { missing, draft, category } = useBuilder();
   const missingSteps = new Set(Object.keys(missing).map(stepOf));
   const started = draft.listing !== null;
@@ -42,7 +66,7 @@ export function StepNav({ current, onSelect }: { current: BuilderStep; onSelect(
                   event.preventDefault();
                   onSelect(step);
                 }}
-                className={`group relative transition-colors duration-300 max-lg:grid max-lg:size-10 max-lg:place-items-center max-lg:rounded-full max-lg:border lg:grid lg:min-h-11 lg:grid-cols-[2.2em_1fr_18px] lg:items-center lg:gap-2.5 lg:py-3.5 ${
+                className={`group relative transition-colors duration-300 max-lg:grid max-lg:size-11 max-lg:place-items-center max-lg:rounded-full max-lg:border lg:grid lg:min-h-11 lg:grid-cols-[2.2em_1fr_18px] lg:items-center lg:gap-2.5 lg:py-3.5 ${
                   isCurrent
                     ? 'text-ink max-lg:bg-ink max-lg:text-canvas max-lg:border-ink'
                     : done
@@ -54,7 +78,10 @@ export function StepNav({ current, onSelect }: { current: BuilderStep; onSelect(
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 {/* Read out on a phone (the dots carry no names); the display face only where it shows, from lg up. */}
-                <span className="lg:font-display transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-lg:sr-only lg:text-3xl lg:leading-none lg:font-black lg:uppercase lg:group-hover:translate-x-1.5">
+                <span
+                  style={size ? { fontSize: size } : undefined}
+                  className="lg:font-display transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] [text-rendering:geometricPrecision] max-lg:sr-only lg:text-3xl lg:leading-none lg:font-black lg:uppercase lg:group-hover:translate-x-1.5"
+                >
                   {t(step)}
                 </span>
                 {isCurrent ? (

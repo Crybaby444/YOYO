@@ -2,7 +2,7 @@
 
 import { quote, type ListingPricing } from '@yoyo/domain';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Field } from '@/components/ui/Field';
 import { INPUT_CLASS } from '@/components/ui/inputs';
 import { checkListing, type ListingValues } from '@/lib/listings/listing-checks';
@@ -20,21 +20,10 @@ function parseWhole(text: string, empty: number): number {
   return WHOLE.test(compact) ? Number(compact) : Number.NaN;
 }
 
-function AmountField({
-  field,
-  label,
-  hint,
-  suffix,
-  kind,
-}: {
-  field: NumericField;
-  label: string;
-  hint: string;
-  suffix: string;
-  kind: 'euros' | 'whole';
-}) {
+/** The typed text of a numeric field and its change handler, shared by the price fields and the rental length. */
+function useNumericField(field: NumericField, kind: 'euros' | 'whole') {
   const locale = useLocale();
-  const { draft, errorFor, touch, readOnly } = useBuilder();
+  const { draft } = useBuilder();
   const value = draft.values[field];
   const [text, setText] = useState(() =>
     kind === 'euros'
@@ -55,6 +44,25 @@ function AmountField({
     draft.change({ [field]: parsed } as Partial<ListingValues>);
   }
 
+  return { text, onChange };
+}
+
+function AmountField({
+  field,
+  label,
+  hint,
+  suffix,
+  kind,
+}: {
+  field: NumericField;
+  label: string;
+  hint: string;
+  suffix: string;
+  kind: 'euros' | 'whole';
+}) {
+  const { errorFor, touch, readOnly } = useBuilder();
+  const { text, onChange } = useNumericField(field, kind);
+
   return (
     <Field label={label} hint={hint} error={errorFor(field)} suffix={suffix}>
       <input
@@ -68,6 +76,71 @@ function AmountField({
         className={`${INPUT_CLASS} pr-16`}
       />
     </Field>
+  );
+}
+
+/** One small number box inside the rental length line ("from [1] to [30] days"). */
+function DaysInput({
+  field,
+  label,
+  describedBy,
+}: {
+  field: 'minDays' | 'maxDays';
+  label: string;
+  describedBy: string;
+}) {
+  const { errorFor, touch, readOnly } = useBuilder();
+  const { text, onChange } = useNumericField(field, 'whole');
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      aria-label={label}
+      aria-describedby={describedBy}
+      aria-invalid={errorFor(field) ? true : undefined}
+      value={text}
+      readOnly={readOnly}
+      onChange={(event) => onChange(event.target.value)}
+      onBlur={() => touch(field)}
+      className="rounded-pill border-ink bg-surface text-ink min-h-11 w-16 border px-3 text-center text-base tabular-nums aria-[invalid=true]:border-2"
+    />
+  );
+}
+
+/** Shortest and longest rental as one field: "from [1] to [30] days" (owner). */
+function RentalLength() {
+  const t = useTranslations('builder.price');
+  const { errorFor } = useBuilder();
+  const id = useId();
+  const error = errorFor('minDays') ?? errorFor('maxDays');
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-1.5">
+      <legend className="type-label mb-1.5">{t('length')}</legend>
+      <div className="flex min-h-11 flex-wrap items-center gap-2 text-base">
+        <span>{t('lengthFrom')}</span>
+        <DaysInput
+          field="minDays"
+          label={t('minDays')}
+          describedBy={`${id}-hint${error ? ` ${id}-error` : ''}`}
+        />
+        <span>{t('lengthTo')}</span>
+        <DaysInput
+          field="maxDays"
+          label={t('maxDays')}
+          describedBy={`${id}-hint${error ? ` ${id}-error` : ''}`}
+        />
+        <span>{t('lengthDays')}</span>
+      </div>
+      <p id={`${id}-hint`} className="text-ink/70 text-sm">
+        {t('lengthHint')}
+      </p>
+      {error && (
+        <p id={`${id}-error`} aria-live="polite" className="text-sm font-bold">
+          {error}
+        </p>
+      )}
+    </fieldset>
   );
 }
 
@@ -100,15 +173,8 @@ export function PriceStep() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-6 @md:grid-cols-2">
         <AmountField field="dailyCents" label={t('daily')} hint={t('dailyHint')} suffix="€" kind="euros" />
-        <AmountField
-          field="weeklyDiscountPercent"
-          label={t('weekly')}
-          hint={t('weeklyHint')}
-          suffix="%"
-          kind="whole"
-        />
         <AmountField
           field="depositCents"
           label={t('deposit')}
@@ -116,21 +182,14 @@ export function PriceStep() {
           suffix="€"
           kind="euros"
         />
-        <div className="hidden sm:block" />
         <AmountField
-          field="minDays"
-          label={t('minDays')}
-          hint={t('daysHint')}
-          suffix={t('days')}
+          field="weeklyDiscountPercent"
+          label={t('weekly')}
+          hint={t('weeklyHintShort')}
+          suffix="%"
           kind="whole"
         />
-        <AmountField
-          field="maxDays"
-          label={t('maxDays')}
-          hint={t('daysHint')}
-          suffix={t('days')}
-          kind="whole"
-        />
+        <RentalLength />
       </div>
 
       <section
@@ -139,7 +198,7 @@ export function PriceStep() {
       >
         <h3 className="type-label">{t('payout')}</h3>
         {examples.length > 0 ? (
-          <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
             {examples.map(({ days, result }) =>
               result ? (
                 <div key={days} className="flex flex-col">

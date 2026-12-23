@@ -28,14 +28,14 @@ function PillSticker({ children, className }: { children: ReactNode; className: 
   return (
     <span
       data-pill-sticker=""
-      className={`border-ink font-display rounded-pill inline-flex min-h-11 items-center border px-5 text-base leading-none font-black whitespace-nowrap text-black uppercase [filter:drop-shadow(0_0_0.6px_var(--sticker-edge))] ${className}`}
+      className={`border-ink font-display rounded-pill inline-flex min-h-11 items-center border px-5 text-base leading-none font-black whitespace-nowrap uppercase [filter:drop-shadow(0_0_0.6px_var(--sticker-edge))] ${className}`}
     >
       {children}
     </span>
   );
 }
 
-const STEP_TONES = ['bg-sticker-blue', 'bg-sticker-mint', 'bg-sticker-sun'] as const;
+const STEP_TONES = ['bg-sticker-violet', 'bg-sticker-mint', 'bg-sticker-sun'] as const;
 
 const BENTO: {
   stat: number;
@@ -45,13 +45,13 @@ const BENTO: {
   wide?: boolean;
 }[] = [
   { stat: 1250, key: 'statItems', sticker: 'bolt', tone: 'bg-surface', wide: true },
-  { stat: 386, key: 'statNeighbours', sticker: 'check', tone: 'bg-sticker-lavender text-black' },
-  { stat: 4210, key: 'statDays', sticker: 'coin', tone: 'bg-sticker-sun text-black' },
+  { stat: 386, key: 'statNeighbours', sticker: 'check', tone: 'bg-sticker-lavender text-ink' },
+  { stat: 4210, key: 'statDays', sticker: 'coin', tone: 'bg-sticker-sun text-ink' },
 ];
 
 /**
- * Every motion technique of components/motion in one scroll, for checking by eye in both themes and
- * all three languages. Each band morphs the page background as it arrives.
+ * Every motion technique of components/motion in one scroll, for checking by eye in all three
+ * languages. Each band morphs the page background as it arrives.
  */
 export function MotionDemos() {
   const t = useTranslations('styleguide.motion');
@@ -76,7 +76,7 @@ export function MotionDemos() {
           {([1, 2, 3] as const).map((step, index) => (
             <div
               key={step}
-              className={`border-ink rounded-media flex min-h-56 flex-col gap-3 border p-6 text-black sm:p-8 ${STEP_TONES[index]}`}
+              className={`border-ink rounded-media text-ink flex min-h-56 flex-col gap-3 border p-6 sm:p-8 ${STEP_TONES[index]}`}
             >
               <span className="font-display text-5xl leading-none font-black">{step}</span>
               <p className="text-2xl leading-tight font-bold">{t(`step${step}Title`)}</p>
@@ -87,11 +87,11 @@ export function MotionDemos() {
       </Band>
 
       <Band tone="sun" id="motion-stickers" title={t('stickersTitle')}>
-        <div className="relative -mx-4 h-80 overflow-x-clip sm:-mx-8">
+        <div className="relative -mx-5 h-80 overflow-x-clip sm:-mx-8">
           <Parallax speed={-0.35} className="absolute top-6 -left-10">
             <span
               aria-hidden="true"
-              className="border-ink bg-sticker-blue block size-40 rounded-full border"
+              className="border-ink bg-sticker-mint block size-40 rounded-full border"
             />
           </Parallax>
           <Parallax speed={-0.2} className="absolute right-[-3rem] bottom-0">
@@ -101,13 +101,13 @@ export function MotionDemos() {
             />
           </Parallax>
           <Parallax speed={0.5} className="absolute top-10 left-[12%]">
-            <PillSticker className="bg-sticker-lavender -rotate-6">{t('pill1')}</PillSticker>
+            <PillSticker className="bg-sticker-lavender text-ink -rotate-6">{t('pill1')}</PillSticker>
           </Parallax>
           <Parallax speed={0.25} className="absolute top-36 right-[8%]">
-            <PillSticker className="bg-sticker-ember rotate-3">{t('pill2')}</PillSticker>
+            <PillSticker className="bg-sticker-ember text-canvas rotate-3">{t('pill2')}</PillSticker>
           </Parallax>
           <Parallax speed={0.7} className="absolute bottom-6 left-[30%]">
-            <PillSticker className="bg-sticker-mint rotate-[8deg]">{t('pill3')}</PillSticker>
+            <PillSticker className="bg-sticker-mint text-ink rotate-[8deg]">{t('pill3')}</PillSticker>
           </Parallax>
           <Bob delay={600} className="absolute top-2 right-[38%]">
             <Sticker kind="star" size={56} />
@@ -115,8 +115,8 @@ export function MotionDemos() {
         </div>
       </Band>
 
-      <Band tone="blue" id="motion-marquee" title={t('marqueeTitle')}>
-        <div className="-mx-4 sm:-mx-8">
+      <Band tone="violet" id="motion-marquee" title={t('marqueeTitle')}>
+        <div className="-mx-5 sm:-mx-8">
           <Marquee rows={[words.slice(0, 5), words.slice(5)]} className="pt-6" />
         </div>
       </Band>

@@ -221,7 +221,7 @@ export function MoneyDialog({
                 aria-checked={method === m}
                 onClick={() => setMethod(m)}
                 disabled={pending}
-                className={`rounded-media flex min-h-14 items-center justify-center gap-1.5 border-[1.5px] px-2 text-base font-bold transition-colors ${
+                className={`rounded-media flex min-h-14 items-center justify-center gap-1.5 border-[1.5px] px-1 text-sm font-bold transition-colors sm:px-2 sm:text-base ${
                   method === m ? 'border-ink bg-ink text-canvas' : 'border-ink/20 hover:border-ink'
                 }`}
               >
@@ -257,7 +257,7 @@ export function MoneyDialog({
                 spellCheck={false}
                 placeholder="LV80 BANK 0000 4351 9500 1"
                 disabled={pending}
-                className={`${INPUT_CLASS} font-semibold tracking-wide uppercase`}
+                className={`${INPUT_CLASS} font-semibold tracking-wide uppercase max-[359px]:placeholder:text-xs`}
               />
             </Field>
             <Field label={t('holder')} error={holderError}>
@@ -288,7 +288,7 @@ export function MoneyDialog({
             {tc('cancel')}
           </Button>
           <Button type="submit" size="lg" loading={pending}>
-            {mode === 'topUp' ? t('topUpSubmit', { amount: shown }) : t('withdrawSubmit', { amount: shown })}
+            {shown ? t(mode === 'topUp' ? 'topUpSubmit' : 'withdrawSubmit', { amount: shown }) : t(mode)}
           </Button>
         </div>
       </form>

@@ -68,7 +68,7 @@ export async function readyListingByApi(request: APIRequestContext, title = 'Pla
   return { ...listing, category };
 }
 
-/** Sends a ready draft to review. */
+/** Publishes a ready draft: it goes live at once (no review step since 2026-12-18). */
 export async function submitByApi(request: APIRequestContext, listingId: string) {
   const res = await request.post(`/api/v1/listings/${listingId}/submit`);
   expect(res.status(), await res.text()).toBe(200);
@@ -80,17 +80,6 @@ export const E2E_ADMIN_LOGIN = E2E_ADMIN;
 /** Signs the browser of `page` in as the e2e administrator (playwright.config.ts). */
 export async function signInAsAdmin(page: Page) {
   const res = await page.request.post('/api/v1/auth/login', { data: E2E_ADMIN });
-  expect(res.status(), await res.text()).toBe(200);
-}
-
-/** Approves a listing as the administrator, in a separate browser context. */
-export async function approveByAdmin(adminRequest: APIRequestContext, listingId: string) {
-  const { listing } = (await (await adminRequest.get(`/api/v1/listings/${listingId}`)).json()) as {
-    listing: { version: number };
-  };
-  const res = await adminRequest.post(`/api/v1/admin/listings/${listingId}/approve`, {
-    data: { version: listing.version },
-  });
   expect(res.status(), await res.text()).toBe(200);
 }
 

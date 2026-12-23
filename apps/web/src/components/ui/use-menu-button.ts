@@ -203,11 +203,11 @@ export function useMenuButton() {
 
 /** The pill of a header menu (the language, the country): the same face for both. */
 export const MENU_PILL =
-  'group border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo aria-expanded:bg-mist inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border px-2.5 pl-2 text-xs font-bold tracking-[0.06em] uppercase transition-transform duration-150 select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.94] sm:pr-2 sm:pl-1.5';
+  'group border-ink/15 hover:border-ink/50 bg-surface text-ink rounded-pill ease-yoyo aria-expanded:bg-ink/[0.06] inline-flex h-11 min-w-11 sm:h-10 sm:min-w-10 items-center justify-center gap-1.5 border px-2.5 pl-2 text-xs font-bold tracking-[0.06em] uppercase transition-transform duration-150 select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.94] sm:pr-2 sm:pl-1.5';
 /** Inside the header's group of preferences: no outline of its own from lg. */
 export const MENU_PILL_GROUPED = 'lg:hover:bg-ink/[0.06] lg:h-9 lg:border-transparent lg:bg-transparent';
 /** The open menu's panel and its items. */
 export const MENU_PANEL =
   'border-ink/15 bg-surface rounded-media absolute z-40 flex w-48 flex-col gap-0.5 border p-1.5 [filter:drop-shadow(0_0_0.6px_var(--sticker-edge))]';
 export const MENU_ITEM =
-  'rounded-pill ease-yoyo hover:bg-mist focus-visible:bg-mist flex min-h-10 w-full items-center gap-3 px-3 text-left text-sm font-bold outline-offset-0 transition-[background-color,transform] duration-150 select-none active:scale-[0.98]';
+  'rounded-pill ease-yoyo hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] flex min-h-10 w-full items-center gap-3 px-3 text-left text-sm font-bold outline-offset-0 transition-[background-color,transform] duration-150 select-none active:scale-[0.98]';

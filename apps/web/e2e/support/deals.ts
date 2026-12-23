@@ -7,7 +7,7 @@ import {
   type Page,
 } from '@playwright/test';
 import { asOwnVisitor, registerByApi, uniqueEmail } from './accounts';
-import { approveByAdmin, readyListingByApi, signInAsAdmin, submitByApi } from './listings';
+import { readyListingByApi, signInAsAdmin, submitByApi } from './listings';
 
 /** Today in Riga (`YYYY-MM-DD`), where the e2e listings are. */
 export function rigaDay(offset = 0): string {
@@ -79,15 +79,18 @@ export async function administrator(
   return (await context.newPage()).request;
 }
 
-/** Lists a ready item as `owner` (15 € a day, 100 € deposit), approved, so it can be booked. */
+/**
+ * Lists a ready item as `owner` (15 € a day, 100 € deposit), published, so it can be booked. It goes live
+ * at once (no review since 2026-12-18); `admin` stays in the signature so the deal specs keep their calls.
+ */
 export async function publishedListing(
   owner: Page,
   admin: APIRequestContext,
   title: string,
 ): Promise<string> {
+  void admin;
   const listing = await readyListingByApi(owner.request, title);
   await submitByApi(owner.request, listing.id);
-  await approveByAdmin(admin, listing.id);
   return listing.id;
 }
 

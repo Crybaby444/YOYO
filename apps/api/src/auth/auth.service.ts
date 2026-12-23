@@ -3,17 +3,20 @@ import { ActivityService } from '../activity/activity.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { DEFAULT_LOCALE, isLocale, type Locale, type LoginRequest, type RegisterRequest } from '@yoyo/shared';
 import { CLOCK, type Clock } from '../clock/clock';
-import { AppError } from '../common/app-error';
+import { AppError, mailUnavailable } from '../common/app-error';
 import { RateLimiter } from '../common/rate-limiter';
 import { RATE_LIMITS } from '../common/rate-limits';
 import { ENV, type Env } from '../config/env';
-import type { EmailToken, EmailTokenType, User } from '../generated/prisma/client';
+import type { EmailToken, EmailTokenType, Prisma, User } from '../generated/prisma/client';
 import { isUniqueViolation } from '../prisma/unique-violation';
 import { MailService } from '../mail/mail.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccessTokenService } from './access-token.service';
+import { claimUnconfirmed, lockUser } from './account-claim';
+import { AccountMailLimit } from './account-mail-limit';
 import type { SessionTokens } from './cookies';
+import { confirmation, type Device } from './device-cookie.service';
 import type { GoogleIdentity } from './google-oauth.service';
 import { PasswordService } from './password.service';
 import { TwoFactorService } from './two-factor.service';
@@ -55,6 +58,7 @@ export class AuthService {
     private readonly accessTokens: AccessTokenService,
     private readonly refreshTokens: RefreshTokenService,
     private readonly mail: MailService,
+    private readonly mailLimit: AccountMailLimit,
     private readonly limiter: RateLimiter,
     private readonly analytics: AnalyticsService,
     private readonly twoFactor: TwoFactorService,
@@ -97,7 +101,8 @@ export class AuthService {
       }
       throw error;
     }
-    const session = await this.startSession(user, meta);
+    // Taken back by the owner of the mailbox before this first session: the address is theirs.
+    const session = await this.startSession(user, meta, emailTaken);
     this.activity.record(
       'USER_REGISTERED',
       user.id,
@@ -111,8 +116,9 @@ export class AuthService {
 
   /** Marks the email confirmed. The link works once: every confirmation link of the user is used up. */
   async verifyEmail(token: string): Promise<User> {
-    const row = await this.consumeEmailToken(token, 'VERIFY_EMAIL');
+    const row = await this.openEmailToken(token, 'VERIFY_EMAIL');
     const now = this.clock.now();
+    await this.useEmailToken(row, now);
     await this.prisma.user.updateMany({
       where: { id: row.userId, emailVerifiedAt: null },
       data: { emailVerifiedAt: now },
@@ -134,26 +140,37 @@ export class AuthService {
     if (!user || !passwordOk || user.deletedAt !== null) throw invalidCredentials();
     if (user.blockedAt !== null) throw new AppError('AUTH_BLOCKED', 403);
     await this.twoFactor.checkSignIn(user, input.code);
+    const session = await this.startSession(user, meta, invalidCredentials);
     this.activity.record('USER_SIGNED_IN', user.id, null, 'password');
-    return { user, session: await this.startSession(user, meta) };
+    return { user, session };
   }
 
-  /** The id of the live account with this email, if any. */
-  async accountIdFor(email: string): Promise<string | undefined> {
+  /**
+   * Whether this browser signed in to the live account with this email since the email was last confirmed:
+   * before that it may have been a stranger's, who registered the address first. With `confirmed`, the
+   * browser of an account that never confirmed its email is not known either: anybody can make such accounts,
+   * and for codes each would bring some of its own.
+   */
+  async knows(
+    device: Device,
+    email: string,
+    { confirmed = false }: { confirmed?: boolean } = {},
+  ): Promise<boolean> {
     const user = await this.prisma.user.findUnique({
       where: { email },
-      select: { id: true, deletedAt: true },
+      select: { id: true, deletedAt: true, emailVerifiedAt: true },
     });
-    return user && user.deletedAt === null ? user.id : undefined;
+    if (!user || user.deletedAt !== null || user.id !== device.userId) return false;
+    if (confirmed && user.emailVerifiedAt === null) return false;
+    return device.confirmation === confirmation(user);
   }
 
   /** Rotates the refresh token; blocked or deleted accounts lose the session instead. */
   async refresh(refreshToken: string, meta: SessionMeta): Promise<{ user: User; session: SessionTokens }> {
-    const rotated = await this.refreshTokens.rotate(refreshToken, meta);
-    const user = await this.prisma.user.findUnique({ where: { id: rotated.userId } });
-    if (!user || user.deletedAt !== null || user.blockedAt !== null) {
+    const { user, ...rotated } = await this.refreshTokens.rotate(refreshToken, meta);
+    if (user.deletedAt !== null || user.blockedAt !== null) {
       await this.refreshTokens.revokeFamily(rotated.token);
-      if (user?.blockedAt) throw new AppError('AUTH_BLOCKED', 403);
+      if (user.blockedAt) throw new AppError('AUTH_BLOCKED', 403);
       throw unauthenticated();
     }
     const accessToken = await this.accessTokens.issue(user, rotated.familyId);
@@ -206,17 +223,14 @@ export class AuthService {
     if (existing) {
       const unconfirmed = existing.emailVerifiedAt === null;
       const user = await this.prisma.$transaction(async (tx) => {
+        if (unconfirmed) await lockUser(tx, existing.id);
         await tx.oAuthAccount.create({
           data: { userId: existing.id, provider, providerAccountId: identity.sub, createdAt: now },
         });
         if (!unconfirmed) return existing;
-        // Whoever registered this email never proved the mailbox; Google just did. Their password goes.
-        return tx.user.update({
-          where: { id: existing.id },
-          data: { emailVerifiedAt: now, passwordHash: null },
-        });
+        // Whoever registered this email never proved the mailbox; Google just did.
+        return claimUnconfirmed(tx, existing.id, identity.email, now);
       });
-      if (unconfirmed) await this.refreshTokens.revokeAll(existing.id);
       return user;
     }
 
@@ -245,8 +259,13 @@ export class AuthService {
     );
   }
 
-  /** Emails a reset link if the account exists. Callers answer 202 either way (no account enumeration). */
-  async forgotPassword(email: string): Promise<void> {
+  /**
+   * Emails a reset link if the account exists. Callers answer 202 either way (no account enumeration). The day's
+   * limits (429) and mail (503) are asked before looking for the account, so they say nothing about it either.
+   */
+  async forgotPassword(email: string, ip: string): Promise<void> {
+    if (!this.mailLimit.take(ip, 'reset-password', { also: RATE_LIMITS.forgotPasswordDay(email) }))
+      throw mailUnavailable();
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.deletedAt !== null) return;
     const token = await this.issueEmailToken(user.id, 'RESET_PASSWORD', PASSWORD_RESET_TTL_MS);
@@ -258,33 +277,46 @@ export class AuthService {
 
   /**
    * Sets the new password and ends every session (a stolen session must not survive a reset). The link
-   * proves the user reads that mailbox, so the email counts as confirmed too.
+   * proves the user reads that mailbox, so the email counts as confirmed too; an account that was not
+   * confirmed before goes over to them as with a code or Google (claimUnconfirmed).
    */
   async resetPassword(token: string, password: string): Promise<User> {
-    const row = await this.consumeEmailToken(token, 'RESET_PASSWORD');
+    const row = await this.openEmailToken(token, 'RESET_PASSWORD');
     const now = this.clock.now();
     const passwordHash = await this.passwords.hash(password);
-    const current = await this.prisma.user.findUniqueOrThrow({ where: { id: row.userId } });
-    const user = await this.prisma.user.update({
-      where: { id: row.userId },
-      data: { passwordHash, emailVerifiedAt: current.emailVerifiedAt ?? now },
+    // All at once: nothing asked for with the old password may come in between, and the link counts only if it
+    // is still open then (the account may have moved to another email). If this fails, the link still works.
+    return this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, row.userId);
+      await this.useEmailToken(row, now, tx);
+      const current = await tx.user.findUniqueOrThrow({ where: { id: row.userId } });
+      if (current.emailVerifiedAt === null)
+        return claimUnconfirmed(tx, current.id, current.email, now, passwordHash);
+      await tx.emailToken.updateMany({
+        // With the other reset links, a waiting email change goes: whoever asked for it knew the old password.
+        where: { userId: row.userId, type: { in: ['RESET_PASSWORD', 'CHANGE_EMAIL'] }, usedAt: null },
+        data: { usedAt: now },
+      });
+      await this.refreshTokens.revokeAllIn(tx, row.userId);
+      return tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
     });
-    await this.prisma.emailToken.updateMany({
-      where: { userId: row.userId, type: 'RESET_PASSWORD', usedAt: null },
-      data: { usedAt: now },
-    });
-    await this.refreshTokens.revokeAll(row.userId);
-    return user;
   }
 
-  /** A new confirmation link, unless the email is already confirmed. */
-  async resendVerification(userId: string): Promise<void> {
+  /** A new confirmation link, unless the email is already confirmed; 503 when the day's mail is used up. */
+  async resendVerification(userId: string, ip: string): Promise<void> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    if (user.emailVerifiedAt === null) await this.sendVerification(user);
+    if (user.emailVerifiedAt !== null) return;
+    if (!this.mailLimit.take(ip, 'verify-email')) throw mailUnavailable();
+    await this.sendVerification(user);
   }
 
-  async startSession(user: User, meta: SessionMeta): Promise<SessionTokens> {
-    const refresh = await this.refreshTokens.issue(user.id, meta);
+  /** `user` as it was checked: if the account changed since, `changed()` is thrown (RefreshTokenService.issue). */
+  async startSession(user: User, meta: SessionMeta, changed?: () => AppError): Promise<SessionTokens> {
+    const refresh = await this.refreshTokens.issue(user.id, meta, user, changed);
+    return this.sessionTokens(user, refresh);
+  }
+
+  async sessionTokens(user: User, refresh: { token: string; familyId: string }): Promise<SessionTokens> {
     const accessToken = await this.accessTokens.issue(user, refresh.familyId);
     return { accessToken, refreshToken: refresh.token };
   }
@@ -311,18 +343,25 @@ export class AuthService {
     return token;
   }
 
-  /** Uses a link token exactly once: 410 TOKEN_USED when used before, 410 TOKEN_EXPIRED when too old. */
-  private async consumeEmailToken(token: string, type: EmailTokenType): Promise<EmailToken> {
-    const now = this.clock.now();
+  /** The row of a link that still works: 410 TOKEN_USED when used before, 410 TOKEN_EXPIRED when too old. */
+  private async openEmailToken(token: string, type: EmailTokenType): Promise<EmailToken> {
     const row = await this.prisma.emailToken.findUnique({ where: { tokenHash: hashToken(token) } });
     if (!row || row.type !== type) throw invalidLink();
     if (row.usedAt !== null) throw new AppError('TOKEN_USED', 410);
-    if (row.expiresAt <= now) throw new AppError('TOKEN_EXPIRED', 410);
-    const claimed = await this.prisma.emailToken.updateMany({
+    if (row.expiresAt <= this.clock.now()) throw new AppError('TOKEN_EXPIRED', 410);
+    return row;
+  }
+
+  /** Uses the link up, exactly once: of two requests at the same moment one gets 410 TOKEN_USED. */
+  private async useEmailToken(
+    row: EmailToken,
+    now: Date,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<void> {
+    const used = await db.emailToken.updateMany({
       where: { id: row.id, usedAt: null },
       data: { usedAt: now },
     });
-    if (claimed.count === 0) throw new AppError('TOKEN_USED', 410);
-    return row;
+    if (used.count === 0) throw new AppError('TOKEN_USED', 410);
   }
 }

@@ -56,6 +56,18 @@ describe('decidePage', () => {
 
   it('drops hreflang on profiles', async () => {
     expect(await decide('/lv/u/user1')).toEqual({ action: 'render', link: 'drop' });
+    expect(await decide('/u/user1', '?tab=reviews')).toEqual({ action: 'render', link: 'drop' });
+  });
+
+  it('moves the old Favourites and Following tabs of a profile to the Saved page', async () => {
+    expect(await decide('/u/me', '?tab=favorites')).toEqual({
+      action: 'redirect',
+      location: '/saved?tab=items',
+    });
+    expect(await decide('/ru/u/user1', '?tab=following&x=1')).toEqual({
+      action: 'redirect',
+      location: '/ru/saved?tab=people',
+    });
   });
 
   it('gives categories hreflang with each language’s slug, and moves a foreign slug to the right one', async () => {

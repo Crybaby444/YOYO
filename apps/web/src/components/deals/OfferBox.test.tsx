@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { BookingTerms, OfferView } from '@yoyo/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { offerForItem } from '@/lib/deals/offers';
+import { SERVICE_FACTS } from '@/lib/site';
 import { testBooking } from '@/test/deals';
 import { fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
@@ -149,6 +150,11 @@ describe('offering a price in the booking panel', () => {
     await user.click(day(10));
     await user.click(screen.getByRole('button', { name: 'Offer your price' }));
 
+    expect(
+      screen.getByText(
+        `The owner answers within ${SERVICE_FACTS.requestHours} hours. Until then the days stay open to others.`,
+      ),
+    ).toBeVisible();
     const field = screen.getByLabelText('Your price a day');
     expect(field).toHaveValue('13');
     expect(field).toHaveFocus();

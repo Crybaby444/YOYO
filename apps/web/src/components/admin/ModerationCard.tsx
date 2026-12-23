@@ -19,33 +19,24 @@ function Row({ term, children, wide = false }: { term: string; children: ReactNo
 }
 
 /**
- * A listing as moderation reviews it: photos, texts, category and details, price, rules, city and
+ * A listing as moderation sees it: photos, texts, category and details, price, rules, city and
  * district, owner. The exact point is part of the data but deliberately not shown: it is not needed
- * for the decision and stays the owner's.
+ * to re-file or fix a listing and stays the owner's.
  */
 export function ModerationCard({
   listing,
   categories,
-  onApprove,
-  onReject,
   onMove,
   onEdit,
   busy,
-  selected,
-  onSelect,
 }: {
   listing: AdminListing;
   categories: CategoryNode[];
-  onApprove(): void;
-  onReject(): void;
   /** Files the listing under another category (the «Other» queue). */
   onMove?: () => void;
   /** Fix the words or prices (owner, 2026-11-16: the admin manages everything). */
   onEdit?: () => void;
   busy: boolean;
-  /** Picked for a bulk decision (listings in review only). */
-  selected?: boolean;
-  onSelect?: (selected: boolean) => void;
 }) {
   const t = useTranslations('moderation');
   const tCondition = useTranslations('listingCondition');
@@ -82,17 +73,6 @@ export function ModerationCard({
           <p className="text-sm">{t('waiting', { date: date(listing.submittedAt) })}</p>
         </div>
         <div className="flex items-center gap-3 self-start">
-          {onSelect && listing.status === 'PENDING_REVIEW' && (
-            <label className="rounded-pill border-ink/20 inline-flex min-h-10 cursor-pointer items-center gap-2 border px-3 text-sm font-bold">
-              <input
-                type="checkbox"
-                checked={selected ?? false}
-                onChange={(event) => onSelect(event.target.checked)}
-                className="accent-cta size-4"
-              />
-              {t('bulk.select')}
-            </label>
-          )}
           <ListingStatusBadge status={listing.status} />
         </div>
       </header>
@@ -184,17 +164,6 @@ export function ModerationCard({
       </dl>
 
       <div className="border-ink/20 flex flex-wrap gap-3 border-t pt-5">
-        {/* Only a listing in review can be decided; the «Other» queue also shows published ones. */}
-        {listing.status === 'PENDING_REVIEW' && (
-          <>
-            <Button onClick={onApprove} disabled={busy}>
-              {t('approve')}
-            </Button>
-            <Button variant="ghost" onClick={onReject} disabled={busy}>
-              {t('reject')}
-            </Button>
-          </>
-        )}
         {onMove && (
           <Button variant="ghost" onClick={onMove} disabled={busy}>
             {t('move.button')}

@@ -1,8 +1,14 @@
-'use client';
+import { setRequestLocale } from 'next-intl/server';
+import { SettingsScreen } from '@/components/settings/SettingsScreen';
+import { sectionMetadata } from '@/components/settings/section-metadata';
 
-import { EmailSettings } from '@/components/settings/EmailSettings';
+type Props = { params: Promise<{ locale: string }> };
 
-/** Settings → Email: which email topics come (RequireSession in settings/layout). */
-export default function EmailSettingsPage() {
-  return <EmailSettings />;
+export function generateMetadata({ params }: Props) {
+  return sectionMetadata(params, 'notifications');
+}
+
+export default async function NotificationsSettingsPage({ params }: Props) {
+  setRequestLocale((await params).locale);
+  return <SettingsScreen section="notifications" />;
 }

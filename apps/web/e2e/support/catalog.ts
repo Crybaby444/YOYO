@@ -1,13 +1,7 @@
 import { expect, type APIRequestContext, type Browser } from '@playwright/test';
+import { WEB_URL } from '../../playwright.config';
 import { asOwnVisitor, registerByApi } from './accounts';
-import {
-  approveByAdmin,
-  attributesFor,
-  createListingByApi,
-  E2E_ADMIN_LOGIN,
-  uploadPhotoByApi,
-  type Category,
-} from './listings';
+import { attributesFor, createListingByApi, uploadPhotoByApi, type Category } from './listings';
 
 type Tree = { categories: (Category & { slugs: Record<string, string> })[] };
 
@@ -20,13 +14,40 @@ export async function categoryBySlug(request: APIRequestContext, slug: string) {
   return found;
 }
 
-let admin: Promise<APIRequestContext> | null = null;
-let lender: Promise<{ request: APIRequestContext; id: string; email: string }> | null = null;
+/** A person may list 30 things an hour (429 after that); one worker runs all the specs within that hour. */
+const LISTINGS_PER_OWNER = 25;
 
-/** One owner per worker, «Jānis Ozols», writing in Latvian: sign-ups are capped an hour. */
+/**
+ * Access lasts 15 minutes and request contexts do not renew it. Renewed at the first listing after 5, so
+ * whoever publishes one has at least 10 minutes to go on with it.
+ */
+const RENEW_AFTER_MS = 5 * 60_000;
+
+let lender: Promise<{ request: APIRequestContext; id: string; email: string }> | null = null;
+let listed = 0;
+let renewedAt = 0;
+
+/**
+ * One owner for many listings, «Jānis Ozols», writing in Latvian: sign-ups are capped an hour. The next
+ * one takes over before the cap on listings.
+ */
 function sharedOwner(browser: Browser) {
+  if (listed === LISTINGS_PER_OWNER) {
+    lender = null;
+    listed = 0;
+  }
+  listed += 1;
+  if (lender && Date.now() - renewedAt > RENEW_AFTER_MS) {
+    renewedAt = Date.now();
+    lender = lender.then(async (owner) => {
+      const res = await owner.request.post('/api/v1/auth/refresh');
+      expect(res.status(), await res.text()).toBe(200);
+      return owner;
+    });
+  }
+  if (!lender) renewedAt = Date.now();
   lender ??= (async () => {
-    const context = await browser.newContext({ baseURL: 'http://localhost:3000' });
+    const context = await browser.newContext({ baseURL: WEB_URL });
     await asOwnVisitor(context);
     // Shown as @janis.… everywhere (owner, 2026-11-16: usernames, not full names).
     const { email } = await registerByApi(context.request, {
@@ -38,21 +59,6 @@ function sharedOwner(browser: Browser) {
     return { request: context.request, id: user.id, email };
   })();
   return lender;
-}
-
-/**
- * The administrator, signed in once per worker (sign-ins to one account are rate limited, and every
- * published listing needs an approval).
- */
-function adminRequest(browser: Browser): Promise<APIRequestContext> {
-  admin ??= (async () => {
-    const context = await browser.newContext({ baseURL: 'http://localhost:3000' });
-    await asOwnVisitor(context);
-    const login = await context.request.post('/api/v1/auth/login', { data: E2E_ADMIN_LOGIN });
-    expect(login.status(), await login.text()).toBe(200);
-    return context.request;
-  })();
-  return admin;
 }
 
 /** A word nobody else's listing has, so a search finds only this test's items. */
@@ -69,8 +75,8 @@ export type Published = {
 };
 
 /**
- * Publishes a listing the whole way (owner drafts, uploads a photo, submits; the administrator
- * approves), each side in its own browser context. Returns the owner's request for later changes.
+ * Publishes a listing the whole way (owner drafts, uploads a photo, publishes: it goes live at once,
+ * with no review since 2026-12-18). Returns the owner's request for later changes.
  */
 export async function publishListing(
   browser: Browser,
@@ -112,8 +118,6 @@ export async function publishListing(
   await uploadPhotoByApi(ownerRequest, listing.id);
   const submitted = await ownerRequest.post(`/api/v1/listings/${listing.id}/submit`);
   expect(submitted.status(), await submitted.text()).toBe(200);
-
-  await approveByAdmin(await adminRequest(browser), listing.id);
 
   const address = (await (
     await ownerRequest.get(`/api/v1/catalog/listings/${listing.id}/address`)
