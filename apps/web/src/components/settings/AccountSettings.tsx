@@ -24,6 +24,7 @@ import { EmailRow } from './EmailRow';
 import { SettingsRow } from './SettingsRow';
 import { SettingsSection } from './SettingsSection';
 import { Tick } from './Tick';
+import { useReturnToAsker } from './use-return-to-asker';
 
 /**
  * The account's language, for the site and for the emails. It saves as soon as it is chosen (PATCH /me);
@@ -134,13 +135,14 @@ const Given = (messageKey: 'adult' | 'dataConsent') =>
 /**
  * The two ticks renting and lending need (18 or older, the data consent), asked once from accounts that
  * have not given them (Google sign-ups, older accounts). Shown only while one is missing; once given, the
- * group is gone. The bar on every page and the deal notices link here (`#consents`).
+ * group is gone. The deal notices link here (`#consents`) and get the person back afterwards.
  */
 function ConsentsSection({ user }: { user: PublicUser }) {
   const t = useTranslations('settings.account.consents');
   const client = useApiClient();
   const { setUser } = useSession();
   const toast = useToast();
+  const returnToAsker = useReturnToAsker();
   const show = { adult: !user.adultConfirmed, dataConsent: !user.dataConsent };
   const schema = useMemo(
     () =>
@@ -161,6 +163,7 @@ function ConsentsSection({ user }: { user: PublicUser }) {
       // The group leaves with the last missing tick, so the toast is the only place left to say it.
       toast.show(t('saved'));
       setUser(saved);
+      returnToAsker(saved);
     },
   });
 

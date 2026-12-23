@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { completeProfileHref } from '@/components/settings/sections';
+import { completeProfileHref, profileFinished } from '@/components/settings/sections';
 import { Button } from '@/components/ui/Button';
 import { usePathname } from '@/i18n/navigation';
 import { useProviders } from '@/lib/auth/providers';
@@ -20,7 +20,7 @@ export function useDealReadiness(): 'ready' | 'profile' | 'identity' | 'pending'
     status === 'authenticated' && !!user && user.role !== 'ADMIN' && required && !user.identityVerified;
   const check = useIdentityState(needsCheck);
   if (status !== 'authenticated' || !user || user.role === 'ADMIN') return 'ready';
-  if (!user.adultConfirmed || !user.dataConsent || !user.username) return 'profile';
+  if (!profileFinished(user)) return 'profile';
   if (!providers.data) return 'unknown';
   if (!needsCheck) return 'ready';
   return check.data?.status === 'PENDING' ? 'pending' : 'identity';
@@ -29,22 +29,26 @@ export function useDealReadiness(): 'ready' | 'profile' | 'identity' | 'pending'
 /**
  * The box shown in place of "Publish" or "Request to rent" until the person is ready. `expensive`:
  * a deal of high value asks for a confirmed identity even where ordinary rentals do not (audit D4).
+ * `back`: where to return when it is done; this page's address by default.
  */
 export function IdentityNotice({
   action,
   readiness,
+  back,
 }: {
   action: 'lend' | 'rent' | 'expensive';
   readiness: ReturnType<typeof useDealReadiness>;
+  back?: string | undefined;
 }) {
   const t = useTranslations('identityCheck.notice');
   const pathname = usePathname();
   const { user } = useSession();
   if (readiness === 'ready' || readiness === 'unknown') return null;
+  const next = back ?? pathname;
   const href =
     readiness === 'profile' && user
-      ? completeProfileHref(user)
-      : `/verify-identity?next=${encodeURIComponent(pathname)}`;
+      ? completeProfileHref(user, next)
+      : `/verify-identity?next=${encodeURIComponent(next)}`;
   return (
     <div
       role="status"

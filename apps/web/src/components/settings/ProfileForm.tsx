@@ -18,6 +18,7 @@ import { useApiClient, useSession } from '@/lib/session/SessionProvider';
 import { ProfilePreview, type ProfileDraft } from './ProfilePreview';
 import { SaveBar, type SaveBarState } from './SaveBar';
 import { SettingsSection } from './SettingsSection';
+import { useReturnToAsker } from './use-return-to-asker';
 
 const ABOUT_MAX = 500;
 /** How long "Saved" stays in the bar before it goes. */
@@ -53,6 +54,7 @@ export function ProfileForm({ user }: { user: PublicUser }) {
   const tAuth = useTranslations('auth');
   const client = useApiClient();
   const { setUser } = useSession();
+  const returnToAsker = useReturnToAsker();
   const [justSaved, setJustSaved] = useState(false);
 
   const { form, submit, formError, retryInSeconds, busy, disabled, fieldError, clearFormError } = useApiForm(
@@ -67,6 +69,7 @@ export function ProfileForm({ user }: { user: PublicUser }) {
         setUser(saved);
         form.reset(draftOf(saved));
         setJustSaved(true);
+        returnToAsker(saved);
       },
     },
   );

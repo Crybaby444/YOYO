@@ -1364,13 +1364,10 @@
     "year": "Gads",
     "usernameFree": "@{username} ir brīvs",
     "usernameTaken": "Šis lietotājvārds ir aizņemts",
-    "complete": "Pabeidziet profilu, lai nomātu un iznomātu: apstipriniet, ka jums ir vismaz 18 gadu, un piekrītiet datu apstrādei.",
-    "completeLink": "Pabeigt",
     "adult": "Man ir 18 gadi vai vairāk",
     "dataConsent": "Piekrītu savu personas datu apstrādei, kā aprakstīts",
     "privacy": "privātuma politikā",
-    "ticksTitle": "Apstiprinājumi",
-    "completeShort": "Pabeidziet profilu, lai nomātu un iznomātu."
+    "ticksTitle": "Apstiprinājumi"
   },
   "shops": {
     "itemCount": "{count, plural, zero {# lietu} one {# lieta} other {# lietas}}",

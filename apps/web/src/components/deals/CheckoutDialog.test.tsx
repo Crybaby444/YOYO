@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { brandOf, checkCard, formatCardNumber, formatExpiry, luhn } from '@/lib/deals/card';
 import { testBooking } from '@/test/deals';
+import en from '../../../messages/en.json';
 import '@/test/dialog';
 import { apiError, fakeApi, meRoute, testUser, type FakeRoutes } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
@@ -66,6 +67,17 @@ function setup(routes: FakeRoutes, balanceCents = 0) {
 const events = '/api/v1/bookings/booking-1/events';
 
 describe('CheckoutDialog', () => {
+  it('asks for the two ticks in place of the payment, and comes back to the deal', async () => {
+    const { calls } = setup(meRoute(testUser({ dataConsent: false })));
+    expect(await screen.findByText(en.identityCheck.notice.profile.rent)).toBeVisible();
+    expect(screen.getByRole('link', { name: en.identityCheck.notice.profile.button })).toHaveAttribute(
+      'href',
+      `/settings/account?next=${encodeURIComponent('/bookings/booking-1')}#consents`,
+    );
+    expect(document.querySelector('[data-checkout]')).toBeNull();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
   it('says it is test mode and fills a test card in one click', async () => {
     const user = userEvent.setup();
     setup({});

@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import type { IdentityState, PublicUser } from '@yoyo/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
 import { fakeApi, meRoute, testUser } from '@/test/fake-api';
 import { renderWithSession } from '@/test/render';
@@ -15,12 +15,12 @@ const none: IdentityState = {
   decidedAt: null,
 };
 
-function Probe({ action }: { action: 'lend' | 'rent' }) {
+function Probe({ action, back }: { action: 'lend' | 'rent'; back?: string | undefined }) {
   const readiness = useDealReadiness();
   return (
     <>
       <span data-testid="readiness">{readiness}</span>
-      <IdentityNotice action={action} readiness={readiness} />
+      <IdentityNotice action={action} readiness={readiness} back={back} />
     </>
   );
 }
@@ -29,6 +29,7 @@ function show(
   user: PublicUser,
   { required = true, check = none }: { required?: boolean; check?: IdentityState } = {},
   action: 'lend' | 'rent' = 'rent',
+  back?: string,
 ) {
   const { client } = fakeApi({
     ...meRoute(user),
@@ -38,23 +39,32 @@ function show(
     },
     'GET /api/v1/me/identity': { status: 200, body: check },
   });
-  renderWithSession(<Probe action={action} />, { client });
+  renderWithSession(<Probe action={action} back={back} />, { client });
 }
 
+vi.mock('@/i18n/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/i18n/navigation')>()),
+  usePathname: () => '/listings/drill',
+}));
+const HERE = encodeURIComponent('/listings/drill');
+
 describe('IdentityNotice (owner, 2026-11-16)', () => {
-  it('asks for the two ticks first, in Settings → Account', async () => {
+  it('asks for the two ticks first, in Settings → Account, coming back to the same page', async () => {
     show(testUser({ adultConfirmed: false, identityVerified: false }));
     expect(await screen.findByText(m.profile.rent)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: m.profile.button })).toHaveAttribute(
       'href',
-      '/settings/account#consents',
+      `/settings/account?next=${HERE}#consents`,
     );
   });
 
   it('asks for a username in Settings → Profile', async () => {
     show(testUser({ username: null, identityVerified: false }));
     expect(await screen.findByText(m.profile.rent)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: m.profile.button })).toHaveAttribute('href', '/settings/profile');
+    expect(screen.getByRole('link', { name: m.profile.button })).toHaveAttribute(
+      'href',
+      `/settings/profile?next=${HERE}`,
+    );
   });
 
   it('then the identity check, coming back to the same page', async () => {
@@ -62,6 +72,15 @@ describe('IdentityNotice (owner, 2026-11-16)', () => {
     expect(await screen.findByText(m.identity.lend)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: m.identity.button }).getAttribute('href')).toMatch(
       /^\/verify-identity\?next=/,
+    );
+  });
+
+  it('comes back to the address it is given, when the page knows a fuller one', async () => {
+    const back = '/listings/drill?from=2026-11-08&to=2026-11-09';
+    show(testUser({ dataConsent: false }), {}, 'rent', back);
+    expect(await screen.findByRole('link', { name: m.profile.button })).toHaveAttribute(
+      'href',
+      `/settings/account?next=${encodeURIComponent(back)}#consents`,
     );
   });
 

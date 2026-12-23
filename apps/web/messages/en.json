@@ -1364,13 +1364,10 @@
     "year": "Year",
     "usernameFree": "@{username} is free",
     "usernameTaken": "This username is taken",
-    "complete": "Finish your profile to rent and lend: confirm you are 18+ and agree to the processing of your data.",
-    "completeLink": "Finish it",
     "adult": "I am 18 or older",
     "dataConsent": "I agree to the processing of my personal data as described in the",
     "privacy": "privacy policy",
-    "ticksTitle": "Confirmations",
-    "completeShort": "Finish your profile to rent and lend."
+    "ticksTitle": "Confirmations"
   },
   "shops": {
     "itemCount": "{count, plural, one {# item} other {# items}}",

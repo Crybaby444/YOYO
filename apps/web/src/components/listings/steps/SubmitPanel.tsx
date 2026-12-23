@@ -134,7 +134,13 @@ export function SubmitPanel() {
           {t('send')}
         </Button>
       ) : (
-        <IdentityNotice action="lend" readiness={readiness} />
+        // The draft's own address: a new listing's is rewritten in place (ListingBuilder), so the router
+        // still says /listings/new, which would open an empty one.
+        <IdentityNotice
+          action="lend"
+          readiness={readiness}
+          back={draft.listing ? `/listings/${draft.listing.id}/edit?step=rules` : undefined}
+        />
       )}
     </section>
   );

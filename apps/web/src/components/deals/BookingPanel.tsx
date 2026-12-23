@@ -3,6 +3,7 @@
 import { BOOKING_LIMITS, type OfferView } from '@yoyo/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useNow, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useId, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -62,11 +63,12 @@ export function BookingPanel({
   // this item (owner, 2026-11-26: a positive path; no picking the same days twice). `undefined` = untouched,
   // so the asked days show; anything picked or cleared by hand wins.
   const [picked, setRange] = useState<Range | null | undefined>(undefined);
+  // From the router, not from `window.location`: on a move inside the site the panel is drawn before the
+  // address bar changes.
+  const query = useSearchParams();
   const [asked] = useState<Range | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const query = new URLSearchParams(window.location.search);
-    const from = query.get('from');
-    const to = query.get('to');
+    const from = query?.get('from');
+    const to = query?.get('to');
     return from && to && /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to
       ? ({ start: from, end: to } as Range)
       : null;
@@ -224,6 +226,9 @@ export function BookingPanel({
           ? t('crossesTaken')
           : null;
 
+  // Finishing the profile or the identity check comes back with the days picked here.
+  const back = range?.end ? `${pathname}?from=${range.start}&to=${range.end}` : pathname;
+
   const statusLine = (
     <p role="status" data-range-status="" className="min-h-6 text-sm font-bold">
       {range?.end
@@ -329,11 +334,12 @@ export function BookingPanel({
         </p>
       )}
       {status === 'authenticated' && readiness !== 'ready' && readiness !== 'unknown' ? (
-        <IdentityNotice action="rent" readiness={readiness} />
+        <IdentityNotice action="rent" readiness={readiness} back={back} />
       ) : status === 'authenticated' && expensive ? (
         <IdentityNotice
           action="expensive"
           readiness={identity.data?.status === 'PENDING' ? 'pending' : 'identity'}
+          back={back}
         />
       ) : status === 'authenticated' ? (
         <Button

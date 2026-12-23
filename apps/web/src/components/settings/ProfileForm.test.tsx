@@ -7,11 +7,12 @@ import { renderWithSession } from '@/test/render';
 import { ProfileForm } from './ProfileForm';
 
 const push = vi.fn();
+const replace = vi.fn();
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({
     push,
-    replace: vi.fn(),
+    replace,
     refresh: vi.fn(),
     back: vi.fn(),
     forward: vi.fn(),
@@ -68,7 +69,10 @@ const preview = () => document.querySelector('[data-profile-preview]') as HTMLEl
 const saveBar = () => document.querySelector('[data-save-bar]') as HTMLElement;
 
 describe('ProfileForm', () => {
-  beforeEach(() => push.mockClear());
+  beforeEach(() => {
+    push.mockClear();
+    replace.mockClear();
+  });
   afterEach(() => vi.useRealTimers());
 
   it('starts from the profile, with no save bar until something changes', async () => {
@@ -389,6 +393,44 @@ describe('ProfileForm', () => {
       const dirty = new Event('beforeunload', { cancelable: true });
       window.dispatchEvent(dirty);
       expect(dirty.defaultPrevented).toBe(true);
+    });
+  });
+
+  describe('asked for by another page (?next=)', () => {
+    const NEXT = '/listings/drill';
+    beforeEach(() =>
+      window.history.replaceState(null, '', `/settings/profile?next=${encodeURIComponent(NEXT)}`),
+    );
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    async function chooseUsername(before: typeof anna) {
+      const user = userEvent.setup();
+      renderProfile(
+        {
+          'PATCH /api/v1/me': (body) => ({
+            status: 200,
+            body: { user: { ...before, ...(body as object) } },
+          }),
+          'GET /api/v1/auth/username-available': { status: 200, body: { available: true } },
+        },
+        before,
+      );
+      await user.type(screen.getByLabelText(en.auth.fields.username), 'anna.new');
+      await user.click(await screen.findByRole('button', { name: bar.save }));
+    }
+
+    it('goes back there once the username was the last thing missing', async () => {
+      await chooseUsername(testUser({ username: null }));
+      await waitFor(() => expect(replace).toHaveBeenCalledExactlyOnceWith(NEXT));
+    });
+
+    it('goes on to the two ticks when they are missing too, still knowing the way back', async () => {
+      await chooseUsername(testUser({ username: null, dataConsent: false }));
+      await waitFor(() =>
+        expect(replace).toHaveBeenCalledExactlyOnceWith(
+          `/settings/account?next=${encodeURIComponent(NEXT)}#consents`,
+        ),
+      );
     });
   });
 

@@ -3,6 +3,8 @@
 import type { BookingView, CardToken } from '@yoyo/shared';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { IdentityNotice } from '@/components/identity/IdentityNotice';
+import { profileFinished } from '@/components/settings/sections';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { useToast } from '@/components/ui/Toast';
@@ -25,6 +27,8 @@ type Method = 'WALLET' | 'CARD';
  * provider first; only the token goes with the payment. One Idempotency-Key per attempt: a double click
  * or a retry after a lost answer is the same payment, and a declined card starts a fresh attempt.
  * Nothing on screen changes before the API answers (money is never optimistic).
+ *
+ * Somebody whose profile is unfinished (an account older than the two ticks) finishes it first.
  */
 export function CheckoutDialog({
   booking,
@@ -108,6 +112,14 @@ export function CheckoutDialog({
   }
 
   const pending = busy || action.pending;
+
+  if (user && !profileFinished(user)) {
+    return (
+      <Dialog open={open} onClose={onClose} title={t('title')}>
+        <IdentityNotice action="rent" readiness="profile" back={`/bookings/${booking.id}`} />
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onClose={() => !pending && onClose()} title={t('title')} wide>
